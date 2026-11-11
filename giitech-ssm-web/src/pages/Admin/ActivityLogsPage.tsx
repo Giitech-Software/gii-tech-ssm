@@ -50,8 +50,9 @@ export default function ActivityLogsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Activity Logs</h1>
-          <p className="mt-1 text-sm text-slate-600">Review recent administrative and profile actions.</p>
+          <p className="eyebrow">Governance and audit</p>
+          <h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Activity logs</h1>
+          <p className="mt-1 text-sm text-slate-500">Review recent administrative and profile actions.</p>
         </div>
         <button onClick={loadLogs} disabled={loading} className="flex items-center gap-2 rounded-md border bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60">
           <RefreshCw className={loading ? "animate-spin" : ""} size={16} /> Refresh
@@ -59,10 +60,10 @@ export default function ActivityLogsPage() {
       </div>
       <label className="relative block max-w-md">
         <Search className="absolute left-3 top-2.5 text-slate-400" size={17} />
-        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search action, user, or details" className="w-full rounded-md border py-2 pl-9 pr-3 text-sm" />
+        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search action, user, or details" className="input pl-9" />
       </label>
-      {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-      <div className="overflow-x-auto border bg-white">
+      {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      <div className="table-container">
         <table className="min-w-full text-left text-sm">
           <thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Timestamp</th><th className="px-4 py-3">Action</th><th className="px-4 py-3">User</th><th className="px-4 py-3">Details</th></tr></thead>
           <tbody className="divide-y">

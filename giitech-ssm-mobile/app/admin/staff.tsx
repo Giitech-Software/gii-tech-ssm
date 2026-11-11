@@ -1,3 +1,5 @@
+/* Staff directory data is hydrated from the remote school data source on mount. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { AdminPageShell } from "../../src/components/AdminPageShell";
@@ -87,12 +89,12 @@ export default function AdminStaffPage() {
   return (
     <AdminPageShell subtitle="Maintain teaching staff profiles, departments, and operational status." title="Staff directory">
       <StudentDataState error={error} loading={loading} offline={offline} onRefresh={load} />
-      {!!message && <Text className="mt-4 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">{message}</Text>}
-      <TextInput autoCapitalize="none" className="mt-5 rounded-2xl border border-slate-200 bg-white px-4 py-4 text-base text-slate-900" onChangeText={setSearch} placeholder="Search name, ID, or email" placeholderTextColor="#94a3b8" value={search} />
-      {!loading && !filtered.length && !error && <Text className="mt-8 text-center text-sm text-slate-500">No staff profiles found.</Text>}
+      {!!message && <Text className="status-success mt-4 text-sm font-semibold">{message}</Text>}
+      <TextInput autoCapitalize="none" className="input mt-5 text-base" onChangeText={setSearch} placeholder="Search name, ID, or email" placeholderTextColor="#94a3b8" value={search} />
+      {!loading && !filtered.length && !error && <Text className="surface-muted mt-8 p-6 text-center text-sm text-slate-500">No staff profiles found.</Text>}
       <View className="mt-4">
         {filtered.map((member) => (
-          <View className="mb-3 rounded-3xl border border-slate-200 bg-white p-5" key={member.id}>
+          <View className="surface mb-3 p-5" key={member.id}>
             <View className="flex-row items-start justify-between">
               <View className="mr-3 flex-1">
                 <Text className="text-lg font-extrabold text-slate-900">{member.displayName}</Text>
@@ -110,11 +112,11 @@ export default function AdminStaffPage() {
         ))}
       </View>
       {!!editing && (
-        <View className="mt-4 rounded-3xl border border-primary bg-white p-5">
+        <View className="surface mt-4 border-primary p-5">
           <Text className="text-lg font-extrabold text-slate-900">Edit staff profile</Text>
-          <TextInput className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base text-slate-900" onChangeText={(value) => setEditing({ ...editing, displayName: value })} placeholder="Full name" placeholderTextColor="#94a3b8" value={editing.displayName} />
-          <TextInput className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base text-slate-900" onChangeText={(value) => setEditing({ ...editing, phone: value })} placeholder="Phone" placeholderTextColor="#94a3b8" value={editing.phone} />
-          <TextInput className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base text-slate-900" onChangeText={(value) => setEditing({ ...editing, subject: value })} placeholder="Subject" placeholderTextColor="#94a3b8" value={editing.subject} />
+          <TextInput className="input mt-4 text-base" onChangeText={(value) => setEditing({ ...editing, displayName: value })} placeholder="Full name" placeholderTextColor="#94a3b8" value={editing.displayName} />
+          <TextInput className="input mt-3 text-base" onChangeText={(value) => setEditing({ ...editing, phone: value })} placeholder="Phone" placeholderTextColor="#94a3b8" value={editing.phone} />
+          <TextInput className="input mt-3 text-base" onChangeText={(value) => setEditing({ ...editing, subject: value })} placeholder="Subject" placeholderTextColor="#94a3b8" value={editing.subject} />
           <Text className="mt-4 text-xs font-bold uppercase tracking-widest text-slate-500">Department</Text>
           <View className="mt-2 flex-row flex-wrap">
             <Pressable className={`mb-2 mr-2 rounded-full px-4 py-3 ${!editing.departmentId ? "bg-primary" : "bg-slate-100"}`} onPress={() => setEditing({ ...editing, departmentId: "" })}><Text className={`text-sm font-bold ${!editing.departmentId ? "text-white" : "text-slate-700"}`}>Unassigned</Text></Pressable>

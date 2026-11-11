@@ -10,11 +10,11 @@ export default function ParentReportsPage() {
     <ParentPageShell subtitle="Open term report snapshots released by the school." title="Released reports">
       <StudentDataState error={error} loading={loading} offline={data?.source === "cache"} onRefresh={load} />
       {!loading && !data?.reports.length && !error && (
-        <Text className="mt-8 text-center text-sm text-slate-500">No released reports are available yet.</Text>
+        <Text className="surface-muted mt-8 p-6 text-center text-sm text-slate-500">No released reports are available yet.</Text>
       )}
       <View className="mt-4">
         {data?.reports.map((report) => (
-          <View className="mb-4 rounded-3xl border border-slate-200 bg-white p-5" key={report.id}>
+          <View className="surface mb-4 p-5" key={report.id}>
             <View className="flex-row items-start justify-between">
               <View className="mr-3 flex-1">
                 <Text className="text-lg font-extrabold text-slate-900">{report.studentName}</Text>

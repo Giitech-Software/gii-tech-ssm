@@ -28,15 +28,15 @@ import { useAuth } from "../../contexts/AuthContext";
 import type { Submission } from "../../services/submissionService";
 
 // 🔹 Small reusable stat card
-const StatCard = ({ icon, title, value, gradient }: any) => (
+const StatCard = ({ icon, title, value, gradient: _gradient }: any) => (
   <div
-    className={`bg-gradient-to-br ${gradient} text-white rounded-2xl shadow-md p-6 flex flex-col justify-between`}
+    className="surface flex flex-col justify-between border-slate-200 p-5"
   >
     <div className="flex items-center gap-3">
       {icon}
-      <h3 className="text-lg font-semibold">{title}</h3>
+      <h3 className="text-sm font-semibold text-slate-500">{title}</h3>
     </div>
-    <p className="text-3xl font-bold mt-3">{value}</p>
+    <p className="mt-3 text-3xl font-black text-dark">{value}</p>
   </div>
 );
 
@@ -285,19 +285,19 @@ return sub;
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6">
+    <div className="mx-auto max-w-7xl space-y-6">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-800 flex items-center gap-2">
+        <h1 className="text-3xl font-black tracking-tight text-dark flex items-center gap-2">
           <ClipboardList className="text-primary" /> Student Submissions
         </h1>
-        <p className="text-slate-600 mt-2">
+        <p className="mt-2 text-sm text-slate-500">
           View all submissions — automatically marked for short-answer and objective tests.
         </p>
       </div>
 
       {/* Assignment Filter */}
-      <div className="bg-white shadow rounded-2xl p-6 mb-6 border border-slate-100">
+      <div className="surface p-5 sm:p-6">
         <label className="block text-slate-700 font-semibold mb-2">Select Assignment:</label>
         <select
           value={selectedAssignment}
@@ -314,14 +314,14 @@ return sub;
       </div>
 
       {/* Stats Overview */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
         <StatCard icon={<Layers size={28} />} title="Total Submissions" value={stats.totalSubmissions} gradient="from-primary to-primary" />
         <StatCard icon={<Clock size={28} />} title="Pending Grading" value={stats.pendingGrading} gradient="from-yellow-500 to-orange-500" />
         <StatCard icon={<Award size={28} />} title="Average Score" value={stats.averageScore ? `${stats.averageScore}%` : "—"} gradient="from-green-500 to-emerald-600" />
       </div>
 
       {/* Submissions Table */}
-      <div className="bg-white rounded-2xl shadow border border-slate-100">
+      <div className="surface overflow-hidden">
         <div className="p-4 border-b flex justify-between items-center">
           <h2 className="text-lg font-semibold flex items-center gap-2 text-slate-800">
             <FileText className="text-blue-500" /> Submissions List

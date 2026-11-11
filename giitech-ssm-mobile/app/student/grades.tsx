@@ -1,3 +1,5 @@
+/* Grade data is hydrated from the remote student service on mount. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StudentDataState } from "../../src/components/StudentDataState";
@@ -43,20 +45,20 @@ export default function StudentGradesPage() {
   return (
     <StudentPageShell subtitle="Track recorded results and teacher feedback." title="My grades">
       <StudentDataState error={error} loading={loading} offline={offline} onRefresh={load} />
-      <View className="mt-5 rounded-3xl bg-sky-700 p-5">
-        <Text className="text-xs font-bold uppercase tracking-widest text-sky-100">
+      <View className="surface mt-5 border-sky-200 bg-sky-50 p-5">
+        <Text className="eyebrow text-sky-700">
           Overall average
         </Text>
-        <Text className="mt-2 text-4xl font-black text-white">{average}%</Text>
-        <Text className="mt-1 text-sm text-sky-100">{grades.length} recorded results</Text>
-        <Text className="mt-3 text-sm font-bold text-sky-100">GPA points: {points.toFixed(1)} / 4.0</Text>
+        <Text className="mt-2 text-4xl font-black text-sky-800">{average}%</Text>
+        <Text className="mt-1 text-sm text-sky-700">{grades.length} recorded results</Text>
+        <Text className="mt-3 text-sm font-bold text-sky-700">GPA points: {points.toFixed(1)} / 4.0</Text>
       </View>
       {!loading && !grades.length && !error && (
         <Text className="mt-8 text-center text-sm text-slate-500">No grades found yet.</Text>
       )}
       <View className="mt-4">
         {grades.map((grade) => (
-          <View className="mb-3 rounded-3xl border border-slate-200 bg-white p-5" key={grade.id}>
+          <View className="surface mb-3 p-5" key={grade.id}>
             <View className="flex-row items-start justify-between">
               <View className="mr-3 flex-1">
                 <Text className="text-lg font-extrabold text-slate-900">{grade.title}</Text>

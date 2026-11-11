@@ -33,20 +33,20 @@ const Button = ({
   <button
     onClick={onClick}
     disabled={disabled}
-    className={`px-4 py-2 rounded-md font-medium flex items-center gap-2 transition ${
+    className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
       disabled
-        ? "bg-slate-400 text-white cursor-not-allowed"
+        ? "cursor-not-allowed bg-slate-400 text-white"
         : variant === "outline"
-        ? "border border-slate-300 text-slate-700 hover:bg-slate-100"
-        : "bg-primary text-white hover:bg-primary"
+        ? "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+        : "bg-primary text-white hover:bg-primary-dark"
     }`}
   >
     {children}
   </button>
 );
 
-const Card = ({ children }: any) => (
-  <div className="bg-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300">
+const Card = ({ children, className = "" }: any) => (
+  <div className={`surface ${className}`}>
     {children}
   </div>
 );
@@ -142,14 +142,14 @@ export default function ParentMessagesPage() {
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 p-6 bg-gradient-to-br from-slate-50 to-slate-100 min-h-screen">
+    <div className="mx-auto flex max-w-7xl flex-col gap-6 lg:flex-row">
       {/* 🔹 Left: Inbox List */}
       <Card className="w-full lg:w-1/3">
         <CardContent>
-          <h2 className="text-xl font-semibold mb-4 flex items-center gap-2 text-slate-800">
+          <div><p className="eyebrow">Family portal</p><h1 className="mt-1 flex items-center gap-2 text-2xl font-black text-dark">
             <Mail className="text-primary" />
             Teacher Chats
-          </h2>
+          </h1><p className="mt-1 mb-4 text-sm text-slate-500">Communicate directly with your children’s teachers.</p></div>
           {loading ? (
             <p className="text-slate-500 text-sm">Loading chats...</p>
           ) : chatList.length === 0 ? (
@@ -161,13 +161,13 @@ export default function ParentMessagesPage() {
                   key={chat.teacherEmail}
                   onClick={() => handleSelectChat(chat.teacherEmail)}
                   className={`p-3 rounded-lg cursor-pointer border ${
-                    selectedTeacher === chat.teacherEmail
-                      ? "bg-primary border-primary"
+                      selectedTeacher === chat.teacherEmail
+                      ? "border-primary bg-primary text-white"
                       : "bg-white hover:bg-slate-50"
                   } transition`}
                 >
                   <div className="flex justify-between items-center">
-                    <h3 className="font-semibold text-slate-800">
+                    <h3 className={`font-semibold ${selectedTeacher === chat.teacherEmail ? "text-white" : "text-slate-800"}`}>
                       {chat.teacherEmail}
                     </h3>
                     {chat.unreadCount > 0 && (
@@ -176,7 +176,7 @@ export default function ParentMessagesPage() {
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-slate-600 truncate">
+                  <p className={`truncate text-sm ${selectedTeacher === chat.teacherEmail ? "text-blue-100" : "text-slate-600"}`}>
                     {chat.lastMessage?.text || "No messages yet"}
                   </p>
                   <p className="text-xs text-slate-400">
@@ -194,15 +194,15 @@ export default function ParentMessagesPage() {
       </Card>
 
       {/* 🔹 Right: Chat Window */}
-      <Card className="flex-1">
+      <Card className="min-w-0 flex-1">
         <CardContent>
           {selectedTeacher ? (
             <>
-              <h2 className="text-lg font-semibold mb-4 text-slate-800">
+              <h2 className="mb-4 text-lg font-black text-dark">
                 Chat with {selectedTeacher}
               </h2>
 
-              <div className="max-h-[60vh] overflow-y-auto space-y-3 p-2 bg-slate-50 rounded-lg mb-4">
+              <div className="mb-4 max-h-[60vh] space-y-3 overflow-y-auto rounded-lg bg-slate-50 p-3">
                 {messages.map((msg) => (
                   <div
                     key={msg.id}

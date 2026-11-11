@@ -25,6 +25,8 @@ export function useCommunicationData<T>(
   }, [fallbackMessage, fetchData, role, user]);
 
   useEffect(() => {
+    // Data loading is an external synchronization side effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
 

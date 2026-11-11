@@ -30,7 +30,7 @@ export default function MessagesPage() {
   return (
     <MessagePageShell subtitle="Continue school conversations or start one with a known school email." title="Messages">
       <StudentDataState error={error} loading={loading} offline={inbox?.source === "cache"} onRefresh={load} />
-      <View className="mt-5 rounded-3xl border border-teal-100 bg-white p-5">
+      <View className="surface mt-5 border-teal-200 p-5">
         <Text className="text-xs font-bold uppercase tracking-widest text-teal-700">
           New conversation
         </Text>
@@ -40,7 +40,7 @@ export default function MessagesPage() {
         <TextInput
           autoCapitalize="none"
           autoCorrect={false}
-          className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base text-slate-900"
+          className="input mt-4 text-base"
           keyboardType="email-address"
           onChangeText={setRecipient}
           onSubmitEditing={() => openConversation(recipient)}
@@ -50,7 +50,7 @@ export default function MessagesPage() {
         />
         {!!recipientError && <Text className="mt-3 text-sm font-semibold text-red-700">{recipientError}</Text>}
         <Pressable
-          className="mt-4 items-center rounded-2xl bg-teal-700 px-4 py-4 active:bg-teal-800"
+          className="btn-primary mt-4 bg-teal-700 active:bg-teal-800"
           onPress={() => openConversation(recipient)}
         >
           <Text className="text-sm font-bold text-white">Open conversation</Text>
@@ -60,12 +60,12 @@ export default function MessagesPage() {
       <Text className="mt-7 text-lg font-extrabold text-slate-900">Inbox</Text>
       {!!inbox?.conversations.reduce((total, item) => total + item.unreadCount, 0) && <Text className="mt-2 self-start rounded-full bg-red-600 px-3 py-1 text-xs font-black text-white">{inbox.conversations.reduce((total, item) => total + item.unreadCount, 0)} unread messages</Text>}
       {!loading && !inbox?.conversations.length && !error && (
-        <Text className="mt-6 text-center text-sm text-slate-500">No messages yet.</Text>
+        <Text className="surface-muted mt-6 p-6 text-center text-sm text-slate-500">No messages yet.</Text>
       )}
       <View className="mt-3">
         {inbox?.conversations.map((conversation) => (
           <Pressable
-            className="mb-3 rounded-3xl border border-slate-200 bg-white p-5 active:bg-slate-50"
+            className="surface mb-3 p-5 active:bg-slate-50"
             key={conversation.recipient}
             onPress={() => openConversation(conversation.recipient)}
           >

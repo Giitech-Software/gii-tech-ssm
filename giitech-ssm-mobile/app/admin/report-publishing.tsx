@@ -1,3 +1,5 @@
+/* Report data is hydrated from remote services when publishing opens. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { AdminPageShell } from "../../src/components/AdminPageShell";

@@ -1,3 +1,5 @@
+/* Stream-directory data is hydrated from the remote school data source on mount. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { AdminPageShell } from "../../src/components/AdminPageShell";
@@ -39,6 +41,7 @@ export default function AdminStreamsPage() {
     setSaving(true);
     setError("");
     try {
+      if (directory?.streams.some((item) => item.classId === classId && item.name.trim().toLowerCase() === name.trim().toLowerCase())) return setError("A stream with this name already exists in this class.");
       const streamId = academicDocumentId("STR");
       const result = await queueWrite({ path: `streams/${streamId}`, type: "set", merge: false, serverTimestampFields: ["createdAt"], data: { tenantId: TENANT_ID, streamId, name: name.trim(), classId } });
       setName("");
@@ -67,13 +70,13 @@ export default function AdminStreamsPage() {
   return (
     <AdminPageShell subtitle="Create class streams for flexible student placement." title="Streams">
       <StudentDataState error={error} loading={loading} offline={offline} onRefresh={load} />
-      {!!message && <Text className="mt-4 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">{message}</Text>}
-      <View className="mt-5 rounded-3xl border border-primary bg-white p-5">
+      {!!message && <Text className="status-success mt-4 text-sm font-semibold">{message}</Text>}
+      <View className="surface mt-5 border-primary p-5">
         <Text className="text-lg font-extrabold text-slate-900">Add stream</Text>
-        <TextInput className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base text-slate-900" onChangeText={setName} placeholder="Stream name" placeholderTextColor="#94a3b8" value={name} />
+        <TextInput className="input mt-4 text-base" onChangeText={setName} placeholder="Stream name" placeholderTextColor="#94a3b8" value={name} />
         <Text className="mt-4 text-xs font-bold uppercase tracking-widest text-slate-500">Class</Text>
         <View className="mt-2 flex-row flex-wrap">{directory?.classes.map((item) => { const value = item.classId || item.id; return <Pressable className={`mb-2 mr-2 rounded-full px-4 py-3 ${classId === value ? "bg-primary" : "bg-slate-100"}`} key={item.id} onPress={() => setClassId(value)}><Text className={`text-sm font-bold ${classId === value ? "text-white" : "text-slate-700"}`}>{item.name}</Text></Pressable>; })}</View>
-        <Pressable className="mt-3 items-center rounded-2xl bg-primary px-4 py-4" disabled={saving} onPress={create}><Text className="text-sm font-bold text-white">{saving ? "Saving..." : "Add stream"}</Text></Pressable>
+        <Pressable className="btn-primary mt-3" disabled={saving} onPress={create}><Text className="text-sm font-bold text-white">{saving ? "Saving..." : "Add stream"}</Text></Pressable>
       </View>
       <View className="mt-5">{directory?.streams.map((item) => <View className="mb-3 rounded-3xl border border-slate-200 bg-white p-5" key={item.id}><Text className="text-lg font-extrabold text-slate-900">{item.name}</Text><Text className="mt-1 text-xs text-slate-500">{item.streamId || item.id}</Text><Text className="mt-3 text-sm text-slate-600">{classNameFor(directory.classes, item.classId)}</Text>{item.pending ? <Text className="mt-3 text-xs font-bold uppercase text-amber-700">Queued</Text> : <Pressable className="mt-4 items-center rounded-2xl bg-red-50 px-4 py-3" disabled={saving} onPress={() => remove(item.id, item.streamId || item.id)}><Text className="text-sm font-bold text-red-700">Remove stream</Text></Pressable>}</View>)}</View>
     </AdminPageShell>

@@ -1,3 +1,15 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer components {
+  .surface { @apply rounded-2xl border border-slate-200 bg-white shadow-sm; }
+  .surface-muted { @apply rounded-2xl border border-slate-200 bg-slate-50; }
+  .input { @apply rounded-xl border border-slate-300 bg-white px-3 py-3 text-slate-900; }
+  .btn-primary { @apply items-center justify-center rounded-xl bg-primary px-4 py-3 font-bold text-white; }
+  .btn-secondary { @apply items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 font-bold text-slate-700; }
+  .eyebrow { @apply text-xs font-bold uppercase tracking-widest text-primary; }
+  .status-success { @apply rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-700; }
+  .status-warning { @apply rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800; }
+  .status-danger { @apply rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700; }
+}

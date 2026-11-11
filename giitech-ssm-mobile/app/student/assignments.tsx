@@ -1,3 +1,5 @@
+/* Assignment data is hydrated from the remote student service on mount. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { Pressable, Text, View } from "react-native";
@@ -52,7 +54,7 @@ export default function StudentAssignmentsPage() {
       )}
       <View className="mt-4">
         {assignments.map((assignment) => (
-          <View className="mb-3 rounded-3xl border border-slate-200 bg-white p-5" key={assignment.id}>
+          <View className="surface mb-3 p-5" key={assignment.id}>
             <View className="flex-row items-start justify-between">
               <View className="mr-3 flex-1">
                 <Text className="text-lg font-extrabold text-slate-900">{assignment.title}</Text>
@@ -75,7 +77,7 @@ export default function StudentAssignmentsPage() {
               Due {formatDueDate(assignment.dueDate)} | {assignment.type}
             </Text>
             <Pressable
-              className="mt-4 items-center rounded-2xl bg-sky-700 px-4 py-3 active:bg-sky-800"
+              className="btn-primary mt-4 bg-sky-700 active:bg-sky-800"
               onPress={() =>
                 router.push(`./submission?assignmentId=${assignment.id}`)
               }

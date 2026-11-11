@@ -30,6 +30,8 @@ export default function AdminReportCardPage() {
   }, [user]);
 
   useEffect(() => {
+    // Initial report retrieval synchronizes the screen with remote school data.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
 
@@ -42,14 +44,14 @@ export default function AdminReportCardPage() {
     >
       <StudentDataState error={error} loading={loading} offline={offline} onRefresh={load} />
       <Pressable
-        className="mt-5 items-center rounded-2xl bg-primary px-4 py-4 active:bg-primary"
+        className="btn-primary mt-5 active:bg-primary"
         onPress={() => router.push("./report-publishing")}
       >
         <Text className="text-sm font-bold text-white">Publish a report card</Text>
       </Pressable>
       <Text className="mt-6 text-lg font-extrabold text-slate-900">Released report cards</Text>
       {reports.map((report) => (
-        <View className="mt-3 rounded-3xl bg-white p-5" key={report.id}>
+        <View className="surface mt-3 p-5" key={report.id}>
           <View className="flex-row justify-between">
             <View className="mr-3 flex-1">
               <Text className="text-base font-extrabold text-slate-900">{report.studentName}</Text>
@@ -74,7 +76,7 @@ export default function AdminReportCardPage() {
           {report.pending && <Text className="mt-2 text-xs font-bold uppercase text-amber-700">Queued</Text>}
         </View>
       ))}
-      {!loading && !reports.length && <Text className="mt-5 text-center text-sm text-slate-500">No released report cards found.</Text>}
+      {!loading && !reports.length && <Text className="surface-muted mt-5 p-6 text-center text-sm text-slate-500">No released report cards found.</Text>}
     </AdminPageShell>
   );
 }

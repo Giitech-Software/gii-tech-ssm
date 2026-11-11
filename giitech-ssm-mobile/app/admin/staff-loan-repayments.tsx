@@ -1,3 +1,5 @@
+/* Loan balances are hydrated from Firebase when the repayment workspace mounts. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { AdminPageShell } from "../../src/components/AdminPageShell";

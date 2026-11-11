@@ -1,3 +1,5 @@
+/* Student directory data is hydrated from the remote school data source on mount. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";

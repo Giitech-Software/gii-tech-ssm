@@ -377,13 +377,13 @@ const SubmissionsPage: React.FC = () => {
   const pendingCount = totalSubmitted - gradedCount;
 
   return (
-  <div className="min-h-screen bg-slate-50 p-6">
+  <div className="mx-auto max-w-7xl space-y-6">
     {/* Header */}
     <div className="mb-8">
-      <h1 className="text-3xl font-bold text-slate-800 flex items-center gap-2">
+      <h1 className="text-3xl font-black tracking-tight text-dark flex items-center gap-2">
         <FileText className="text-primary" /> Assignment Submissions
       </h1>
-      <p className="text-slate-600 mt-2">
+      <p className="mt-2 text-sm text-slate-500">
         Submit and review your assignment progress here.
       </p>
     </div>
@@ -396,7 +396,7 @@ const SubmissionsPage: React.FC = () => {
     ) : (
       <>
         {/* 🔹 Summary cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
           <div className="bg-white shadow rounded-2xl p-6 border border-slate-100 flex items-center gap-4">
             <ClipboardList className="text-blue-600 w-8 h-8" />
             <div>
@@ -723,7 +723,7 @@ const SubmissionsPage: React.FC = () => {
         </div>
 
         {/* 🔹 Submissions Table */}
-        <div className="bg-white rounded-2xl shadow border border-slate-100">
+        <div className="surface overflow-hidden">
           <div className="p-4 border-b">
             <h2 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
               <CheckCircle className="text-green-500" /> Your Previous

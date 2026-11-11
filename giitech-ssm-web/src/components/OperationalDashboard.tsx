@@ -40,7 +40,7 @@ const currency = new Intl.NumberFormat("en-GH", {
 
 function MetricCard({ icon, label, value, detail, tone = "bg-primary/10 text-primary" }: MetricCardProps) {
   return (
-    <div className="surface surface-hover min-w-0 border-primary/20 p-5">
+    <div className="surface surface-hover min-w-0 border-slate-200 p-4 sm:p-5">
       <div className="flex min-w-0 items-start justify-between gap-3 text-slate-500">
         <span className="min-w-0 whitespace-normal text-sm font-medium leading-5">{label}</span>
         <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${tone}`}>{icon}</span>
@@ -111,10 +111,10 @@ export default function OperationalDashboard({
 
   if (!metrics) {
     return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+      <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
         <p>{error}</p>
         <button
-          className="mt-3 inline-flex items-center gap-2 rounded-xl border border-red-300 bg-white px-3 py-2 font-semibold"
+          className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-300 bg-white px-3 py-2 font-semibold"
           onClick={() => void loadMetrics()}
           type="button"
         >
@@ -127,7 +127,7 @@ export default function OperationalDashboard({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4 rounded-2xl bg-gradient-to-r from-primary via-blue-800 to-accent1 p-5 text-white shadow-lg shadow-blue-900/10 sm:p-6">
+      <header className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-r from-primary via-blue-800 to-accent1 p-5 text-white shadow-lg shadow-blue-900/10 sm:p-6">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-100">ASTEM-SSM</p>
           <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{title}</h1>
@@ -158,14 +158,14 @@ export default function OperationalDashboard({
       </header>
 
       {error && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           {error}
         </div>
       )}
-      {syncMessage && <div className="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-medium text-primary">{syncMessage}</div>}
+      {syncMessage && <div className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-medium text-primary">{syncMessage}</div>}
 
       <section aria-label="Key metrics">
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 2xl:grid-cols-5">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
           <MetricCard
             detail={`${metrics.totalStudents} student profiles total`}
             icon={<GraduationCap size={18} />}
@@ -216,7 +216,7 @@ export default function OperationalDashboard({
               <ArrowRight size={15} />
             </Link>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
             <MetricCard
               detail="All registered profiles"
               icon={<UserCog size={18} />}

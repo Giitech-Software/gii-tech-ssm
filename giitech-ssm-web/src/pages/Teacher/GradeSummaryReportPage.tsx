@@ -97,19 +97,19 @@ const GradeSummaryReportPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6">
+    <div className="mx-auto max-w-7xl space-y-6">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-800 flex items-center gap-2">
+        <h1 className="text-3xl font-black tracking-tight text-dark flex items-center gap-2">
           <BarChart3 className="text-primary" /> Grade Summary Report
         </h1>
-        <p className="text-slate-600 mt-2">
+        <p className="mt-2 text-sm text-slate-500">
           Visualize and export student or class grade summaries.
         </p>
       </div>
 
       {/* Controls */}
-      <div className="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+      <div className="surface flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
           <label className="font-medium text-slate-700">Group by:</label>
           <select
@@ -125,19 +125,19 @@ const GradeSummaryReportPage: React.FC = () => {
         <div className="flex flex-wrap gap-3">
           <button
             onClick={() => handleExport("csv")}
-            className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition"
+            className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
           >
             <Download size={18} /> Export CSV
           </button>
           <button
             onClick={() => handleExport("pdf")}
-            className="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition"
+            className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
           >
             <FileText size={18} /> Export PDF
           </button>
           <button
             onClick={handleChartDownload}
-            className="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary transition"
+            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-dark"
           >
             <ImageDown size={18} /> Export Chart (PNG)
           </button>
@@ -147,7 +147,7 @@ const GradeSummaryReportPage: React.FC = () => {
       {/* Chart */}
       <div
         ref={chartRef}
-        className="bg-white rounded-2xl shadow border border-slate-100 p-6"
+        className="surface p-5 sm:p-6"
       >
         {loading ? (
           <div className="text-center text-slate-500">Loading data...</div>

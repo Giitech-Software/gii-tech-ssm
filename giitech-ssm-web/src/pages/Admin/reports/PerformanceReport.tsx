@@ -72,14 +72,12 @@ const PerformanceReport: React.FC = () => {
   const filteredStudents = students.filter((s) => String(s.classId || "") === selectedClass);
 
   return (
-    <div className="p-6 bg-white rounded-lg shadow-md">
-      <h2 className="text-2xl font-bold mb-4 text-slate-800">
-        Performance Report
-      </h2>
+    <div className="mx-auto max-w-7xl space-y-6">
+      <header><p className="eyebrow">Insights and reporting</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Performance report</h1><p className="mt-2 text-sm text-slate-500">Analyze learner performance by class, student, and examination.</p></header>
 
-      {error && <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       {/* Filters */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
+      <div className="surface grid gap-3 p-4 md:grid-cols-2 xl:grid-cols-4">
         {/* Class */}
         <select
           value={selectedClass}
@@ -88,7 +86,7 @@ const PerformanceReport: React.FC = () => {
             setSelectedClass(e.target.value);
             setSelectedStudent(""); // reset student filter
           }}
-          className="border p-2 rounded"
+          className="input"
         >
           <option value="">Select Class</option>
           {classes.map((cls) => (
@@ -102,7 +100,7 @@ const PerformanceReport: React.FC = () => {
         <select
           value={selectedStudent}
           onChange={(e) => setSelectedStudent(e.target.value)}
-          className="border p-2 rounded"
+          className="input"
           disabled={!selectedClass}
         >
           <option value="">All Students</option>
@@ -117,7 +115,7 @@ const PerformanceReport: React.FC = () => {
         <select
           value={selectedExam}
           onChange={(e) => setSelectedExam(e.target.value)}
-          className="border p-2 rounded"
+          className="input"
         >
           <option value="">Select Exam</option>
           {exams.map((ex) => (
@@ -129,7 +127,7 @@ const PerformanceReport: React.FC = () => {
 
         <button
           onClick={loadReport}
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+          className="btn-primary"
         >
           Generate Report
         </button>
@@ -137,12 +135,12 @@ const PerformanceReport: React.FC = () => {
 
       {/* Data */}
       {loading ? (
-        <p>Loading performance data...</p>
+        <div className="surface flex min-h-40 items-center justify-center text-sm text-slate-500">Loading performance data...</div>
       ) : performance.length === 0 ? (
-        <p className="text-slate-500">No data found for the selected filters.</p>
+        <p className="empty-state">No data found for the selected filters.</p>
       ) : (
         <>
-          <table className="min-w-full border text-sm mt-2">
+          <div className="table-container"><table className="min-w-full text-sm">
             <thead className="bg-slate-100 text-slate-700">
               <tr>
                 <th className="p-2 border">Student</th>
@@ -161,18 +159,18 @@ const PerformanceReport: React.FC = () => {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
 
           <div className="flex gap-2 mt-4">
             <button
               onClick={() => exportToCSV(performance, "Performance_Report")}
-              className="bg-green-600 text-white px-3 py-2 rounded hover:bg-green-700"
+              className="rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
             >
               Export CSV
             </button>
             <button
               onClick={() => exportToPDF(performance, "Performance_Report")}
-              className="bg-red-600 text-white px-3 py-2 rounded hover:bg-red-700"
+              className="rounded-lg bg-red-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
             >
               Export PDF
             </button>

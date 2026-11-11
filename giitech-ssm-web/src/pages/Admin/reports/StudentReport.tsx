@@ -70,19 +70,19 @@ const StudentReport: React.FC = () => {
   ].filter(([id]) => Boolean(id))).values()).filter((item) => !selectedDept || item.departmentId === selectedDept || students.some((student) => student.classId === classId(item) && student.departmentId === selectedDept));
 
   if (loading)
-    return <p className="text-slate-500 animate-pulse p-4">Loading student data...</p>;
+    return <div className="surface flex min-h-64 items-center justify-center text-sm text-slate-500">Loading student data...</div>;
 
   return (
-    <div>
-      <h2 className="text-xl font-semibold mb-4 text-slate-700">Student Report</h2>
+    <div className="mx-auto max-w-7xl space-y-6">
+      <header><p className="eyebrow">Insights and reporting</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Student report</h1><p className="mt-2 text-sm text-slate-500">Filter enrollment records by department, class, stream, or learner.</p></header>
 
-      {error && <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       {/* Filters */}
-      <div className="flex flex-wrap gap-3 mb-4">
+      <div className="surface grid gap-3 p-4 md:grid-cols-2 xl:grid-cols-4">
         <select
           value={selectedDept}
           onChange={(e) => setSelectedDept(e.target.value)}
-          className="border p-2 rounded w-48"
+          className="input"
         >
           <option value="">All Departments</option>
           {departments.map((d) => (
@@ -95,7 +95,7 @@ const StudentReport: React.FC = () => {
         <select
           value={selectedClass}
           onChange={(e) => setSelectedClass(e.target.value)}
-          className="border p-2 rounded w-48"
+          className="input"
         >
           <option value="">All Classes</option>
           {availableClasses.map((c) => (
@@ -108,7 +108,7 @@ const StudentReport: React.FC = () => {
         <select
           value={selectedStream}
           onChange={(e) => setSelectedStream(e.target.value)}
-          className="border p-2 rounded w-48"
+          className="input"
         >
           <option value="">All Streams</option>
           {streams
@@ -125,29 +125,29 @@ const StudentReport: React.FC = () => {
           placeholder="Search student..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="border p-2 rounded flex-grow max-w-sm"
+          className="input"
         />
       </div>
 
       {/* Export buttons */}
-      <div className="flex gap-2 mb-4">
+      <div className="flex flex-wrap gap-2">
         <button
           onClick={() => exportToCSV(filtered, "Student_Report")}
-          className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
+          className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
         >
           Export CSV
         </button>
         <button
           onClick={() => exportToPDF(filtered, "Student_Report")}
-          className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
+          className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
         >
           Export PDF
         </button>
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto bg-white shadow-md rounded">
-        <table className="min-w-full border">
+      <div className="table-container">
+        <table className="min-w-full">
           <thead className="bg-slate-100 text-slate-700">
             <tr>
               <th className="p-2 border text-left">Student ID</th>

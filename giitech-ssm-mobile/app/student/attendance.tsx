@@ -1,3 +1,5 @@
+/* Attendance data is hydrated from the remote student service on mount. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StudentDataState } from "../../src/components/StudentDataState";
@@ -43,12 +45,12 @@ export default function StudentAttendancePage() {
   return (
     <StudentPageShell subtitle="Review your daily attendance history and overall rate." title="Attendance">
       <StudentDataState error={error} loading={loading} offline={offline} onRefresh={load} />
-      <View className="mt-5 rounded-3xl bg-emerald-700 p-5">
-        <Text className="text-xs font-bold uppercase tracking-widest text-emerald-100">
+      <View className="surface mt-5 border-emerald-200 bg-emerald-50 p-5">
+        <Text className="eyebrow text-emerald-700">
           Attendance rate
         </Text>
-        <Text className="mt-2 text-4xl font-black text-white">{attendanceRate}%</Text>
-        <Text className="mt-1 text-sm text-emerald-100">
+        <Text className="mt-2 text-4xl font-black text-emerald-800">{attendanceRate}%</Text>
+        <Text className="mt-1 text-sm text-emerald-700">
           Present for {presentDays} of {attendance.length} recorded days
         </Text>
       </View>
@@ -60,7 +62,7 @@ export default function StudentAttendancePage() {
       <View className="mt-4">
         {attendance.map((record) => (
           <View
-            className="mb-3 flex-row items-center justify-between rounded-2xl border border-slate-300 bg-white p-5 shadow-sm"
+            className="surface mb-3 flex-row items-center justify-between p-5"
             key={record.id}
           >
             <View>

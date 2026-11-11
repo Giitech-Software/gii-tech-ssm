@@ -1,3 +1,5 @@
+/* Firebase material hydration intentionally updates view state from the data-loading effect. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import * as DocumentPicker from "expo-document-picker";

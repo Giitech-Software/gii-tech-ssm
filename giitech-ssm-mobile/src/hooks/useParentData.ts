@@ -22,6 +22,8 @@ export function useParentData() {
   }, [user]);
 
   useEffect(() => {
+    // Data loading is an external synchronization side effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
 

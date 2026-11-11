@@ -408,6 +408,23 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    match /aiAccess/{tenantId} {
+      allow read: if isSuperAdmin() || (isAdmin() && tenantId == userProfile().get("tenantId", ""));
+      allow write: if isSuperAdmin();
+    }
+
+    match /aiAccessRequests/{requestId} {
+      allow read: if isSuperAdmin() || (isAdmin() && resource.data.requesterId == request.auth.uid);
+      allow create: if isAdmin() && request.resource.data.requesterId == request.auth.uid;
+      allow update: if isSuperAdmin();
+      allow delete: if false;
+    }
+
+    match /aiInstitutionalAudit/{auditId} {
+      allow read: if isAdminStaff();
+      allow write: if false;
+    }
+
     match /bulkMessages/{messageId} {
       allow read: if isAdminStaff() && resource.data.tenantId == userProfile().tenantId;
       allow create: if isAdminStaff() && request.resource.data.tenantId == userProfile().tenantId;
@@ -416,9 +433,7 @@ service cloud.firestore {
     }
 
     match /tenantMessagingSettings/{tenantId} {
-      allow read: if isAdminStaff() && tenantId == userProfile().tenantId;
-      allow create, update: if isAdminStaff() && tenantId == userProfile().tenantId && request.resource.data.tenantId == userProfile().tenantId;
-      allow delete: if isAdminStaff() && tenantId == userProfile().tenantId;
+      allow read, write: if isSuperAdmin();
     }
 
     match /{document=**} {

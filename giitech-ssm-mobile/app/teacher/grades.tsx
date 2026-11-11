@@ -1,3 +1,5 @@
+/* Grade summaries are hydrated from the remote teacher service on mount. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { StudentDataState } from "../../src/components/StudentDataState";

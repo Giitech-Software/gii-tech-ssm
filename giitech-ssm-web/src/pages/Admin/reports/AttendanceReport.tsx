@@ -25,14 +25,14 @@ const AttendanceReport: React.FC = () => {
   };
 
   return (
-    <div className="p-6 bg-white rounded-lg shadow-md">
-      <h2 className="text-2xl font-bold mb-4 text-slate-800">Attendance Report</h2>
+    <div className="mx-auto max-w-7xl space-y-6">
+      <header><p className="eyebrow">Insights and reporting</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Attendance report</h1><p className="mt-2 text-sm text-slate-500">Review attendance totals and participation rates by learner.</p></header>
 
-      <div className="flex gap-3 mb-4">
+      <div className="surface flex flex-col gap-3 p-4 sm:flex-row sm:items-end">
         <select
           value={selectedClass}
           onChange={(e) => setSelectedClass(e.target.value)}
-          className="border p-2 rounded"
+          className="input sm:min-w-64"
         >
           <option value="">Select Class</option>
           {classes.map((cls) => (
@@ -43,19 +43,19 @@ const AttendanceReport: React.FC = () => {
         </select>
         <button
           onClick={loadSummary}
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+          className="btn-primary"
         >
           Generate Summary
         </button>
       </div>
 
       {loading ? (
-        <p>Loading...</p>
+        <div className="surface flex min-h-40 items-center justify-center text-sm text-slate-500">Loading attendance summary...</div>
       ) : summary.length === 0 ? (
-        <p>No data available.</p>
+        <p className="empty-state">No data available for the selected class.</p>
       ) : (
         <>
-          <table className="min-w-full border text-sm">
+          <div className="table-container"><table className="min-w-full text-sm">
             <thead className="bg-slate-100">
               <tr>
                 <th className="p-2 border">Student</th>
@@ -74,18 +74,18 @@ const AttendanceReport: React.FC = () => {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
 
           <div className="flex gap-2 mt-4">
             <button
               onClick={() => exportToCSV(summary, "Attendance_Report")}
-              className="bg-green-600 text-white px-3 py-2 rounded hover:bg-green-700"
+              className="rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
             >
               Export CSV
             </button>
             <button
               onClick={() => exportToPDF(summary, "Attendance_Report")}
-              className="bg-red-600 text-white px-3 py-2 rounded hover:bg-red-700"
+              className="rounded-lg bg-red-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
             >
               Export PDF
             </button>

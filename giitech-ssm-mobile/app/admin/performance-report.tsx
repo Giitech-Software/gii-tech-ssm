@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { AdminPageShell } from "../../src/components/AdminPageShell";
@@ -97,7 +98,7 @@ export default function AdminPerformanceReportPage() {
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <View className="mb-3 w-[48%] rounded-2xl border border-slate-300 bg-white p-4 shadow-sm">
+    <View className="surface mb-3 w-[48%] p-4">
       <Text className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</Text>
       <Text className="mt-3 text-xl font-black text-slate-900">{value}</Text>
     </View>

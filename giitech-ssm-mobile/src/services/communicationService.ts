@@ -102,6 +102,7 @@ export function fetchAnnouncements(userId: string, role: string) {
     const snapshot = await getDocs(
       query(
         collection(db, "schoolAnnouncements"),
+        where("tenantId", "==", TENANT_ID),
         where("published", "==", true),
         where("audience", "in", ["all", role])
       )
@@ -130,7 +131,7 @@ export function fetchAnnouncements(userId: string, role: string) {
 export function fetchCalendarEvents(userId: string, role: string) {
   return withCache<CalendarEvent[]>("calendar-events", userId, async () => {
     const snapshot = await getDocs(
-      query(collection(db, "calendarEvents"), where("audience", "in", ["all", role]))
+      query(collection(db, "calendarEvents"), where("tenantId", "==", TENANT_ID), where("audience", "in", ["all", role]))
     );
 
     return snapshot.docs

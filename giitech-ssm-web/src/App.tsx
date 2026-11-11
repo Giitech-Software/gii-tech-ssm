@@ -14,6 +14,7 @@ import StaffDirectoryPage from "./pages/Admin/StaffDirectoryPage";
 import ActivityLogsPage from "./pages/Admin/ActivityLogsPage";
 import CommunicationsPage from "./pages/Admin/CommunicationsPage";
 import BulkMessagingPage from "./pages/Admin/BulkMessagingPage";
+import MessagingSettingsPage from "./pages/Admin/MessagingSettingsPage";
 import PromotionsPage from "./pages/Admin/PromotionsPage";
 import AssessmentManagementPage from "./pages/Admin/AssessmentManagementPage";
 import ReportPublishingPage from "./pages/Admin/ReportPublishingPage";
@@ -59,6 +60,8 @@ import QrAttendancePage from "./pages/Shared/QrAttendancePage";
 import StudentQrIdentityPage from "./pages/Admin/StudentQrIdentityPage";
 import AttendanceAnalyticsV2Page from "./pages/Admin/AttendanceAnalyticsV2Page";
 import EnterpriseAnalyticsPage from "./pages/Admin/EnterpriseAnalyticsPage";
+import InstitutionalAiPage from "./pages/Admin/InstitutionalAiPage";
+import AiGovernancePage from "./pages/SuperAdmin/AiGovernancePage";
 import NotificationPreferencesPage from "./pages/Shared/NotificationPreferencesPage";
 import TeacherMaterialsPage from "./pages/Teacher/TeacherMaterialsPage";
 import LearningMaterialsPage from "./pages/Student/LearningMaterialsPage";
@@ -67,6 +70,7 @@ import GradingConfigurationPage from "./pages/Admin/GradingConfigurationPage";
 import RankingsPage from "./pages/Admin/RankingsPage";
 import PaymentIntentsPage from "./pages/Admin/PaymentIntentsPage";
 import AiAssessmentReviewPage from "./pages/Teacher/AiAssessmentReviewPage";
+import TeacherAiAnalysisPage from "./pages/Teacher/TeacherAiAnalysisPage";
 import AiAssessmentAuditPage from "./pages/Admin/AiAssessmentAuditPage";
 import AiUsageSettingsPage from "./pages/Admin/AiUsageSettingsPage";
 import AiUsageReportPage from "./pages/Admin/AiUsageReportPage";
@@ -174,6 +178,7 @@ export default function App() {
               <Route path="superadmin/create-user" element={<Signup />} />
               <Route path="superadmin/create-school" element={<CreateSchoolPage />} />
               <Route path="superadmin/schools" element={<SchoolManagementPage />} />
+              <Route path="superadmin/ai-governance" element={<AiGovernancePage />} />
             </Route>
             <Route element={<RoleProtectedRoute allowedRoles={["admin", "superadmin"]} />}>
               <Route path="admin/create-student" element={<Signup />} />
@@ -211,11 +216,13 @@ export default function App() {
               <Route path="admin/attendance-administration" element={<AttendanceWorkspacePage section="administration" />} />
               <Route path="admin/take-attendance" element={<TeacherAttendancePage />} />
               <Route path="admin/archive" element={<ArchivePage />} />
+              <Route path="admin/messaging-settings" element={<MessagingSettingsPage />} />
               <Route path="admin/graduation-archive" element={<GraduationArchivePage />} />
               <Route path="admin/qr-attendance" element={<QrAttendancePage />} />
               <Route path="admin/qr-identities" element={<StudentQrIdentityPage />} />
               <Route path="admin/attendance-analytics" element={<AttendanceAnalyticsV2Page />} />
               <Route path="admin/institutional-analytics" element={<EnterpriseAnalyticsPage />} />
+              <Route path="admin/institutional-ai" element={<InstitutionalAiPage />} />
               <Route path="admin/grading" element={<GradingConfigurationPage />} />
               <Route path="admin/rankings" element={<RankingsPage />} />
               <Route path="admin/payment-intents" element={<PaymentIntentsPage />} />
@@ -258,6 +265,7 @@ export default function App() {
               <Route path="teacher/materials" element={<TeacherMaterialsPage />} />
               <Route path="teacher/assessment-summary" element={<TeacherAssessmentSummaryPage />} />
               <Route path="teacher/ai-review" element={<AiAssessmentReviewPage />} />
+              <Route path="teacher/ai-analysis" element={<TeacherAiAnalysisPage />} />
               <Route path="teacher/submissions" element={<TeacherViewSubmissionsPage />} />
               <Route path="teacher/grades" element={<TeacherGradesPage />} />
               <Route path="teacher/exam-grades" element={<TeacherExamGradesPage />} />

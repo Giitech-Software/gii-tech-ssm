@@ -70,7 +70,7 @@ export default function ParentAttendancePage() {
 
   if (loading)
     return (
-      <div className="flex justify-center items-center h-screen text-slate-500">
+      <div className="surface flex min-h-64 items-center justify-center text-slate-500">
         Loading attendance data...
       </div>
     );
@@ -90,28 +90,27 @@ export default function ParentAttendancePage() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6">
+    <div className="mx-auto max-w-7xl space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-center mb-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-800 flex items-center gap-2">
+          <div><p className="eyebrow">Family portal</p><h1 className="mt-1 flex items-center gap-2 text-3xl font-black tracking-tight text-dark">
             <CalendarCheck2 className="text-primary" /> Child Attendance
-          </h1>
-          <p className="text-slate-600 mt-1">
+          </h1><p className="mt-2 text-sm text-slate-500">
             Track attendance performance and download detailed records.
-          </p>
+          </p></div>
         </div>
 
         <div className="flex gap-3">
           <button
             onClick={() => exportToCSV(attendance, "AttendanceRecords")}
-            className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition"
+            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
           >
             <FileDown size={18} /> CSV
           </button>
           <button
             onClick={() => exportToPDF(attendance, "AttendanceRecords")}
-            className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-dark"
           >
             <FileText size={18} /> PDF
           </button>
@@ -120,11 +119,11 @@ export default function ParentAttendancePage() {
 
       {/* Attendance Summary Cards */}
       {summary.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
           {summary.map((s, idx) => (
             <div
               key={idx}
-              className="bg-white rounded-2xl shadow p-5 border border-slate-100 hover:shadow-md transition"
+              className="surface surface-hover p-4 sm:p-5"
             >
               <h3 className="text-lg font-semibold text-primary">
                 {s.name}
@@ -149,7 +148,7 @@ export default function ParentAttendancePage() {
       )}
 
       {/* Chart */}
-      <div className="bg-white shadow rounded-2xl p-6 mb-8">
+      <div className="surface p-5 sm:p-6">
         <h2 className="text-xl font-semibold text-slate-800 mb-4">
           Attendance Overview
         </h2>
@@ -172,7 +171,7 @@ export default function ParentAttendancePage() {
       </div>
 
       {/* Detailed Attendance Table */}
-      <div className="bg-white shadow rounded-2xl p-6">
+      <div className="surface p-5 sm:p-6">
         <h2 className="text-xl font-semibold text-slate-800 mb-4">
           Attendance Records
         </h2>

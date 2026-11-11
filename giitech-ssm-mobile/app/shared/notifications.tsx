@@ -23,11 +23,11 @@ export default function NotificationsPage() {
     <SharedPageShell subtitle="Active workflow alerts and school updates for your account." title="Notifications">
       <StudentDataState error={error} loading={loading} offline={result?.source === "cache"} onRefresh={load} />
       {!loading && !result?.data.length && !error && (
-        <Text className="mt-8 text-center text-sm text-slate-500">No active notifications.</Text>
+        <Text className="surface-muted mt-8 p-6 text-center text-sm text-slate-500">No active notifications.</Text>
       )}
       <View className="mt-4">
         {result?.data.map((notification) => (
-          <View className="mb-3 rounded-2xl border border-slate-300 bg-white p-5 shadow-sm" key={notification.id}>
+          <View className="surface mb-3 p-5" key={notification.id}>
             <Text className={`self-start rounded-full px-3 py-1 text-xs font-bold uppercase ${categoryStyle[notification.category]}`}>
               {notification.category}
             </Text>

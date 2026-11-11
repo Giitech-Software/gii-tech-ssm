@@ -1,3 +1,5 @@
+/* Student directory data is hydrated from the remote school data source on mount. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { AdminPageShell } from "../../src/components/AdminPageShell";
@@ -12,7 +14,7 @@ import {
   type StudentDirectoryRecord,
 } from "../../src/services/adminService";
 
-const statuses: DirectoryStatus[] = ["active", "inactive", "archived"];
+const statuses: DirectoryStatus[] = ["active", "inactive", "withdrawn", "archived"];
 
 export default function AdminStudentsPage() {
   const { user } = useAuth();
@@ -70,6 +72,7 @@ export default function AdminStudentsPage() {
           streamId: profile.streamId,
           stream: profile.streamId,
           gender: profile.gender,
+          dateOfBirth: profile.dateOfBirth,
           status: profile.status,
         },
       });
@@ -86,12 +89,12 @@ export default function AdminStudentsPage() {
   return (
     <AdminPageShell subtitle="Maintain enrollment profiles, class placement, and student status." title="Student directory">
       <StudentDataState error={error} loading={loading} offline={offline} onRefresh={load} />
-      {!!message && <Text className="mt-4 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">{message}</Text>}
-      <TextInput autoCapitalize="none" className="mt-5 rounded-2xl border border-slate-200 bg-white px-4 py-4 text-base text-slate-900" onChangeText={setSearch} placeholder="Search name, ID, or email" placeholderTextColor="#94a3b8" value={search} />
-      {!loading && !filtered.length && !error && <Text className="mt-8 text-center text-sm text-slate-500">No students found.</Text>}
+      {!!message && <Text className="status-success mt-4 text-sm font-semibold">{message}</Text>}
+      <TextInput autoCapitalize="none" className="input mt-5 text-base" onChangeText={setSearch} placeholder="Search name, ID, or email" placeholderTextColor="#94a3b8" value={search} />
+      {!loading && !filtered.length && !error && <Text className="surface-muted mt-8 p-6 text-center text-sm text-slate-500">No students found.</Text>}
       <View className="mt-4">
         {filtered.map((student) => (
-          <View className="mb-3 rounded-2xl border border-slate-300 bg-white p-5 shadow-sm" key={student.id}>
+          <View className="surface mb-3 p-5" key={student.id}>
             <View className="flex-row items-start justify-between">
               <View className="mr-3 flex-1">
                 <Text className="text-lg font-extrabold text-slate-900">{student.displayName}</Text>
@@ -103,12 +106,12 @@ export default function AdminStudentsPage() {
             {!!student.parentId && <Text className="mt-1 text-xs text-slate-500">Parent: {student.parentId}</Text>}
             {student.pending && <Text className="mt-3 text-xs font-bold uppercase text-amber-700">Queued update</Text>}
             <View className="mt-4 flex-row">
-              <Pressable className="mr-2 flex-1 items-center rounded-2xl bg-primary px-3 py-3" onPress={() => setEditing(student)}>
-                <Text className="text-sm font-bold text-primary">Edit profile</Text>
+              <Pressable className="btn-primary mr-2 flex-1" onPress={() => setEditing(student)}>
+                <Text className="text-sm font-bold text-white">Edit profile</Text>
               </Pressable>
-              {student.status !== "archived" && (
-                <Pressable className="flex-1 items-center rounded-2xl bg-red-50 px-3 py-3" disabled={saving} onPress={() => save({ ...student, status: "archived" })}>
-                  <Text className="text-sm font-bold text-red-700">Archive</Text>
+              {student.status === "active" && (
+                <Pressable className="flex-1 items-center rounded-2xl bg-amber-50 px-3 py-3" disabled={saving} onPress={() => save({ ...student, status: "withdrawn" })}>
+                  <Text className="text-sm font-bold text-amber-700">Mark withdrawn</Text>
                 </Pressable>
               )}
             </View>
@@ -116,9 +119,10 @@ export default function AdminStudentsPage() {
         ))}
       </View>
       {!!editing && (
-        <View className="mt-4 rounded-2xl border border-primary bg-white p-5 shadow-sm">
+        <View className="surface mt-4 border-primary p-5">
           <Text className="text-lg font-extrabold text-slate-900">Edit student profile</Text>
-          <TextInput className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base text-slate-900" onChangeText={(value) => setEditing({ ...editing, displayName: value })} placeholder="Full name" placeholderTextColor="#94a3b8" value={editing.displayName} />
+          <TextInput className="input mt-4 text-base" onChangeText={(value) => setEditing({ ...editing, displayName: value })} placeholder="Full name" placeholderTextColor="#94a3b8" value={editing.displayName} />
+          <TextInput className="input mt-3 text-base" onChangeText={(value) => setEditing({ ...editing, dateOfBirth: value })} placeholder="Date of birth (YYYY-MM-DD)" placeholderTextColor="#94a3b8" value={editing.dateOfBirth} />
           <Text className="mt-4 text-xs font-bold uppercase tracking-widest text-slate-500">Class</Text>
           <View className="mt-2 flex-row flex-wrap">
             <Pressable className={`mb-2 mr-2 rounded-full px-4 py-3 ${!editing.classId ? "bg-primary" : "bg-slate-100"}`} onPress={() => setEditing({ ...editing, classId: "", streamId: "" })}><Text className={`text-sm font-bold ${!editing.classId ? "text-white" : "text-slate-700"}`}>Unassigned</Text></Pressable>

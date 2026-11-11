@@ -98,23 +98,23 @@ export default function TeacherExamGradesPage() {
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Academic records</p>
-        <h1 className="mt-1 text-3xl font-black text-slate-900">Learner Gradebook</h1>
-        <p className="mt-2 text-sm text-slate-600">Record the aggregate class score and examination score for each learner. The final score follows the configured grading weights.</p>
+        <p className="eyebrow">Academic records</p>
+        <h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Learner gradebook</h1>
+        <p className="mt-2 text-sm text-slate-500">Record the aggregate class score and examination score for each learner. The final score follows the configured grading weights.</p>
       </div>
-      {message && <p className="border bg-white px-3 py-2 text-sm text-slate-700">{message}</p>}
-      <section className="grid gap-3 border bg-white p-4 md:grid-cols-[1fr_1fr_auto]">
+      {message && <p className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-primary">{message}</p>}
+      <section className="surface grid gap-3 p-4 md:grid-cols-[1fr_1fr_auto]">
         <select value={examId} onChange={(event) => { setExamId(event.target.value); setMarks({}); }} className="rounded-md border px-3 py-2">
           <option value="">Select exam assessment</option>
           {exams.map((exam) => <option key={exam.id} value={exam.id}>{exam.name} | {exam.term} | {exam.academicYear}</option>)}
         </select>
         {configuredSubjects.length ? <select value={subject} onChange={(event) => { setSubject(event.target.value); setMarks({}); }} className="rounded-md border px-3 py-2"><option value="">Select configured subject</option>{configuredSubjects.map(item => <option key={item} value={item}>{item}</option>)}</select> : <input value={subject} onChange={(event) => { setSubject(event.target.value); setMarks({}); }} placeholder="Subject (configure class subjects for a controlled list)" className="rounded-md border px-3 py-2" />}
-        <button disabled={!selectedExam || !subject.trim() || loading} onClick={loadExistingMarks} className="rounded-md border px-3 py-2 text-sm font-medium text-primary disabled:opacity-50">Load Marks</button>
+        <button disabled={!selectedExam || !subject.trim() || loading} onClick={loadExistingMarks} className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-primary disabled:opacity-50">Load Marks</button>
       </section>
-      <section className="overflow-x-auto border bg-white">
+      <section className="table-container">
         <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
           <h2 className="flex items-center gap-2 font-semibold"><ClipboardCheck size={18} /> Subject results</h2>
-          <button disabled={!selectedExam || !subject.trim() || loading || !students.length} onClick={saveMarks} className="flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-white disabled:opacity-50"><Save size={16} /> Save Marks</button>
+          <button disabled={!selectedExam || !subject.trim() || loading || !students.length} onClick={saveMarks} className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-50"><Save size={16} /> Save Marks</button>
         </div>
         <table className="min-w-full text-left text-sm">
           <thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Student</th><th className="w-32 px-4 py-3">Class score</th><th className="w-32 px-4 py-3">Exam score</th><th className="w-32 px-4 py-3">Final score</th></tr></thead>

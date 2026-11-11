@@ -1,3 +1,5 @@
+/* Class-directory data is hydrated from the remote school data source on mount. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { AdminPageShell } from "../../src/components/AdminPageShell";
@@ -5,6 +7,7 @@ import { StudentDataState } from "../../src/components/StudentDataState";
 import { useAuth } from "../../src/contexts/AuthContext";
 import { useSync } from "../../src/contexts/SyncContext";
 import { academicDocumentId, departmentNameFor, fetchAdminDirectory, type AdminDirectoryData } from "../../src/services/adminService";
+import { TENANT_ID } from "../../src/config/tenant";
 
 export default function AdminClassesPage() {
   const { user } = useAuth();
@@ -39,9 +42,10 @@ export default function AdminClassesPage() {
     setSaving(true);
     setError("");
     try {
+      if (directory?.classes.some((item) => item.name.trim().toLowerCase() === name.trim().toLowerCase())) return setError("A class with this name already exists.");
       const classId = academicDocumentId("CLS");
       const departmentName = departmentNameFor(directory?.departments || [], departmentId);
-      const result = await queueWrite({ path: `classes/${classId}`, type: "set", merge: false, serverTimestampFields: ["createdAt"], data: { classId, name: name.trim(), departmentId, departmentName, streams: [] } });
+      const result = await queueWrite({ path: `classes/${classId}`, type: "set", merge: false, serverTimestampFields: ["createdAt"], data: { tenantId: TENANT_ID, classId, name: name.trim(), departmentId, departmentName, streams: [] } });
       setName("");
       setDepartmentId("");
       setMessage(result === "synced" ? "Class created." : "Class saved offline and queued.");
@@ -70,13 +74,13 @@ export default function AdminClassesPage() {
   return (
     <AdminPageShell subtitle="Create classes under departments and maintain academic placement options." title="Classes">
       <StudentDataState error={error} loading={loading} offline={offline} onRefresh={load} />
-      {!!message && <Text className="mt-4 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">{message}</Text>}
-      <View className="mt-5 rounded-3xl border border-primary bg-white p-5">
+      {!!message && <Text className="status-success mt-4 text-sm font-semibold">{message}</Text>}
+      <View className="surface mt-5 border-primary p-5">
         <Text className="text-lg font-extrabold text-slate-900">Add class</Text>
-        <TextInput className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base text-slate-900" onChangeText={setName} placeholder="Class name" placeholderTextColor="#94a3b8" value={name} />
+        <TextInput className="input mt-4 text-base" onChangeText={setName} placeholder="Class name" placeholderTextColor="#94a3b8" value={name} />
         <Text className="mt-4 text-xs font-bold uppercase tracking-widest text-slate-500">Department</Text>
         <View className="mt-2 flex-row flex-wrap">{directory?.departments.map((item) => <Pressable className={`mb-2 mr-2 rounded-full px-4 py-3 ${departmentId === item.id ? "bg-primary" : "bg-slate-100"}`} key={item.id} onPress={() => setDepartmentId(item.id)}><Text className={`text-sm font-bold ${departmentId === item.id ? "text-white" : "text-slate-700"}`}>{item.name}</Text></Pressable>)}</View>
-        <Pressable className="mt-3 items-center rounded-2xl bg-primary px-4 py-4" disabled={saving} onPress={create}><Text className="text-sm font-bold text-white">{saving ? "Saving..." : "Add class"}</Text></Pressable>
+        <Pressable className="btn-primary mt-3" disabled={saving} onPress={create}><Text className="text-sm font-bold text-white">{saving ? "Saving..." : "Add class"}</Text></Pressable>
       </View>
       <View className="mt-5">{directory?.classes.map((item) => <View className="mb-3 rounded-3xl border border-slate-200 bg-white p-5" key={item.id}><Text className="text-lg font-extrabold text-slate-900">{item.name}</Text><Text className="mt-1 text-xs text-slate-500">{item.classId || item.id}</Text><Text className="mt-3 text-sm text-slate-600">{departmentNameFor(directory.departments, item.departmentId)}</Text>{item.pending ? <Text className="mt-3 text-xs font-bold uppercase text-amber-700">Queued</Text> : <Pressable className="mt-4 items-center rounded-2xl bg-red-50 px-4 py-3" disabled={saving} onPress={() => remove(item.id, item.classId || item.id)}><Text className="text-sm font-bold text-red-700">Remove class</Text></Pressable>}</View>)}</View>
     </AdminPageShell>

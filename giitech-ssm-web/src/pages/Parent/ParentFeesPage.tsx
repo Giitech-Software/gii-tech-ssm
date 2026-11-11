@@ -66,14 +66,14 @@ export default function ParentFeesPage() {
     doc.save(`${payment.receiptNumber}.pdf`);
   };
 
-  if (loading) return <p className="py-10 text-center text-sm text-slate-500">Loading fees...</p>;
+  if (loading) return <div className="surface flex min-h-64 items-center justify-center text-sm text-slate-500">Loading fees...</div>;
 
   return (
     <div className="space-y-5">
-      <div><h1 className="text-2xl font-bold text-slate-900">Fees and Payments</h1><p className="mt-1 text-sm text-slate-600">View ward balances, charges, and payment receipts.</p></div>
-      {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-      {paymentMessage && <p className="rounded-md bg-primary px-3 py-2 text-sm text-primary">{paymentMessage}</p>}
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div><p className="eyebrow">Family portal</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Fees and payments</h1><p className="mt-1 text-sm text-slate-500">View ward balances, charges, and payment receipts.</p></div>
+      {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {paymentMessage && <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{paymentMessage}</p>}
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
         <Summary icon={<WalletCards size={18} />} label="Total Charged" value={currency(summaries.reduce((sum, item) => sum + item.charged, 0))} />
         <Summary icon={<Banknote size={18} />} label="Total Paid" value={currency(summaries.reduce((sum, item) => sum + item.paid, 0))} />
         <Summary icon={<ReceiptText size={18} />} label="Outstanding" value={currency(summaries.reduce((sum, item) => sum + item.balance, 0))} />
@@ -88,5 +88,5 @@ export default function ParentFeesPage() {
   );
 }
 
-function Summary({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) { return <div className="border bg-white p-4"><div className="flex items-center gap-2 text-slate-500">{icon}<span className="text-xs uppercase">{label}</span></div><p className="mt-2 text-xl font-bold text-slate-900">{value}</p></div>; }
+function Summary({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) { return <div className="surface p-4"><div className="flex items-center gap-2 text-slate-500">{icon}<span className="text-xs font-bold uppercase tracking-wide">{label}</span></div><p className="mt-2 text-xl font-bold text-slate-900">{value}</p></div>; }
 function Empty() { return <p className="px-4 py-6 text-sm text-slate-500">No records yet.</p>; }

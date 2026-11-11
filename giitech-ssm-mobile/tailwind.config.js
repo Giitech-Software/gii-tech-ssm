@@ -14,6 +14,11 @@ module.exports = {
         neutral: "#64748B",   // Slate gray
         dark: "#0F172A",      // Navy black
         red: "#EF4444",       // 🔴 Added red (Tailwind default red-500)
+        "primary-dark": "#172554",
+        "surface-muted": "#F8FAFC",
+      },
+      fontFamily: {
+        sans: ["Inter"],
       },
       borderRadius: {
         card: "1.25rem",

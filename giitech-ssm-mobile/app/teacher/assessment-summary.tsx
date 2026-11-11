@@ -1,3 +1,5 @@
+/* Assessment summaries are hydrated from the remote submission service on mount. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { TeacherPageShell } from "../../src/components/TeacherPageShell";

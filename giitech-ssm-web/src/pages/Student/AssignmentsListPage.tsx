@@ -102,7 +102,7 @@ export default function AssignmentsListPage() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-64 text-slate-500">
+      <div className="surface flex min-h-64 items-center justify-center text-sm text-slate-500">
         Loading assignments...
       </div>
     );
@@ -134,13 +134,13 @@ export default function AssignmentsListPage() {
   const completed = assignments.filter((a) => a.status === "submitted").length;
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6">
-      <h1 className="text-3xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+    <div className="mx-auto max-w-7xl space-y-6">
+      <header><p className="eyebrow">Student portal</p><h1 className="mt-1 flex items-center gap-2 text-3xl font-black tracking-tight text-dark">
         <FileText className="text-blue-600" /> Your Assignments
-      </h1>
+      </h1><p className="mt-2 text-sm text-slate-500">Keep track of classwork, deadlines, and submitted assignments.</p></header>
 
       {/* 🔹 Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
         <StatCard
           label="Total Assigned"
           value={total}
@@ -162,16 +162,16 @@ export default function AssignmentsListPage() {
 
       {/* 🔹 Assignment Cards */}
       {assignments.length === 0 ? (
-        <div className="text-center text-slate-500 mt-20">
+        <div className="empty-state">
           <AlertTriangle className="mx-auto mb-3 text-yellow-500" size={40} />
           <p>No assignments found yet.</p>
         </div>
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
           {assignments.map((a) => (
             <div
               key={a.id}
-              className="bg-white shadow rounded-2xl p-5 hover:shadow-lg transition-all border border-slate-100"
+              className="surface surface-hover p-4 sm:p-5"
             >
               <div className="flex justify-between items-center mb-2">
                 <h2 className="text-lg font-semibold text-slate-800">
@@ -205,7 +205,7 @@ export default function AssignmentsListPage() {
                       `/student/submissions?assignmentId=${a.id}&classId=${a.classId}`
                     )
                   }
-                  className="w-full py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition"
+                  className="btn-primary w-full"
                 >
                   View / Submit
                 </button>
@@ -230,7 +230,7 @@ const StatCard = ({
   icon: React.ReactNode;
   color?: string;
 }) => (
-  <div className="bg-white rounded-2xl p-5 shadow border border-slate-100 flex items-center justify-between">
+  <div className="surface flex items-center justify-between p-4 sm:p-5">
     <div>
       <p className="text-sm text-slate-500">{label}</p>
       <h3 className={`text-2xl font-bold ${color || "text-slate-800"}`}>

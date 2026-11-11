@@ -3,7 +3,7 @@ import { db } from "../firebaseConfig";
 import { TENANT_ID } from "../config/tenant";
 import { getQueuedWrites, readCachedData, writeCachedData } from "./offlineStore";
 
-export type DirectoryStatus = "active" | "inactive" | "archived";
+export type DirectoryStatus = "active" | "inactive" | "withdrawn" | "archived";
 
 export type AdminResult<T> = {
   data: T;
@@ -30,6 +30,7 @@ export type StudentDirectoryRecord = {
   classId: string;
   streamId: string;
   academicYear: string;
+  dateOfBirth: string;
   parentId: string;
   gender: string;
   status: DirectoryStatus;
@@ -81,6 +82,7 @@ function studentFromData(id: string, data: Record<string, unknown>, pending = fa
     classId: String(data.classId || ""),
     streamId: String(data.streamId || data.stream || ""),
     academicYear: String(data.academicYear || ""),
+    dateOfBirth: String(data.dateOfBirth || ""),
     parentId: String(data.parentId || ""),
     gender: String(data.gender || ""),
     status: asStatus(data.status),

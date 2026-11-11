@@ -134,16 +134,16 @@ const FeesPage: React.FC = () => {
   };
 
   return (
-    <div className="p-6 bg-slate-50 min-h-screen">
-      <h1 className="text-3xl font-bold mb-6 text-slate-700">Manage Fees</h1>
+    <div className="mx-auto max-w-7xl space-y-6">
+      <div><p className="eyebrow">Finance operations</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Manage fees</h1><p className="mt-1 text-sm text-slate-500">Configure fee structures by department, class, and stream.</p></div>
 
-      {error && <p className="text-red-600 mb-3">{error}</p>}
-      {success && <p className="text-green-600 mb-3">{success}</p>}
+      {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {success && <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{success}</p>}
 
       {/* --- Add Fee Form --- */}
-      <div className="bg-white p-4 rounded-lg shadow mb-6">
+      <div className="surface p-4">
         <h2 className="text-lg font-semibold mb-3">Add New Fee</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           <input
             type="text"
             placeholder="Fee Name"

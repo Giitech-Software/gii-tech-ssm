@@ -1,3 +1,5 @@
+/* Learning materials and bookmarks are hydrated from remote/cache data on mount. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 import { StudentPageShell } from "../../src/components/StudentPageShell";

@@ -1,3 +1,5 @@
+/* Library data is hydrated from Firebase when this workspace mounts or refreshes. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { AdminPageShell } from "./AdminPageShell";

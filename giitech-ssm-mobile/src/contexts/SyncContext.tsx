@@ -106,11 +106,15 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
+    // Refreshing persisted sync state is an external synchronization side effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     refreshPendingCount();
   }, [refreshPendingCount]);
 
   useEffect(() => {
     if (!user) {
+      // Resetting auth-scoped sync state is an external synchronization side effect.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setStatus("idle");
       return;
     }

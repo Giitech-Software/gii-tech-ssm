@@ -48,18 +48,18 @@ export default function StudentGradesPage() {
       : "0";
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6">
+    <div className="mx-auto max-w-7xl space-y-6">
       {/* Header */}
-      <h1 className="text-3xl font-bold text-slate-800 mb-6">My grades</h1>
+      <header><p className="eyebrow">Student portal</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">My grades</h1><p className="mt-2 text-sm text-slate-500">Review assignment results, teacher feedback, and your overall performance.</p></header>
 
       {loading ? (
-        <div className="text-slate-500 text-center mt-10">Loading your grades...</div>
+        <div className="surface flex min-h-64 items-center justify-center text-sm text-slate-500">Loading your grades...</div>
       ) : grades.length === 0 ? (
-        <p className="text-slate-500">No grades found yet.</p>
+        <p className="empty-state">No grades found yet.</p>
       ) : (
         <>
           {/* Summary + Export */}
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3">
+          <div className="surface flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
             <h2 className="text-lg font-semibold text-slate-700">
               Overall Average:{" "}
               <span className="text-blue-600 font-bold">{averageScore}%</span>
@@ -68,13 +68,13 @@ export default function StudentGradesPage() {
             <div className="flex gap-2">
               <button
                 onClick={() => exportToCSV(grades, "My_Grades_Report")}
-                className="px-3 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 text-sm transition"
+                className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
               >
                 Export CSV
               </button>
               <button
                 onClick={() => exportToPDF(grades, "My_Grades_Report")}
-                className="px-3 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 text-sm transition"
+                className="rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
               >
                 Export PDF
               </button>
@@ -82,8 +82,8 @@ export default function StudentGradesPage() {
           </div>
 
           {/* Table */}
-          <div className="overflow-x-auto bg-white shadow-md rounded-xl border border-slate-200">
-            <table className="min-w-full border-collapse">
+          <div className="table-container">
+            <table className="min-w-full">
               <thead className="bg-slate-100 text-slate-700">
                 <tr>
                   <th className="px-4 py-2 border text-left">Assignment</th>

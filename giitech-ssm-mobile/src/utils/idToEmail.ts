@@ -3,5 +3,6 @@
 export const idToEmail = (id: string) => {
   if (!id) return "";
   const normalized = id.toString().trim().toLowerCase().replace(/\s+/g, "");
+  if (normalized.includes("@")) return normalized;
   return `${normalized}@giitech-ssm.com`;
 };

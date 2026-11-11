@@ -165,17 +165,17 @@ export default function FinanceLedgerPage() {
 
   return (
     <div className="space-y-5">
-      <div><h1 className="text-2xl font-bold text-slate-900">Student Fee Ledger</h1><p className="mt-1 text-sm text-slate-600">Track student charges, payments, balances, and receipts.</p></div>
-      {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-      {notice && <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</p>}
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div><p className="eyebrow">Finance operations</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Student fee ledger</h1><p className="mt-1 text-sm text-slate-500">Track student charges, payments, balances, and receipts.</p></div>
+      {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {notice && <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{notice}</p>}
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
         <Summary icon={<WalletCards size={18} />} label="Total Charged" value={currency(summaries.reduce((sum, item) => sum + item.charged, 0))} />
         <Summary icon={<Banknote size={18} />} label="Total Collected" value={currency(summaries.reduce((sum, item) => sum + item.paid, 0))} />
         <Summary icon={<ReceiptText size={18} />} label="Outstanding" value={currency(summaries.reduce((sum, item) => sum + item.balance, 0))} />
       </div>
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
         <div className="space-y-3">
-          <label className="relative block max-w-md"><Search className="absolute left-3 top-2.5 text-slate-400" size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search student name or ID" className="w-full rounded-md border py-2 pl-9 pr-3 text-sm" /></label>
+          <label className="relative block max-w-md"><Search className="absolute left-3 top-3 text-slate-400" size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search student name or ID" className="input pl-9" /></label>
           <div className="overflow-x-auto border bg-white"><table className="min-w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Student</th><th className="px-4 py-3">Charged</th><th className="px-4 py-3">Paid</th><th className="px-4 py-3">Balance</th></tr></thead><tbody className="divide-y">{!loading && filteredSummaries.map((item) => <tr key={item.studentId} onClick={() => setSelectedStudentId(item.studentId)} className={`cursor-pointer hover:bg-primary ${selectedStudentId === item.studentId ? "bg-primary" : ""}`}><td className="px-4 py-3"><p className="font-medium">{item.studentName}</p><p className="text-xs text-slate-500">{item.studentId}</p></td><td className="px-4 py-3">{currency(item.charged)}</td><td className="px-4 py-3 text-green-700">{currency(item.paid)}</td><td className="px-4 py-3 font-medium text-red-700">{currency(item.balance)}</td></tr>)}{loading && <tr><td colSpan={4} className="px-4 py-10 text-center text-slate-500">Loading ledgers...</td></tr>}{!loading && !filteredSummaries.length && <tr><td colSpan={4} className="px-4 py-10 text-center text-slate-500">No ledger records yet. Select a student to add the first charge.</td></tr>}</tbody></table></div>
           <select value={selectedStudentId} onChange={(event) => setSelectedStudentId(event.target.value)} className="w-full rounded-md border bg-white px-3 py-2 text-sm"><option value="">Select a student to open or create a ledger</option>{students.map((student) => <option key={student.id} value={student.studentId}>{student.displayName} ({student.studentId})</option>)}</select>
         </div>
@@ -196,7 +196,7 @@ export default function FinanceLedgerPage() {
   );
 }
 
-function Summary({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) { return <div className="border bg-white p-4"><div className="flex items-center gap-2 text-slate-500">{icon}<span className="text-xs uppercase">{label}</span></div><p className="mt-2 text-xl font-bold text-slate-900">{value}</p></div>; }
+function Summary({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) { return <div className="surface p-4"><div className="flex items-center gap-2 text-slate-500">{icon}<span className="text-xs font-bold uppercase tracking-wide">{label}</span></div><p className="mt-2 text-xl font-bold text-slate-900">{value}</p></div>; }
 function EntryForm({ title, onSubmit, saving, children }: { title: string; onSubmit: (event: React.FormEvent) => void; saving: boolean; children: React.ReactNode }) { return <form onSubmit={onSubmit} className="grid gap-3 border bg-white p-4"><h3 className="font-semibold">{title}</h3>{children}<button disabled={saving} className="flex items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-white disabled:opacity-60"><Plus size={15} />{saving ? "Saving..." : title}</button></form>; }
 function MoneyInput({ value, onChange }: { value: string; onChange: (value: string) => void }) { return <input required min="0.01" step="0.01" type="number" placeholder="Amount" value={value} onChange={(event) => onChange(event.target.value)} className="rounded-md border px-3 py-2" />; }
 function TermFields({ year, term, onYear, onTerm }: { year: string; term: string; onYear: (value: string) => void; onTerm: (value: string) => void }) { return <div className="grid grid-cols-2 gap-3"><input required value={year} onChange={(event) => onYear(event.target.value)} className="rounded-md border px-3 py-2" /> <select value={term} onChange={(event) => onTerm(event.target.value)} className="rounded-md border px-3 py-2">{termOptions.map((item) => <option key={item}>{item}</option>)}</select></div>; }

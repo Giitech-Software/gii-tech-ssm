@@ -1,3 +1,5 @@
+/* Institutional metrics are hydrated from Firebase when the analytics page mounts. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { collection, getDocs } from "firebase/firestore";

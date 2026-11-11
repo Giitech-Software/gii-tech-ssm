@@ -140,19 +140,19 @@ const TeacherGradesPage: React.FC = () => {
       : "—";
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6">
+    <div className="mx-auto max-w-7xl space-y-6">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-800 flex items-center gap-2">
+        <h1 className="text-3xl font-black tracking-tight text-dark flex items-center gap-2">
           <ClipboardCheck className="text-primary" /> Grade Submissions
         </h1>
-        <p className="text-slate-600 mt-2">
+        <p className="mt-2 text-sm text-slate-500">
           Enter grades and feedback for student submissions.
         </p>
       </div>
 
       {/* Assignment Filter */}
-      <div className="bg-white shadow rounded-2xl p-6 mb-6 border border-slate-100">
+      <div className="surface p-5 sm:p-6">
         <label className="block text-slate-700 font-semibold mb-2">
           Select Assignment:
         </label>
@@ -172,27 +172,27 @@ const TeacherGradesPage: React.FC = () => {
 
       {/* Summary Cards */}
       {selectedAssignment && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-          <div className="bg-gradient-to-r from-primary to-primary text-white p-5 rounded-2xl shadow">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+          <div className="surface border-primary/20 p-5">
             <BarChart3 size={24} />
-            <p className="mt-2 text-sm">Total Submissions</p>
-            <h3 className="text-2xl font-semibold">{total}</h3>
+            <p className="mt-2 text-sm text-slate-500">Total submissions</p>
+            <h3 className="text-2xl font-black text-dark">{total}</h3>
           </div>
-          <div className="bg-gradient-to-r from-green-500 to-green-700 text-white p-5 rounded-2xl shadow">
+          <div className="surface border-emerald-200 p-5">
             <Star size={24} />
-            <p className="mt-2 text-sm">Graded</p>
-            <h3 className="text-2xl font-semibold">{graded}</h3>
+            <p className="mt-2 text-sm text-slate-500">Graded</p>
+            <h3 className="text-2xl font-black text-dark">{graded}</h3>
           </div>
-          <div className="bg-gradient-to-r from-yellow-500 to-orange-600 text-white p-5 rounded-2xl shadow">
+          <div className="surface border-amber-200 p-5">
             <ClipboardCheck size={24} />
-            <p className="mt-2 text-sm">Average Grade</p>
-            <h3 className="text-2xl font-semibold">{avgGrade}</h3>
+            <p className="mt-2 text-sm text-slate-500">Average grade</p>
+            <h3 className="text-2xl font-black text-dark">{avgGrade}</h3>
           </div>
         </div>
       )}
 
       {/* Submissions Table */}
-      <div className="bg-white rounded-2xl shadow border border-slate-100">
+      <div className="surface overflow-hidden">
         <div className="p-4 border-b">
           <h2 className="text-lg font-semibold flex items-center gap-2 text-slate-800">
             <FileText className="text-blue-500" /> Student Submissions

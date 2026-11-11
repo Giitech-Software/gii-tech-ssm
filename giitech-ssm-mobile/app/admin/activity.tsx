@@ -1,3 +1,5 @@
+/* Remote security-log hydration intentionally updates view state from the data-loading effect. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text, TextInput, View } from "react-native";
 import { AdminPageShell } from "../../src/components/AdminPageShell";

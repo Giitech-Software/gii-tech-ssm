@@ -11,12 +11,12 @@ export default function ParentAttendancePage() {
   return (
     <ParentPageShell subtitle="Review linked-student attendance records and trends." title="Attendance">
       <StudentDataState error={error} loading={loading} offline={data?.source === "cache"} onRefresh={load} />
-      <View className="mt-5 rounded-3xl bg-emerald-700 p-5">
-        <Text className="text-xs font-bold uppercase tracking-widest text-emerald-100">
+      <View className="surface mt-5 border-emerald-200 bg-emerald-50 p-5">
+        <Text className="eyebrow text-emerald-700">
           Family attendance rate
         </Text>
-        <Text className="mt-2 text-4xl font-black text-white">{rate}%</Text>
-        <Text className="mt-1 text-sm text-emerald-100">
+        <Text className="mt-2 text-4xl font-black text-emerald-800">{rate}%</Text>
+        <Text className="mt-1 text-sm text-emerald-700">
           Across {data?.attendance.length || 0} recorded days
         </Text>
       </View>
@@ -25,7 +25,7 @@ export default function ParentAttendancePage() {
       )}
       <View className="mt-4">
         {data?.attendance.map((record) => (
-          <View className="mb-3 flex-row items-center justify-between rounded-3xl border border-slate-200 bg-white p-5" key={record.id}>
+          <View className="surface mb-3 flex-row items-center justify-between p-5" key={record.id}>
             <View>
               <Text className="text-base font-extrabold text-slate-900">{record.studentName}</Text>
               <Text className="mt-1 text-sm text-slate-500">{record.date}</Text>

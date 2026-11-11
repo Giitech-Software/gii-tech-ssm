@@ -80,18 +80,18 @@ const TeacherFeedbackPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6">
+    <div className="mx-auto max-w-7xl space-y-6">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-800 flex items-center gap-2">
+        <h1 className="text-3xl font-black tracking-tight text-dark flex items-center gap-2">
           <FileText className="text-primary" /> Review Student Submissions
         </h1>
-        <p className="text-slate-600 mt-2">
+        <p className="mt-2 text-sm text-slate-500">
           Grade and provide feedback on uploaded assignments.
         </p>
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl shadow border border-slate-100">
+      <div className="surface overflow-hidden">
         <div className="p-4 border-b">
           <h2 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
             <MessageSquare className="text-blue-500" /> Submissions List
@@ -99,9 +99,9 @@ const TeacherFeedbackPage: React.FC = () => {
         </div>
 
         {loading ? (
-          <div className="p-6 text-slate-500 text-center">Loading submissions...</div>
+          <div className="p-10 text-center text-sm text-slate-500">Loading submissions...</div>
         ) : submissions.length === 0 ? (
-          <div className="p-6 text-slate-500 text-center">No submissions found.</div>
+          <div className="empty-state m-4">No submissions found.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm text-left text-slate-700">

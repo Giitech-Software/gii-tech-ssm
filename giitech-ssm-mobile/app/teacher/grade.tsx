@@ -1,3 +1,5 @@
+/* Grade-entry data is hydrated from the remote teacher service on mount. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useState } from "react";
 import { useLocalSearchParams } from "expo-router";
 import { Linking, Pressable, Text, TextInput, View } from "react-native";

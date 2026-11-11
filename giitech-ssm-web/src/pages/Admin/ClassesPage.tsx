@@ -76,11 +76,11 @@ export default function ClassesPage() {
       <div><p className="eyebrow">Academic operations</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Manage classes</h1></div>
 
       {message && (
-        <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm font-medium text-primary">{message}</div>
+        <div className="rounded-lg border border-sky-200 bg-sky-50 p-4 text-sm font-medium text-primary">{message}</div>
       )}
 
       {/* --- Add Class Form --- */}
-      <div className="surface flex flex-wrap gap-3 p-5">
+      <div className="surface grid gap-3 p-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
         <input
           type="text"
           placeholder="Class Name"
@@ -116,7 +116,7 @@ export default function ClassesPage() {
       {loading ? (
         <p className="text-slate-500">Loading classes...</p>
       ) : (
-        <table className="w-full bg-white shadow rounded">
+        <div className="table-container"><table className="w-full">
           <thead className="bg-blue-100">
             <tr>
               <th className="p-3 text-left">Class ID</th>
@@ -165,7 +165,7 @@ export default function ClassesPage() {
               })
             )}
           </tbody>
-        </table>
+        </table></div>
       )}
     </div>
   );

@@ -1,3 +1,5 @@
+/* AI review items are hydrated from the remote assessment service on mount. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { TeacherPageShell } from "../../src/components/TeacherPageShell";

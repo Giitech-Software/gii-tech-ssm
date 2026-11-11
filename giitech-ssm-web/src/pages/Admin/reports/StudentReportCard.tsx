@@ -184,17 +184,17 @@ const StudentReportCard: React.FC = () => {
   };
 
   return (
-    <div className="p-6 bg-white rounded-lg shadow-md">
-      <h2 className="text-2xl font-bold mb-4 text-slate-800">
+    <div className="mx-auto max-w-7xl space-y-6">
+      <header><p className="eyebrow">Insights and reporting</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">
         Student Report Card
-      </h2>
+      </h1><p className="mt-2 text-sm text-slate-500">Generate, preview, export, or print a learner’s term report card.</p></header>
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-3 mb-4">
+      <div className="surface grid gap-3 p-4 md:grid-cols-[1.4fr_1fr_1fr_auto_auto] md:items-end">
         <select
           value={selectedStudent}
           onChange={(e) => setSelectedStudent(e.target.value)}
-          className="border p-2 rounded flex-grow"
+          className="input"
         >
           <option value="">Select Student</option>
           {students.map((s) => (
@@ -207,11 +207,11 @@ const StudentReportCard: React.FC = () => {
         <input
           value={academicYear}
           onChange={(e) => setAcademicYear(e.target.value)}
-          className="border p-2 rounded"
+          className="input"
           placeholder="Academic year"
         />
 
-        <select value={term} onChange={(e) => setTerm(e.target.value)} className="border p-2 rounded">
+        <select value={term} onChange={(e) => setTerm(e.target.value)} className="input">
           <option value="">All terms</option>
           <option value="Term 1">Term 1</option>
           <option value="Term 2">Term 2</option>
@@ -224,7 +224,7 @@ const StudentReportCard: React.FC = () => {
           className={`px-4 py-2 rounded text-white ${
             loading
               ? "bg-slate-400 cursor-not-allowed"
-              : "bg-blue-600 hover:bg-blue-700"
+              : "bg-primary hover:bg-primary-dark"
           }`}
         >
           {loading ? "Generating..." : "Export PDF"}
@@ -236,7 +236,7 @@ const StudentReportCard: React.FC = () => {
           className={`px-4 py-2 rounded text-white ${
             loading
               ? "bg-slate-400 cursor-not-allowed"
-              : "bg-green-600 hover:bg-green-700"
+              : "bg-emerald-600 hover:bg-emerald-700"
           }`}
         >
           {loading ? "Printing..." : "Print"}
@@ -245,7 +245,7 @@ const StudentReportCard: React.FC = () => {
 
       {/* Inline Preview */}
       {reportData && (
-        <div className="bg-slate-50 p-4 rounded border mt-4">
+        <div className="surface bg-slate-50 p-4">
           <h3 className="font-semibold mb-2 text-lg">
             Preview: {reportData.studentName}
           </h3>

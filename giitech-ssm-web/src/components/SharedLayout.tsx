@@ -137,6 +137,7 @@ const SharedLayout = () => {
     { to: "/admin/activity", label: "Activity Logs", icon: <Activity size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/communications", label: "Notices & announcements", icon: <Megaphone size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/bulk-messaging", label: "Bulk SMS / WhatsApp", icon: <Megaphone size={18} />, roles: ["superadmin", "admin"] },
+    { to: "/admin/messaging-settings", label: "Messaging Configuration", icon: <Settings2 size={18} />, roles: ["superadmin"] },
     { to: "/admin/promotions", label: "Student Promotion", icon: <ArrowUpRight size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/term-comments", label: "Learner Progress", icon: <FileText size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/assessments", label: "Assessment Setup", icon: <ClipboardCheck size={18} />, roles: ["superadmin", "admin"] },
@@ -160,12 +161,15 @@ const SharedLayout = () => {
     { to: "/superadmin/create-user", label: "Create User", icon: <UserPlus size={18} />, roles: ["superadmin"] },
     { to: "/superadmin/create-school", label: "Create School", icon: <Building size={18} />, roles: ["superadmin"] },
     { to: "/superadmin/schools", label: "School Management", icon: <Building size={18} />, roles: ["superadmin"] },
+    { to: "/superadmin/ai-governance", label: "AI Access Control", icon: <ShieldCheck size={18} />, roles: ["superadmin"] },
     { to: "/admin/reports", label: "Reports", icon: <FileBarChart2 size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/institutional-analytics", label: "Institutional Analytics", icon: <BarChart3 size={18} />, roles: ["superadmin", "admin"] },
+    { to: "/admin/institutional-ai", label: "AI Institutional Analysis", icon: <Sparkles size={18} />, roles: ["superadmin", "admin"] },
     { to: "/teacher/assignments", label: "Assignments", icon: <ClipboardList size={18} />, roles: ["teacher"] },
     { to: "/teacher/materials", label: "Learning Materials", icon: <BookOpen size={18} />, roles: ["teacher"] },
     { to: "/teacher/assessment-summary", label: "Assessment Summary", icon: <BarChart3 size={18} />, roles: ["teacher"] },
     { to: "/teacher/ai-review", label: "AI Mark Review", icon: <Sparkles size={18} />, roles: ["teacher"] },
+    { to: "/teacher/ai-analysis", label: "AI Class Analysis", icon: <Sparkles size={18} />, roles: ["teacher"] },
     { to: "/teacher/submissions", label: "Submissions", icon: <UploadCloud size={18} />, roles: ["teacher"] },
     { to: "/teacher/grades", label: "Grades", icon: <BookOpen size={18} />, roles: ["teacher"] },
     { to: "/teacher/exam-grades", label: "Exam Grades", icon: <ClipboardCheck size={18} />, roles: ["teacher"] },
@@ -212,8 +216,8 @@ const SharedLayout = () => {
       to={item.to}
       title={item.label}
       className={({ isActive }) =>
-          `flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] transition ${
-          isActive ? "bg-blue-50 font-semibold text-primary" : "text-slate-600 hover:bg-slate-50"
+          `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${
+          isActive ? "bg-primary font-semibold text-white shadow-sm" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
         }`
       }
     >
@@ -243,7 +247,7 @@ const SharedLayout = () => {
 
   const sidebar = (
     <div className="flex h-full flex-col bg-white">
-      <div className="flex h-16 items-center justify-between border-b px-4">
+      <div className="flex h-16 items-center justify-between border-b border-slate-200 px-4">
           <div className={`flex min-w-0 items-center gap-2 ${desktopCollapsed ? "md:hidden" : ""}`}>{tenantLogoUrl && <img src={tenantLogoUrl} alt="School logo" className="h-8 w-8 rounded-lg object-contain" />}<div>
           <p className="truncate text-base font-black tracking-tight text-primary">ASTEM-SSM</p>
           <p className="truncate text-xs font-medium text-slate-500">{roleTitles[role || ""] || "School Manager"}</p></div></div>
@@ -264,8 +268,8 @@ const SharedLayout = () => {
           end
           title="Dashboard"
           className={({ isActive }) =>
-            `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${
-              isActive ? "bg-blue-50 font-semibold text-primary" : "text-slate-600 hover:bg-slate-50"
+            `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${
+              isActive ? "bg-primary font-semibold text-white shadow-sm" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
             }`
           }
         >
@@ -277,7 +281,7 @@ const SharedLayout = () => {
           {renderAdminGroup("people", "People & identity", <Users size={18} />, visibleItems.filter(item => ["Students", "Create Student", "Staff", "Create Staff", "Signup Requests", "User Management", "Create User", "Family Links", "Graduated / Archive", "Graduation Archive"].includes(item.label)))}
           {role === "superadmin" && renderAdminGroup("platform", "Platform administration", <Building size={18} />, visibleItems.filter(item => ["Create School", "School Management"].includes(item.label)))}
           {renderAdminGroup("setup", "School setup", <GraduationCap size={18} />, visibleItems.filter(item => ["Departments", "School branding", "Academic Years and Terms", "Classes", "Streams", "Grading Configuration", "Assessment Setup"].includes(item.label)))}
-          {renderAdminGroup("communications", "Communications", <Megaphone size={18} />, visibleItems.filter(item => ["Notices & announcements", "Bulk SMS / WhatsApp", "Activity Logs"].includes(item.label)))}
+          {renderAdminGroup("communications", "Communications", <Megaphone size={18} />, visibleItems.filter(item => ["Notices & announcements", "Bulk SMS / WhatsApp", "Messaging Configuration", "Activity Logs"].includes(item.label)))}
           {renderAdminGroup("learning", "Teaching & learning", <BookOpen size={18} />, visibleItems.filter(item => ["Student Promotion", "Learner Progress", "Classwork and Homework", "Tests and Assessment Summary", "Exam/Test Score Entry", "Learner Gradebook", "Student Submissions", "Assignment Grades", "Report Publishing"].includes(item.label)))}
           {renderAdminGroup("reports", "Reports & insights", <BarChart3 size={18} />, visibleItems.filter(item => ["Reports", "Institutional Analytics", "Student Rankings", "Staff Finance Reports", "SSNIT Contribution Report", "SSNIT Remittance Tracking"].includes(item.label)))}
           {renderAdminGroup("attendance", "Attendance", <CalendarCheck2 size={18} />, visibleItems.filter(item => ["Student Attendance", "Staff Attendance", "Attendance Administration"].includes(item.label)))}
@@ -310,7 +314,7 @@ const SharedLayout = () => {
   );
 
   return (
-    <div className="flex h-screen bg-slate-50">
+    <div className="flex h-screen bg-[#eef3f8]">
       {mobileOpen && (
         <button
           type="button"
@@ -328,7 +332,7 @@ const SharedLayout = () => {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 shadow-sm backdrop-blur">
+        <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 shadow-sm backdrop-blur sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -358,7 +362,7 @@ const SharedLayout = () => {
           </div>
         </header>
 
-        <main className="flex-1 overflow-auto bg-slate-50 p-4 sm:p-7">
+        <main className="flex-1 overflow-auto bg-[#eef3f8] p-4 sm:p-6 lg:p-8">
           <Outlet />
           <footer className="mt-8 border-t border-slate-200 px-2 py-5 text-center text-xs text-slate-500">
             <p>ASTEM-SSM, all rights reserved.</p>

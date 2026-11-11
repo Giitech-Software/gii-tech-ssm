@@ -1,3 +1,5 @@
+/* Account data is hydrated from the remote administration service on mount. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { AdminPageShell } from "../../src/components/AdminPageShell";
@@ -121,6 +123,8 @@ export default function SuperAdminAccountsPage() {
     const rows = bulkRows.split(/\r?\n/).map((row) => row.trim()).filter(Boolean);
     const parsed = rows.map((row) => row.split(",").map((value) => value.trim())).filter((row) => row.length >= 2);
     if (!parsed.length) return setError("Paste one student per line: Name, Password, Login ID (optional).");
+    const requestedIds = parsed.map((row) => row[2]).filter(Boolean).map((value) => value.toLowerCase());
+    if (new Set(requestedIds).size !== requestedIds.length) return setError("The bulk list contains duplicate login IDs.");
     setSaving(true); setError(""); setMessage("");
     try {
       for (let index = 0; index < parsed.length; index += 1) {
@@ -187,10 +191,10 @@ export default function SuperAdminAccountsPage() {
   return (
     <AdminPageShell subtitle="Provision Firebase login accounts and maintain role-based access. Account changes require an internet connection." title="Account management">
       <StudentDataState error={error} loading={loading} offline={offline} onRefresh={load} />
-      {!!message && <Text className="mt-4 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">{message}</Text>}
-      <View className="mt-5 rounded-3xl bg-white p-5">
+      {!!message && <Text className="status-success mt-4 text-sm font-semibold">{message}</Text>}
+      <View className="surface mt-5 p-5">
         <Text className="text-lg font-extrabold text-slate-900">Create login account</Text>
-        <TextInput autoCapitalize="characters" className="mt-4 rounded-2xl bg-slate-50 px-4 py-4 text-base" onChangeText={setId} placeholder="Login ID (optional, auto-generated if blank)" placeholderTextColor="#94a3b8" value={id} />
+        <TextInput autoCapitalize="characters" className="input mt-4 text-base" onChangeText={setId} placeholder="Login ID (optional, auto-generated if blank)" placeholderTextColor="#94a3b8" value={id} />
         <TextInput className="mt-3 rounded-2xl bg-slate-50 px-4 py-4 text-base" onChangeText={setDisplayName} placeholder="Full name" placeholderTextColor="#94a3b8" value={displayName} />
         <TextInput className="mt-3 rounded-2xl bg-slate-50 px-4 py-4 text-base" onChangeText={setPassword} placeholder="Temporary password" placeholderTextColor="#94a3b8" secureTextEntry value={password} />
         {(role === "teacher" || role === "staff") && <TextInput className="mt-3 rounded-2xl bg-slate-50 px-4 py-4 text-base" onChangeText={setPhone} placeholder="Phone number" placeholderTextColor="#94a3b8" keyboardType="phone-pad" value={phone} />}
@@ -199,7 +203,7 @@ export default function SuperAdminAccountsPage() {
         {(role === "teacher" || role === "staff") && <><Label>Department</Label><Choices options={(directory?.departments || []).map((item) => item.id)} labels={(directory?.departments || []).map((item) => item.name)} selected={departmentId} setSelected={setDepartmentId} />{role === "teacher" && <TextInput className="mt-3 rounded-2xl bg-slate-50 px-4 py-4 text-base" onChangeText={setSubject} placeholder="Primary subject" placeholderTextColor="#94a3b8" value={subject} />}</>}
         <Pressable className="mt-4 items-center rounded-2xl bg-primary px-4 py-4" disabled={saving || offline} onPress={create}><Text className="text-sm font-bold text-white">{saving ? "Saving..." : offline ? "Connect to create account" : "Create account"}</Text></Pressable>
       </View>
-      <View className="mt-5 rounded-3xl border border-primary bg-white p-5">
+      <View className="surface mt-5 border-primary p-5">
         <Text className="text-lg font-extrabold text-slate-900">Import students in bulk</Text>
         <Text className="mt-2 text-sm leading-5 text-slate-500">Paste one student per line using: Name, temporary password, login ID (optional). The selected class and stream above will be applied to every row.</Text>
         <TextInput multiline className="mt-4 min-h-32 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base text-slate-900" onChangeText={setBulkRows} placeholder="Ama Mensah, welcome1, STU001\nKojo Mensah, welcome2, STU002" placeholderTextColor="#94a3b8" textAlignVertical="top" value={bulkRows} />
@@ -210,7 +214,7 @@ export default function SuperAdminAccountsPage() {
         <Pressable className="mt-3 items-center rounded-2xl bg-primary px-4 py-4" disabled={saving || offline} onPress={importStudents}><Text className="text-sm font-bold text-white">{saving ? "Importing..." : "Import students"}</Text></Pressable>
       </View>
       <Text className="mt-6 text-lg font-extrabold text-slate-900">Account directory</Text>
-      <TextInput autoCapitalize="none" className="mt-3 rounded-2xl bg-white px-4 py-4 text-base" onChangeText={setSearch} placeholder="Search name, ID, or email" placeholderTextColor="#94a3b8" value={search} />
+      <TextInput autoCapitalize="none" className="input mt-3 text-base" onChangeText={setSearch} placeholder="Search name, ID, or email" placeholderTextColor="#94a3b8" value={search} />
       <Choices options={["all", ...roles]} selected={filter} setSelected={setFilter} />
       {filtered.map((account) => <View className="mt-3 rounded-3xl bg-white p-5" key={account.uid}><Text className="text-base font-extrabold text-slate-900">{account.displayName}</Text><Text className="mt-1 text-xs font-semibold text-slate-500">{account.id} | {account.email}</Text><Text className="mt-3 text-sm capitalize text-slate-600">{account.role}</Text>{roles.includes(account.role as ManagedAccountRole) ? <Pressable className="mt-3 items-center rounded-2xl bg-primary px-4 py-3" onPress={() => beginEdit(account)}><Text className="text-sm font-bold text-white">Manage role</Text></Pressable> : <Text className="mt-3 text-xs font-bold uppercase text-slate-500">Protected account</Text>}</View>)}
       {!loading && !filtered.length && <Text className="mt-5 text-center text-sm text-slate-500">No matching accounts found.</Text>}

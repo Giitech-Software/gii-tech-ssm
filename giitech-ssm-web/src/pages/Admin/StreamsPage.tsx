@@ -70,27 +70,27 @@ export default function StreamPage() {
   };
 
   return (
-    <div className="p-6 bg-slate-50 min-h-screen">
-      <h1 className="text-3xl font-bold mb-6 text-slate-700">Manage Streams</h1>
+    <div className="mx-auto max-w-7xl space-y-6">
+      <div><p className="eyebrow">Academic operations</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Manage streams</h1><p className="mt-1 text-sm text-slate-500">Organize streams within each class.</p></div>
 
       {message && (
-        <div className="mb-4 p-3 bg-blue-100 text-blue-700 rounded">{message}</div>
+        <div className="rounded-lg border border-sky-200 bg-sky-50 p-4 text-sm font-medium text-primary">{message}</div>
       )}
 
       {/* --- Add Stream Form --- */}
-      <div className="flex flex-wrap gap-3 mb-6">
+      <div className="surface grid gap-3 p-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
         <input
           type="text"
           placeholder="Stream Name"
           value={newStream.name}
           onChange={(e) => setNewStream({ ...newStream, name: e.target.value })}
-          className="border p-2 rounded flex-1 min-w-[200px]"
+          className="input"
         />
 
         <select
           value={newStream.classId}
           onChange={(e) => setNewStream({ ...newStream, classId: e.target.value })}
-          className="border p-2 rounded flex-1 min-w-[200px]"
+          className="input"
         >
           <option value="">Select Class</option>
           {classes.map((cls) => (
@@ -102,7 +102,7 @@ export default function StreamPage() {
 
         <button
           onClick={handleAddStream}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded flex items-center gap-2"
+          className="btn-primary"
           disabled={loading}
         >
           {loading ? <Loader2 size={18} className="animate-spin" /> : <PlusCircle size={18} />}
@@ -114,7 +114,7 @@ export default function StreamPage() {
       {loading ? (
         <p className="text-slate-500">Loading streams...</p>
       ) : (
-        <table className="w-full bg-white shadow rounded">
+        <div className="table-container"><table className="w-full">
           <thead className="bg-blue-100">
             <tr>
               <th className="p-3 text-left">Stream ID</th>
@@ -163,7 +163,7 @@ export default function StreamPage() {
               })
             )}
           </tbody>
-        </table>
+        </table></div>
       )}
     </div>
   );

@@ -73,30 +73,30 @@ const DepartmentsPage = () => {
   if (loading) return <div className="p-4">Loading departments...</div>;
 
   return (
-    <div className="p-4 max-w-3xl mx-auto">
-      <h1 className="text-2xl font-bold mb-4">Manage Departments</h1>
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div><p className="eyebrow">Academic operations</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Manage departments</h1><p className="mt-1 text-sm text-slate-500">Maintain departments and their responsible heads.</p></div>
 
       {/* Form */}
-      <form onSubmit={handleAddOrUpdate} className="mb-6">
+      <form onSubmit={handleAddOrUpdate} className="surface p-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Department Name"
-            className="border rounded p-2 w-full"
+            className="input"
           />
           <input
             type="text"
             value={head}
             onChange={(e) => setHead(e.target.value)}
             placeholder="Department Head"
-            className="border rounded p-2 w-full"
+            className="input"
           />
         </div>
         <button
           type="submit"
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+          className="btn-primary"
         >
           {editingId ? "Save Changes" : "Add Department"}
         </button>
@@ -116,7 +116,7 @@ const DepartmentsPage = () => {
       </form>
 
       {/* Table */}
-      <table className="min-w-full border">
+      <div className="table-container"><table className="min-w-full">
         <thead>
           <tr className="bg-slate-100 text-left">
             <th className="p-2 border">ID</th>
@@ -155,7 +155,7 @@ const DepartmentsPage = () => {
             </tr>
           )}
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 };

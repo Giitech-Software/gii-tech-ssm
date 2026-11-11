@@ -1,5 +1,6 @@
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "../firebaseConfig";
+import { TENANT_ID } from "../config/tenant";
 import { getQueuedWrites, readCachedData, writeCachedData } from "./offlineStore";
 
 const CACHE_SCOPE = "admin-communications";
@@ -98,9 +99,9 @@ export async function fetchAdminCommunications(userId: string): Promise<AdminCom
   const writes = await getQueuedWrites();
   try {
     const [announcements, events, notifications] = await Promise.all([
-      getDocs(collection(db, "schoolAnnouncements")),
-      getDocs(collection(db, "calendarEvents")),
-      getDocs(collection(db, "notifications")),
+      getDocs(query(collection(db, "schoolAnnouncements"), where("tenantId", "==", TENANT_ID))),
+      getDocs(query(collection(db, "calendarEvents"), where("tenantId", "==", TENANT_ID))),
+      getDocs(query(collection(db, "notifications"), where("tenantId", "==", TENANT_ID))),
     ]);
     const result = overlay({ announcements: announcements.docs.map((item) => announcementFromData(item.id, item.data())), events: events.docs.map((item) => eventFromData(item.id, item.data())), notifications: notifications.docs.map((item) => notificationFromData(item.id, item.data())), loadedAt: new Date().toISOString(), source: "live" }, writes, userId);
     await writeCachedData(CACHE_SCOPE, userId, result);

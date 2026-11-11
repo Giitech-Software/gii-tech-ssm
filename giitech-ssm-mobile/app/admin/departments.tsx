@@ -1,3 +1,5 @@
+/* Department data is hydrated from the remote school data source on mount. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { AdminPageShell } from "../../src/components/AdminPageShell";
@@ -5,6 +7,7 @@ import { StudentDataState } from "../../src/components/StudentDataState";
 import { useAuth } from "../../src/contexts/AuthContext";
 import { useSync } from "../../src/contexts/SyncContext";
 import { academicDocumentId, fetchAdminDirectory, type AdminDirectoryData } from "../../src/services/adminService";
+import { TENANT_ID } from "../../src/config/tenant";
 
 export default function AdminDepartmentsPage() {
   const { user } = useAuth();
@@ -44,7 +47,8 @@ export default function AdminDepartmentsPage() {
     setMessage("");
     try {
       const id = academicDocumentId("DEPT");
-      const result = await queueWrite({ path: `departments/${id}`, type: "set", merge: false, serverTimestampFields: ["createdAt"], data: { id, name: name.trim(), head: head.trim() } });
+      if (directory?.departments.some((item) => item.name.trim().toLowerCase() === name.trim().toLowerCase())) return setError("A department with this name already exists.");
+      const result = await queueWrite({ path: `departments/${id}`, type: "set", merge: false, serverTimestampFields: ["createdAt"], data: { tenantId: TENANT_ID, id, name: name.trim(), head: head.trim() } });
       setName("");
       setHead("");
       setMessage(result === "synced" ? "Department created." : "Department saved offline and queued.");
@@ -73,16 +77,16 @@ export default function AdminDepartmentsPage() {
   return (
     <AdminPageShell subtitle="Define the major academic and operational divisions in the school." title="Departments">
       <StudentDataState error={error} loading={loading} offline={offline} onRefresh={load} />
-      {!!message && <Text className="mt-4 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">{message}</Text>}
-      <View className="mt-5 rounded-3xl border border-primary bg-white p-5">
+      {!!message && <Text className="status-success mt-4 text-sm font-semibold">{message}</Text>}
+      <View className="surface mt-5 border-primary p-5">
         <Text className="text-lg font-extrabold text-slate-900">Add department</Text>
-        <TextInput className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base text-slate-900" onChangeText={setName} placeholder="Department name" placeholderTextColor="#94a3b8" value={name} />
-        <TextInput className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base text-slate-900" onChangeText={setHead} placeholder="Department head" placeholderTextColor="#94a3b8" value={head} />
-        <Pressable className="mt-4 items-center rounded-2xl bg-primary px-4 py-4" disabled={saving} onPress={create}><Text className="text-sm font-bold text-white">{saving ? "Saving..." : "Add department"}</Text></Pressable>
+        <TextInput className="input mt-4 text-base" onChangeText={setName} placeholder="Department name" placeholderTextColor="#94a3b8" value={name} />
+        <TextInput className="input mt-3 text-base" onChangeText={setHead} placeholder="Department head" placeholderTextColor="#94a3b8" value={head} />
+        <Pressable className="btn-primary mt-4" disabled={saving} onPress={create}><Text className="text-sm font-bold text-white">{saving ? "Saving..." : "Add department"}</Text></Pressable>
       </View>
       <View className="mt-5">
         {directory?.departments.map((item) => (
-          <View className="mb-3 rounded-3xl border border-slate-200 bg-white p-5" key={item.id}>
+          <View className="surface mb-3 p-5" key={item.id}>
             <Text className="text-lg font-extrabold text-slate-900">{item.name}</Text>
             <Text className="mt-1 text-xs text-slate-500">{item.id}</Text>
             <Text className="mt-3 text-sm text-slate-600">{item.head || "No department head assigned"}</Text>

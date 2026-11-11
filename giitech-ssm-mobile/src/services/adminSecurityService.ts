@@ -1,5 +1,6 @@
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "../firebaseConfig";
+import { TENANT_ID } from "../config/tenant";
 import { getQueuedWrites, readCachedData, writeCachedData } from "./offlineStore";
 
 const CACHE_SCOPE = "admin-security";
@@ -70,7 +71,7 @@ export async function fetchAdminSecurity(userId: string): Promise<AdminSecurityD
   const cached = await readCachedData<AdminSecurityData | null>(CACHE_SCOPE, userId, null);
   const writes = await getQueuedWrites();
   try {
-    const snapshot = await getDocs(collection(db, "activityLogs"));
+    const snapshot = await getDocs(query(collection(db, "activityLogs"), where("tenantId", "==", TENANT_ID)));
     const result: AdminSecurityData = {
       logs: overlayLogs(snapshot.docs.map((item) => logFromData(item.id, item.data())), writes, userId),
       loadedAt: new Date().toISOString(),

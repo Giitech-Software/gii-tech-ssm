@@ -1,4 +1,6 @@
 ﻿import { useCallback, useEffect, useState } from "react";
+/* Role-specific dashboard summaries are hydrated from remote services after login. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import type { ComponentProps } from "react";
 import { useRouter } from "expo-router";
 import {
@@ -67,6 +69,7 @@ const teacherTools = [
   ["Assignments", "Create and manage class coursework.", "./teacher/assignments"],
   ["QR attendance", "Scan student identity cards.", "./shared/qr-attendance"],
   ["AI mark review", "Approve or reject assisted marking suggestions.", "./teacher/ai-review"],
+  ["AI class analysis", "Review class performance and receive teaching suggestions.", "./teacher/ai-analysis"],
   ["Learning materials", "Upload and manage class resources.", "./teacher/materials"],
   ["Attendance", "Record the daily class register.", "./teacher/attendance"],
   ["Learner progress", "Record strengths, learning needs, interventions, and next steps.", "./teacher/learner-progress"],
@@ -136,6 +139,7 @@ const adminTools = [
   ["Finance ledger", "Track student charges and payments.", "./admin/finance"],
   ["Reports", "Open student, performance, attendance, and report-card views.", "./admin/reports"],
   ["Institutional analytics", "Review enrollment, outcomes, attendance, and staff turnout.", "./admin/institutional-analytics"],
+  ["AI institutional analysis", "Use Gemini to review school trends, causes, effects, risks, and improvement actions.", "./admin/institutional-ai"],
   ["Student QR identity", "Generate student lookup identity cards.", "./admin/student-qr"],
   ["Staff finance", "Review payroll, loans, repayments, and welfare records.", "./admin/staff-finance"],
   ["SSNIT compliance", "Review contributions and remittance status.", "./admin/ssnit"],
@@ -207,7 +211,7 @@ function DashboardCards({ cards }: { cards: DashboardCard[] }) {
     <View className="mt-4 flex-row flex-wrap justify-between">
       {cards.map(([label, value, detail]) => (
         <View
-          className="mb-3 w-[48%] rounded-xl border border-primary/25 bg-white p-4 shadow-sm shadow-primary/5 md:w-[23.5%] lg:w-[18.5%]"
+          className="surface mb-3 w-[48%] p-4 md:w-[23.5%] lg:w-[18.5%]"
           key={label}
         >
           <Text className="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -583,9 +587,9 @@ export default function Index() {
   return (
     <SafeAreaView className="flex-1 bg-slate-100">
       <StatusBar style="dark" />
-      <ScrollView contentContainerClassName="px-5 py-6">
-        <View className="-mx-5 rounded-none bg-slate-950 px-6 py-7">
-          <Text className="text-xs font-bold uppercase tracking-widest text-sky-400">
+      <ScrollView contentContainerClassName="mx-auto w-full max-w-3xl px-5 pb-10 pt-5">
+        <View className="-mx-5 rounded-b-3xl bg-primary-dark px-6 py-8 shadow-lg shadow-blue-950/20">
+          <Text className="eyebrow text-sky-300">
             ASTEM-SSM
           </Text>
           <Text className="mt-4 text-3xl font-black text-white">
@@ -596,7 +600,7 @@ export default function Index() {
           </Text>
         </View>
 
-        <Text className="mt-8 text-lg font-extrabold text-slate-900">Key metrics</Text>
+        <Text className="mt-8 text-xs font-black uppercase tracking-widest text-primary">Key metrics</Text>
         <Text className="mt-2 text-base leading-6 text-slate-600">
           Open the same operational workflows as the web portal, with offline queues for mobile work.
         </Text>
@@ -611,7 +615,7 @@ export default function Index() {
                 </Text>
               </View>
               <Pressable
-                className="rounded-2xl bg-sky-100 px-4 py-3 active:bg-sky-200"
+                className="btn-secondary"
                 disabled={summaryLoading}
                 onPress={loadStudentSummary}
               >
@@ -665,10 +669,10 @@ export default function Index() {
                   title="Attendance trend"
                 />
                 <NotificationPreview notifications={notifications} onOpen={openRoute} />
-                <Text className="mt-6 text-lg font-extrabold text-slate-900">Student tools</Text>
+                <Text className="mt-6 text-xs font-black uppercase tracking-widest text-primary">Student tools</Text>
                 {studentTools.map(([label, detail, route]) => (
                   <Pressable
-                    className="mt-3 rounded-3xl border border-slate-200 bg-white p-5 active:bg-slate-50"
+                    className="surface mt-3 p-5 active:bg-slate-50"
                     key={route}
                     onPress={() => openRoute(route)}
                   >

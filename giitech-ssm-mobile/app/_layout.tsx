@@ -4,14 +4,14 @@ import { AppState, Text, TextInput, View, type AppStateStatus } from "react-nati
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { useFonts } from "expo-font";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { AuthProvider, useAuth } from "../src/contexts/AuthContext";
+import { SyncProvider } from "../src/contexts/SyncContext";
+import { PushNotificationBridge } from "../src/components/PushNotificationBridge";
 import "../global.css";
 
 const defaultTextStyle = { fontFamily: "Inter", fontSize: 15 };
 (Text as typeof Text & { defaultProps?: { style?: typeof defaultTextStyle } }).defaultProps = { style: defaultTextStyle };
 (TextInput as typeof TextInput & { defaultProps?: { style?: typeof defaultTextStyle } }).defaultProps = { style: defaultTextStyle };
-import { AuthProvider, useAuth } from "../src/contexts/AuthContext";
-import { SyncProvider } from "../src/contexts/SyncContext";
-
 const interFonts = {
   Inter: require("../assets/fonts/Inter-Regular.ttf"),
   InterMedium: require("../assets/fonts/Inter-Medium.ttf"),
@@ -58,7 +58,7 @@ const INACTIVITY_TIMEOUT_MS = 3 * 60 * 1000;
 
 function InactivityGuard({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
-  const lastActivityAt = useRef(Date.now());
+  const lastActivityAt = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const loggingOut = useRef(false);
 
@@ -79,7 +79,7 @@ function InactivityGuard({ children }: { children: ReactNode }) {
         });
       }
     }, remaining);
-  }, [clearTimer, logout]);
+  }, [clearTimer, logout, user]);
 
   const recordActivity = useCallback(() => {
     if (!user || loggingOut.current) return;
@@ -122,6 +122,7 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <SyncProvider>
+        <PushNotificationBridge />
         <SafeAreaProvider>
           <StatusBar style="light" />
           <InactivityGuard>

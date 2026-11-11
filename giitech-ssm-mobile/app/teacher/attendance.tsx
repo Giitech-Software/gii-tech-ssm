@@ -1,3 +1,5 @@
+/* Attendance registers are hydrated from the remote teacher service on mount. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { StudentDataState } from "../../src/components/StudentDataState";
@@ -119,7 +121,7 @@ export default function TeacherAttendancePage() {
   return (
     <TeacherPageShell subtitle={`Record the daily class register for ${today}.`} title="Attendance">
       <StudentDataState error={error} loading={loading} offline={offline} onRefresh={classId ? loadRegister : loadClasses} />
-      {!!message && <Text className="mt-4 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">{message}</Text>}
+      {!!message && <Text className="status-success mt-4 text-sm font-semibold">{message}</Text>}
       <Text className="mt-5 text-xs font-bold uppercase tracking-widest text-slate-500">Select class</Text>
       <View className="mt-2 flex-row flex-wrap">
         {classes.map((item) => (
@@ -145,7 +147,7 @@ export default function TeacherAttendancePage() {
           {!register.students.length && <Text className="mt-6 text-center text-sm text-slate-500">No students are assigned to this class.</Text>}
           <View className="mt-4">
             {register.students.map((student) => (
-              <View className="mb-3 rounded-2xl border border-slate-300 bg-white p-5 shadow-sm" key={student.studentId}>
+              <View className="surface mb-3 p-5" key={student.studentId}>
                 <Text className="text-base font-extrabold text-slate-900">{student.studentName}</Text>
                 <Text className="mt-1 text-xs font-semibold text-slate-500">{student.studentId}</Text>
                 <View className="mt-4 flex-row">
@@ -158,7 +160,7 @@ export default function TeacherAttendancePage() {
               </View>
             ))}
           </View>
-          {!!register.students.length && <Pressable className="items-center rounded-2xl bg-emerald-700 px-4 py-4 active:bg-emerald-800" disabled={saving} onPress={submit}><Text className="text-sm font-bold text-white">{saving ? "Saving..." : "Submit attendance"}</Text></Pressable>}
+          {!!register.students.length && <Pressable className="btn-primary bg-emerald-700 active:bg-emerald-800" disabled={saving} onPress={submit}><Text className="text-sm font-bold text-white">{saving ? "Saving..." : "Submit attendance"}</Text></Pressable>}
         </>
       )}
     </TeacherPageShell>

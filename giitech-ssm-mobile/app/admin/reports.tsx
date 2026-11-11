@@ -36,7 +36,7 @@ export default function AdminReportsPage() {
       <View className="mt-5">
         {reports.map((report) => (
           <Pressable
-            className="mb-3 rounded-3xl border border-slate-200 bg-white p-5 active:bg-slate-50"
+            className="surface mb-3 p-5 active:bg-slate-50"
             key={report.route}
             onPress={() => router.push(report.route)}
           >

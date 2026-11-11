@@ -1,3 +1,5 @@
+/* Staff attendance reports are hydrated from Firebase and academic-year data on mount. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, Share, Text, TextInput, View } from "react-native";
 import * as Print from "expo-print";

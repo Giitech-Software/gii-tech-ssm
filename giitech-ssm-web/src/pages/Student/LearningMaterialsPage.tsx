@@ -56,20 +56,20 @@ export default function LearningMaterialsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Learning management</p>
-        <h1 className="mt-1 text-3xl font-bold text-slate-900">Learning materials</h1>
+        <p className="eyebrow">Learning management</p>
+        <h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Learning materials</h1>
         <p className="mt-2 text-sm text-slate-500">Access notes and resources shared with your class.</p>
         {offline && <p className="mt-2 text-xs font-semibold text-amber-700">You’re viewing the last saved materials. New updates will appear when you’re connected.</p>}
       </div>
       {loading ? <LoadingState label="Loading materials" /> : <div className="grid gap-4 md:grid-cols-2">
-        {materials.map(item => <article key={item.id} className={`rounded-xl border bg-white p-5 shadow-sm ${bookmarks.includes(item.id) ? "border-primary" : "border-slate-200"}`}>
+        {materials.map(item => <article key={item.id} className={`surface surface-hover p-5 ${bookmarks.includes(item.id) ? "border-primary" : ""}`}>
           <div className="flex items-start justify-between"><FileText className="text-primary" size={22} /><button onClick={() => setBookmarks(toggleMaterialBookmark(item.id))} className="text-xs font-semibold text-primary">{bookmarks.includes(item.id) ? "★ Saved" : "☆ Bookmark"}</button></div>
           <h2 className="mt-4 font-bold text-slate-900">{item.title}</h2>
           <p className="mt-1 text-xs text-slate-500">{item.subject || "Resource"} · {item.fileName}</p>
           {item.description && <p className="mt-3 text-sm leading-6 text-slate-600">{item.description}</p>}
           <a href={item.fileUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary"><Download size={16} />Open resource</a>
         </article>)}
-        {!materials.length && <p className="text-sm text-slate-500">No materials have been shared with your class yet.</p>}
+        {!materials.length && <p className="empty-state md:col-span-2">No materials have been shared with your class yet.</p>}
       </div>}
     </div>
   );

@@ -1,3 +1,5 @@
+/* SSNIT payroll data is hydrated from Firebase when the workspace mounts. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useState } from "react";
 import { Text, View, Pressable } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";

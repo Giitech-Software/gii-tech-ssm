@@ -1,3 +1,5 @@
+/* Submission details are hydrated from the remote assignment service on mount. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useState } from "react";
 import { useLocalSearchParams } from "expo-router";
 import * as DocumentPicker from "expo-document-picker";
@@ -179,7 +181,7 @@ export default function StudentSubmissionPage() {
       ) : (
         <>
           {!!assignment?.description && (
-            <View className="mt-5 rounded-3xl border border-slate-200 bg-white p-5">
+            <View className="surface mt-5 p-5">
               <Text className="text-xs font-bold uppercase tracking-widest text-slate-500">
                 Instructions
               </Text>
@@ -190,7 +192,7 @@ export default function StudentSubmissionPage() {
             <View className="mt-5">
               {assignment.questions.map((question, index) => (
                 <View
-                  className="mb-4 rounded-3xl border border-slate-200 bg-white p-5"
+                  className="surface mb-4 p-5"
                   key={`${question.question}-${index}`}
                 >
                   <Text className="text-base font-extrabold leading-6 text-slate-900">
@@ -198,7 +200,7 @@ export default function StudentSubmissionPage() {
                   </Text>
                   {assignment.type === "short-answer" ? (
                     <TextInput
-                      className="mt-4 min-h-28 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-base leading-6 text-slate-900"
+                      className="input mt-4 min-h-28 p-4 text-base leading-6"
                       multiline
                       onChangeText={(value) =>
                         setQuestionResponses((current) => ({ ...current, [String(index)]: value }))
@@ -242,12 +244,12 @@ export default function StudentSubmissionPage() {
               </Text>
             </View>
           ) : (
-            <View className="mt-5 rounded-3xl border border-slate-200 bg-white p-5">
+            <View className="surface mt-5 p-5">
               <Text className="text-xs font-bold uppercase tracking-widest text-slate-500">
                 Your response
               </Text>
               <TextInput
-                className="mt-3 min-h-52 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-base leading-6 text-slate-900"
+                className="input mt-3 min-h-52 p-4 text-base leading-6"
                 multiline
                 onChangeText={setResponseText}
                 placeholder="Write your answer here..."
@@ -261,7 +263,7 @@ export default function StudentSubmissionPage() {
             </View>
           )}
           {assignment && ["file", "project", "essay"].includes(assignment.type) && (
-            <View className="mt-5 rounded-3xl border border-slate-200 bg-white p-5">
+            <View className="surface mt-5 p-5">
               <Text className="text-xs font-bold uppercase tracking-widest text-slate-500">
                 Attachment
               </Text>
@@ -298,12 +300,12 @@ export default function StudentSubmissionPage() {
             </View>
           )}
           {!!message && (
-            <Text className="mt-4 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">
+            <Text className="status-success mt-4 text-sm font-semibold">
               {message}
             </Text>
           )}
           {!!error && (
-            <Text className="mt-4 rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-700">
+            <Text className="status-danger mt-4 text-sm font-semibold">
               {error}
             </Text>
           )}

@@ -174,17 +174,17 @@ export default function TeacherAttendancePage() {
   const COLORS = ["#22c55e", "#ef4444"];
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold text-primary mb-6">
+    <div className="mx-auto max-w-7xl space-y-6">
+      <div><p className="eyebrow">Teaching operations</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">
         Attendance register
-      </h1>
+      </h1><p className="mt-1 text-sm text-slate-500">Review attendance, mark today’s register, and export class records.</p></div>
 
       {/* Class Selector */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
+      <div className="surface grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
         <select
           value={selectedClass}
           onChange={(e) => setSelectedClass(e.target.value)}
-          className="border rounded-md p-2 w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-primary"
+          className="input w-full"
         >
           <option value="">Select a Class</option>
           {classOptions.map((cls) => (
@@ -197,36 +197,36 @@ export default function TeacherAttendancePage() {
         <button
           onClick={loadAttendance}
           disabled={!selectedClass || loading}
-          className="bg-primary text-white px-4 py-2 rounded-md hover:bg-primary-dark transition disabled:opacity-50"
+          className="btn-primary w-full"
         >
           {loading ? "Loading..." : "View Attendance"}
         </button>
 
-        <input type="date" value={attendanceDate} onChange={(e) => setAttendanceDate(e.target.value)} className="border rounded-md p-2" aria-label="Attendance date" />
+        <input type="date" value={attendanceDate} onChange={(e) => setAttendanceDate(e.target.value)} className="input w-full" aria-label="Attendance date" />
 
         <button
           onClick={handleStartMarking}
           disabled={!selectedClass}
-          className="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition"
+          className="inline-flex w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
         >
           Mark Attendance
         </button>
       </div>
 
       {error && (
-        <div className="bg-red-100 text-red-700 p-3 rounded-md mb-4">
+        <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
           {error}
         </div>
       )}
       {message && (
-        <div className="bg-green-100 text-green-700 p-3 rounded-md mb-4">
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
           {message}
         </div>
       )}
 
       {/* Marking UI */}
       {marking && (
-        <div className="bg-white shadow rounded-lg p-4 mb-8">
+        <div className="surface p-4">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-lg font-semibold">
               Mark Attendance for {selectedClass}
@@ -252,7 +252,7 @@ export default function TeacherAttendancePage() {
             </div>
           </div>
 
-          <table className="min-w-full border border-slate-200">
+          <table className="min-w-full">
             <thead>
               <tr className="bg-slate-100 text-left">
                 <th className="p-2 border">Student Name</th>
@@ -314,8 +314,8 @@ export default function TeacherAttendancePage() {
       {!marking && attendanceData.length > 0 && (
         <>
           {/* Table */}
-          <div className="bg-white shadow rounded-lg p-4 overflow-x-auto">
-            <table className="min-w-full border border-slate-200">
+          <div className="table-container p-4">
+            <table className="min-w-full">
               <thead>
                 <tr className="bg-slate-100 text-left">
                   <th className="p-2 border">Student Name</th>
@@ -360,7 +360,7 @@ export default function TeacherAttendancePage() {
 
           {/* Charts */}
           <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white shadow rounded-lg p-4">
+            <div className="surface p-4">
               <h2 className="text-lg font-semibold mb-4">
                 Attendance Percentage by Student
               </h2>
@@ -376,7 +376,7 @@ export default function TeacherAttendancePage() {
               </ResponsiveContainer>
             </div>
 
-            <div className="bg-white shadow rounded-lg p-4">
+            <div className="surface p-4">
               <h2 className="text-lg font-semibold mb-4">
                 Class Attendance Summary
               </h2>

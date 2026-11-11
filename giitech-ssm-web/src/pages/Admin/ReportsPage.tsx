@@ -42,23 +42,23 @@ const reports = [
 
 const ReportsPage: React.FC = () => {
   return (
-    <div className="p-6 min-h-screen bg-slate-50">
-      <h1 className="text-3xl font-bold text-slate-800 mb-2">Reports</h1>
-      <p className="text-slate-600 mb-8">
+    <div className="mx-auto max-w-7xl space-y-6">
+      <div><p className="eyebrow">Insights and reporting</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Reports</h1>
+      <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
         Access and manage all academic and administrative reports from one
         place.
-      </p>
+      </p></div>
 
       {/* Report Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
         {reports.map((report) => (
           <Link
             key={report.title}
             to={report.path}
-            className={`p-6 rounded-2xl shadow-md bg-gradient-to-br ${report.color} hover:shadow-lg hover:-translate-y-1 transition transform`}
+            className="surface surface-hover p-5"
           >
             <div className="flex flex-col items-start space-y-3">
-              <div className="p-3 bg-white rounded-full shadow-sm">
+              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 shadow-sm">
                 {report.icon}
               </div>
               <h2 className="text-lg font-semibold text-slate-800">
@@ -67,7 +67,7 @@ const ReportsPage: React.FC = () => {
               <p className="text-slate-600 text-sm leading-relaxed">
                 {report.description}
               </p>
-              <span className="mt-3 text-blue-600 font-medium hover:underline">
+              <span className="mt-3 text-sm font-bold text-primary hover:underline">
                 View Report →
               </span>
             </div>

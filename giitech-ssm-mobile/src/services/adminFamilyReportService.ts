@@ -1,5 +1,6 @@
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "../firebaseConfig";
+import { TENANT_ID } from "../config/tenant";
 import type { AcademicOption, StudentDirectoryRecord } from "./adminService";
 import { getQueuedWrites, readCachedData, writeCachedData } from "./offlineStore";
 
@@ -78,7 +79,7 @@ export async function fetchAdminFamilyReports(userId: string): Promise<AdminFami
   const cached = await readCachedData<AdminFamilyReportData | null>(CACHE_SCOPE, userId, null);
   const writes = await getQueuedWrites();
   try {
-    const [parents, grades, attendance, reports] = await Promise.all([getDocs(collection(db, "parents")), getDocs(collection(db, "grades")), getDocs(collection(db, "attendance")), getDocs(collection(db, "studentReports"))]);
+    const [parents, grades, attendance, reports] = await Promise.all([getDocs(query(collection(db, "parents"), where("tenantId", "==", TENANT_ID))), getDocs(query(collection(db, "grades"), where("tenantId", "==", TENANT_ID))), getDocs(query(collection(db, "attendance"), where("tenantId", "==", TENANT_ID))), getDocs(query(collection(db, "studentReports"), where("tenantId", "==", TENANT_ID)))]);
     const result = overlay({ parents: parents.docs.map((item) => parentFromData(item.id, item.data())), grades: grades.docs.map((item) => ({ id: item.id, ...item.data() })), attendance: attendance.docs.map((item) => ({ id: item.id, ...item.data() })), reports: reports.docs.map((item) => reportFromData(item.id, item.data())), loadedAt: new Date().toISOString(), source: "live" }, writes, userId);
     await writeCachedData(CACHE_SCOPE, userId, result);
     return result;

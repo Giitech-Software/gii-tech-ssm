@@ -1,3 +1,5 @@
+/* Directory and subject data are hydrated from Firebase as the selected class changes. */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { AdminPageShell } from "../../src/components/AdminPageShell";

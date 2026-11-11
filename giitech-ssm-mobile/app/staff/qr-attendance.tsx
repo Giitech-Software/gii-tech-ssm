@@ -1,9 +1,42 @@
 import { useState } from "react";
-import { Button, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import * as LocalAuthentication from "expo-local-authentication";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { SharedPageShell } from "../../src/components/SharedPageShell";
 import { useAuth } from "../../src/contexts/AuthContext";
 import { getSettings, saveCombinedCheckIn, saveQrCheckIn } from "../../src/services/staffAttendanceService";
+
 const today = () => new Date().toISOString().slice(0, 10);
-export default function StaffQrAttendancePage() { const { user } = useAuth(); const [permission, requestPermission] = useCameraPermissions(); const [busy, setBusy] = useState(false); const [message, setMessage] = useState(""); const scan = async (value: string) => { if (!user || busy) return; setBusy(true); try { const payload = JSON.parse(value) as { app?: string; type?: string; userId?: string }; if (payload.app !== "giitech-ssm" || payload.type !== "staff-identity" || payload.userId !== user.uid) throw new Error("This QR code does not belong to the signed-in staff member."); const policy = await getSettings(); let status: string; if (policy.verificationMode === "both") { if (!(await LocalAuthentication.hasHardwareAsync()) || !(await LocalAuthentication.isEnrolledAsync())) throw new Error("Set up device biometrics first."); const result = await LocalAuthentication.authenticateAsync({ promptMessage: "Complete biometric verification" }); if (!result.success) throw new Error("Biometric verification was not completed."); status = await saveCombinedCheckIn(user.uid, today(), "QR and biometric staff verification"); } else { status = await saveQrCheckIn(user.uid, today(), "QR staff identity verification"); } setMessage(`Verified check-in recorded as ${status}.`); } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to verify staff attendance."); } finally { setBusy(false); } }; return <SharedPageShell title="Staff QR verification" subtitle="Scan your ASTEM-SSM staff identity card for attendance verification.">{!permission?.granted ? <View className="mt-5 rounded-2xl border border-primary bg-white p-5"><Text className="mb-4 text-sm text-slate-600">Camera access is required for staff QR verification.</Text><Button title="Allow camera" onPress={() => void requestPermission()} /></View> : <View className="mt-5 h-80 overflow-hidden rounded-3xl border border-slate-300"><CameraView className="flex-1" barcodeScannerSettings={{ barcodeTypes: ["qr"] }} onBarcodeScanned={({ data }) => void scan(data)} /></View>}{message && <Text className="mt-4 rounded-2xl bg-primary p-4 text-sm font-semibold text-white">{message}</Text>}</SharedPageShell>; }
+
+export default function StaffQrAttendancePage() {
+  const { user } = useAuth();
+  const [permission, requestPermission] = useCameraPermissions();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const scan = async (value: string) => {
+    if (!user || busy) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const payload = JSON.parse(value) as { app?: string; type?: string; userId?: string };
+      if (payload.app !== "giitech-ssm" || payload.type !== "staff-identity" || payload.userId !== user.uid) throw new Error("This QR code does not belong to the signed-in staff member.");
+      const policy = await getSettings();
+      let status: string;
+      if (policy.verificationMode === "both") {
+        if (!(await LocalAuthentication.hasHardwareAsync()) || !(await LocalAuthentication.isEnrolledAsync())) throw new Error("Set up device biometrics first.");
+        const result = await LocalAuthentication.authenticateAsync({ promptMessage: "Complete biometric verification" });
+        if (!result.success) throw new Error("Biometric verification was not completed.");
+        status = await saveCombinedCheckIn(user.uid, today(), "QR and biometric staff verification");
+      } else status = await saveQrCheckIn(user.uid, today(), "QR staff identity verification");
+      setMessage(`Verified check-in recorded as ${status}.`);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to verify staff attendance."); }
+    finally { setBusy(false); }
+  };
+
+  return <SharedPageShell title="Staff QR verification" subtitle="Scan your ASTEM-SSM staff identity card for attendance verification.">
+    {!permission?.granted ? <View className="surface mt-5 border-primary p-5"><Text className="text-sm leading-5 text-slate-600">Camera access is required for staff QR verification.</Text><Pressable className="btn-primary mt-4" onPress={() => void requestPermission()}><Text className="font-bold text-white">Allow camera</Text></Pressable></View> : <View className="surface mt-5 h-80 overflow-hidden p-1"><CameraView className="flex-1 overflow-hidden rounded-xl" barcodeScannerSettings={{ barcodeTypes: ["qr"] }} onBarcodeScanned={({ data }) => void scan(data)} /></View>}
+    {busy && <Text className="mt-4 text-center text-sm font-semibold text-slate-500">Verifying identity...</Text>}
+    {!!message && <Text className="status-success mt-4 text-sm font-semibold">{message}</Text>}
+  </SharedPageShell>;
+}

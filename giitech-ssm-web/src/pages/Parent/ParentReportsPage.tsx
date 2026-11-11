@@ -33,21 +33,21 @@ export default function ParentReportsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900"><FileText size={24} /> Released Reports</h1>
-          <p className="mt-1 text-sm text-slate-600">View term report snapshots released by the school.</p>
+          <p className="eyebrow">Family portal</p><h1 className="mt-1 flex items-center gap-2 text-3xl font-black tracking-tight text-dark"><FileText size={24} /> Released reports</h1>
+          <p className="mt-2 text-sm text-slate-500">View term report snapshots released by the school.</p>
         </div>
         <div className="flex gap-2">
-          <button disabled={!reports.length} onClick={() => exportToCSV(reports, "Released_Student_Reports")} className="flex items-center gap-2 rounded-md border bg-white px-3 py-2 text-sm font-medium text-slate-700 disabled:opacity-50"><Download size={16} /> CSV</button>
-          <button disabled={!reports.length} onClick={() => exportToPDF(reports, "Released_Student_Reports")} className="flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-white disabled:opacity-50"><Download size={16} /> PDF</button>
+          <button disabled={!reports.length} onClick={() => exportToCSV(reports, "Released_Student_Reports")} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 disabled:opacity-50"><Download size={16} /> CSV</button>
+          <button disabled={!reports.length} onClick={() => exportToPDF(reports, "Released_Student_Reports")} className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"><Download size={16} /> PDF</button>
         </div>
       </div>
-      {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       {loading ? <LoadingState label="Loading reports..." /> : (
         <div className="grid gap-4 xl:grid-cols-2">
           {reports.map((report) => (
-            <article key={report.id} className="border bg-white p-4">
+            <article key={report.id} className="surface surface-hover p-4">
               <div className="flex flex-wrap items-start justify-between gap-2 border-b pb-3">
                 <div><h2 className="font-semibold text-slate-900">{report.studentName}</h2><p className="text-xs text-slate-500">{report.studentId} | {report.className}</p></div>
                 <div className="text-right"><p className="text-sm font-medium">{report.term}</p><p className="text-xs text-slate-500">{report.academicYear}</p></div>
@@ -61,7 +61,7 @@ export default function ParentReportsPage() {
               </div>
             </article>
           ))}
-          {!reports.length && <p className="border bg-white px-4 py-10 text-center text-sm text-slate-500 xl:col-span-2">No released reports are available yet.</p>}
+          {!reports.length && <p className="empty-state xl:col-span-2">No released reports are available yet.</p>}
         </div>
       )}
     </div>

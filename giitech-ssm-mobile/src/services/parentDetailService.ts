@@ -98,11 +98,12 @@ async function fetchByStudentIds(collectionName: string, studentIds: string[]) {
 export async function fetchParentStudentIds(userId: string) {
   try {
     const snapshot = await getDocs(
-      query(collection(db, "parents"), where("userId", "==", userId))
+      query(collection(db, "parents"), where("tenantId", "==", TENANT_ID), where("userId", "==", userId))
     );
     if (!snapshot.empty) return (snapshot.docs[0].data().studentIds || []) as string[];
     const legacyProfile = await getDoc(doc(db, "parents", userId));
-    return legacyProfile.exists() ? ((legacyProfile.data().studentIds || []) as string[]) : [];
+    if (!legacyProfile.exists() || (legacyProfile.data().tenantId && legacyProfile.data().tenantId !== TENANT_ID)) return [];
+    return (legacyProfile.data().studentIds || []) as string[];
   } catch {
     return [];
   }
