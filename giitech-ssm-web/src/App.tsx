@@ -55,6 +55,9 @@ import SharedLayout from "./components/SharedLayout";
 import AcademicYearsPage from "./pages/Admin/AcademicYearsPage";
 import StaffDashboard from "./pages/Staff/StaffDashboard";
 import StaffAttendancePage from "./pages/Staff/StaffAttendancePage";
+import StaffQrVerificationPage from "./pages/Staff/StaffQrVerificationPage";
+import StaffAttendanceInspectionPage from "./pages/Staff/StaffAttendanceInspectionPage";
+import StaffFaceVerificationPage from "./pages/Staff/StaffFaceVerificationPage";
 import StaffAttendanceReportPage from "./pages/Admin/StaffAttendanceReportPage";
 import QrAttendancePage from "./pages/Shared/QrAttendancePage";
 import StudentQrIdentityPage from "./pages/Admin/StudentQrIdentityPage";
@@ -185,10 +188,15 @@ export default function App() {
               <Route path="admin/school-branding" element={<SchoolBrandingPage />} />
             </Route>
 
+            <Route element={<RoleProtectedRoute allowedRoles={["staff", "teacher"]} />}>
+              <Route path="staff/qr-attendance" element={<StaffQrVerificationPage />} />
+              <Route path="staff/face-attendance" element={<StaffFaceVerificationPage />} />
+              <Route path="staff/attendance-inspection" element={<StaffAttendanceInspectionPage />} />
+            </Route>
+
             <Route element={<RoleProtectedRoute allowedRoles={["staff"]} />}>
               <Route path="staff" element={<StaffDashboard />} />
               <Route path="staff/attendance" element={<StaffAttendancePage />} />
-              <Route path="staff/qr-attendance" element={<Navigate to="/staff/attendance" replace />} />
               <Route path="staff/messages" element={<TeacherMessagesPage />} />
               <Route path="staff/finance" element={<StaffFinanceSelfServicePage />} />
               <Route path="staff/attendance-capture" element={<StaffAttendanceReportPage />} />

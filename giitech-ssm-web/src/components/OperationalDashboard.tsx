@@ -39,14 +39,15 @@ const currency = new Intl.NumberFormat("en-GH", {
 });
 
 function MetricCard({ icon, label, value, detail, tone = "bg-primary/10 text-primary" }: MetricCardProps) {
+  const border = tone.includes("emerald") ? "#10B981" : tone.includes("amber") || tone.includes("yellow") ? "#F59E0B" : tone.includes("cyan") || tone.includes("sky") ? "#0EA5E9" : tone.includes("rose") || tone.includes("red") ? "#EF4444" : tone.includes("violet") ? "#8B5CF6" : "#2563EB";
   return (
-    <div className="surface surface-hover min-w-0 border-slate-200 p-4 sm:p-5">
-      <div className="flex min-w-0 items-start justify-between gap-3 text-slate-500">
-        <span className="min-w-0 whitespace-normal text-sm font-medium leading-5">{label}</span>
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${tone}`}>{icon}</span>
+    <div style={{ borderLeftColor: border }} className="surface surface-hover min-w-0 rounded-l-xl border border-l-4 border-slate-200 bg-white p-4 sm:p-5">
+      <div className="flex min-w-0 items-start gap-3">
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tone}`}>{icon}</span>
+        <span className="min-w-0 pt-1 text-sm font-semibold leading-5 text-slate-600">{label}</span>
       </div>
-      <p className="mt-3 text-2xl font-bold tracking-tight text-dark">{value}</p>
-      <p className="mt-1 text-xs text-slate-500">{detail}</p>
+      <p className="mt-4 text-2xl font-black tracking-tight text-dark">{value}</p>
+      <p className="mt-1 text-xs leading-5 text-slate-500">{detail}</p>
     </div>
   );
 }
@@ -221,36 +222,42 @@ export default function OperationalDashboard({
               detail="All registered profiles"
               icon={<UserCog size={18} />}
               label="Accounts"
+              tone="bg-blue-50 text-blue-700"
               value={metrics.accounts.total}
             />
             <MetricCard
               detail="System oversight"
               icon={<ShieldCheck size={18} />}
               label="Super admins"
+              tone="bg-violet-50 text-violet-700"
               value={metrics.accounts.superadmins}
             />
             <MetricCard
               detail="School administrators"
               icon={<ShieldCheck size={18} />}
               label="Admins"
+              tone="bg-amber-50 text-amber-700"
               value={metrics.accounts.admins}
             />
             <MetricCard
               detail="Teaching accounts"
               icon={<Users size={18} />}
               label="Teachers"
+              tone="bg-emerald-50 text-emerald-700"
               value={metrics.accounts.teachers}
             />
             <MetricCard
               detail="Student logins"
               icon={<GraduationCap size={18} />}
               label="Students"
+              tone="bg-cyan-50 text-cyan-700"
               value={metrics.accounts.students}
             />
             <MetricCard
               detail="Family access"
               icon={<Users size={18} />}
               label="Parents"
+              tone="bg-rose-50 text-rose-700"
               value={metrics.accounts.parents}
             />
           </div>

@@ -14,7 +14,7 @@ const reports = [
     description: "View and manage detailed student reports and profiles.",
     icon: <FileText className="text-blue-600" size={36} />,
     path: "/admin/reports/student",
-    color: "from-blue-50 to-blue-100",
+    color: "#2563EB",
   },
   {
     title: "Performance Report",
@@ -22,21 +22,21 @@ const reports = [
       "Analyze student academic performance and subject averages.",
     icon: <BarChart3 className="text-green-600" size={36} />,
     path: "/admin/reports/performance",
-    color: "from-green-50 to-green-100",
+    color: "#10B981",
   },
   {
     title: "Attendance Report",
     description: "Track attendance patterns and absentee summaries.",
     icon: <ClipboardList className="text-orange-600" size={36} />,
     path: "/admin/reports/attendance",
-    color: "from-orange-50 to-orange-100",
+    color: "#F59E0B",
   },
   {
     title: "Student Report Card",
     description: "Generate and view student report cards by term or class.",
     icon: <FileSpreadsheet className="text-purple-600" size={36} />,
     path: "/admin/reports/report-card",
-    color: "from-purple-50 to-purple-100",
+    color: "#8B5CF6",
   },
 ];
 
@@ -55,10 +55,11 @@ const ReportsPage: React.FC = () => {
           <Link
             key={report.title}
             to={report.path}
-            className="surface surface-hover p-5"
+            className="surface surface-hover rounded-l-xl border border-l-4 border-slate-200 bg-white p-5"
+            style={{ borderLeftColor: report.color }}
           >
             <div className="flex flex-col items-start space-y-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 shadow-sm">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl shadow-sm" style={{ backgroundColor: `${report.color}18` }}>
                 {report.icon}
               </div>
               <h2 className="text-lg font-semibold text-slate-800">

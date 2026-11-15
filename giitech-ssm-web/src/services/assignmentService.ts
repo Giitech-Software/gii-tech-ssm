@@ -103,24 +103,11 @@ export const fetchAssignmentsByTeacher = async (): Promise<Assignment[]> => {
     const preferredConstraints: QueryConstraint[] = [
       where("teacherId", "==", user.uid),
       where("tenantId", "==", TENANT_ID),
-      orderBy("dueDate"),
     ];
 
-    try {
-      const qPreferred = query(collection(db, "assignments"), ...preferredConstraints);
-      const snapshot = await getDocs(qPreferred);
-      console.log("fetchAssignmentsByTeacher: preferred query succeeded, docs:", snapshot.size);
-      return docsToAssignments(snapshot.docs);
-    } catch (err) {
-      console.warn(
-        "fetchAssignmentsByTeacher: preferred query failed (likely mixed dueDate types). Falling back without orderBy.",
-        err
-      );
-      const qFallback = query(collection(db, "assignments"), where("tenantId", "==", TENANT_ID), where("teacherId", "==", user.uid));
-      const snapshot = await getDocs(qFallback);
-      console.log("fetchAssignmentsByTeacher: fallback query docs:", snapshot.size);
-      return docsToAssignments(snapshot.docs);
-    }
+    const snapshot = await getDocs(query(collection(db, "assignments"), ...preferredConstraints));
+    console.log("fetchAssignmentsByTeacher: tenant-scoped query succeeded, docs:", snapshot.size);
+    return docsToAssignments(snapshot.docs);
   } catch (error) {
     console.error("Error fetching teacher assignments:", error);
     return [];

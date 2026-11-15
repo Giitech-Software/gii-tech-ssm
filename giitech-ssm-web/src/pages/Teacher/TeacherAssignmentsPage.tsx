@@ -10,13 +10,14 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "../../contexts/AuthContext";
+import { TENANT_ID } from "../../config/tenant";
 import {
   fetchAssignmentsByTeacher,
   addAssignment,
   updateAssignment,
   deleteAssignment,
 } from "../../services/assignmentService";
-import { getDocs, collection } from "firebase/firestore";
+import { getDocs, collection, query, where } from "firebase/firestore";
 import { db } from "../../firebaseConfig";
 import type { Assignment as AssignmentType } from "../../services/assignmentService";
 
@@ -83,8 +84,8 @@ const TeacherAssignmentsPage: React.FC = () => {
 
         const [assignData, deptSnap, classSnap] = await Promise.all([
           fetchAssignmentsByTeacher(), // ✅ auto-detects logged-in teacher
-          getDocs(collection(db, "departments")),
-          getDocs(collection(db, "classes")),
+          getDocs(query(collection(db, "departments"), where("tenantId", "==", TENANT_ID))),
+          getDocs(query(collection(db, "classes"), where("tenantId", "==", TENANT_ID))),
         ]);
 
         setAssignments(assignData as ExtendedAssignment[]);

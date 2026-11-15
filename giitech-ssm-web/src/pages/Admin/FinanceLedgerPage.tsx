@@ -169,9 +169,9 @@ export default function FinanceLedgerPage() {
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       {notice && <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{notice}</p>}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-        <Summary icon={<WalletCards size={18} />} label="Total Charged" value={currency(summaries.reduce((sum, item) => sum + item.charged, 0))} />
-        <Summary icon={<Banknote size={18} />} label="Total Collected" value={currency(summaries.reduce((sum, item) => sum + item.paid, 0))} />
-        <Summary icon={<ReceiptText size={18} />} label="Outstanding" value={currency(summaries.reduce((sum, item) => sum + item.balance, 0))} />
+        <Summary icon={<WalletCards size={18} />} label="Total Charged" value={currency(summaries.reduce((sum, item) => sum + item.charged, 0))} border="#2563EB" />
+        <Summary icon={<Banknote size={18} />} label="Total Collected" value={currency(summaries.reduce((sum, item) => sum + item.paid, 0))} border="#10B981" />
+        <Summary icon={<ReceiptText size={18} />} label="Outstanding" value={currency(summaries.reduce((sum, item) => sum + item.balance, 0))} border="#F59E0B" />
       </div>
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
         <div className="space-y-3">
@@ -196,7 +196,7 @@ export default function FinanceLedgerPage() {
   );
 }
 
-function Summary({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) { return <div className="surface p-4"><div className="flex items-center gap-2 text-slate-500">{icon}<span className="text-xs font-bold uppercase tracking-wide">{label}</span></div><p className="mt-2 text-xl font-bold text-slate-900">{value}</p></div>; }
+function Summary({ icon, label, value, border }: { icon: React.ReactNode; label: string; value: string; border: string }) { return <div className="surface surface-hover rounded-l-xl border border-l-4 border-slate-200 bg-white p-4" style={{ borderLeftColor: border }}><div className="flex items-center gap-2"><span className="flex h-9 w-9 items-center justify-center rounded-xl" style={{ backgroundColor: `${border}18`, color: border }}>{icon}</span><span className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</span></div><p className="mt-3 text-xl font-bold text-slate-900">{value}</p></div>; }
 function EntryForm({ title, onSubmit, saving, children }: { title: string; onSubmit: (event: React.FormEvent) => void; saving: boolean; children: React.ReactNode }) { return <form onSubmit={onSubmit} className="grid gap-3 border bg-white p-4"><h3 className="font-semibold">{title}</h3>{children}<button disabled={saving} className="flex items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-white disabled:opacity-60"><Plus size={15} />{saving ? "Saving..." : title}</button></form>; }
 function MoneyInput({ value, onChange }: { value: string; onChange: (value: string) => void }) { return <input required min="0.01" step="0.01" type="number" placeholder="Amount" value={value} onChange={(event) => onChange(event.target.value)} className="rounded-md border px-3 py-2" />; }
 function TermFields({ year, term, onYear, onTerm }: { year: string; term: string; onYear: (value: string) => void; onTerm: (value: string) => void }) { return <div className="grid grid-cols-2 gap-3"><input required value={year} onChange={(event) => onYear(event.target.value)} className="rounded-md border px-3 py-2" /> <select value={term} onChange={(event) => onTerm(event.target.value)} className="rounded-md border px-3 py-2">{termOptions.map((item) => <option key={item}>{item}</option>)}</select></div>; }

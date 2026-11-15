@@ -4,7 +4,6 @@ import {
   getDocs,
   query,
   where,
-  orderBy,
   doc,
   getDoc,
   updateDoc,
@@ -25,15 +24,14 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "../../contexts/AuthContext";
+import { TENANT_ID } from "../../config/tenant";
 import type { Submission } from "../../services/submissionService";
 
 // 🔹 Small reusable stat card
-const StatCard = ({ icon, title, value, gradient: _gradient }: any) => (
-  <div
-    className="surface flex flex-col justify-between border-slate-200 p-5"
-  >
+const StatCard = ({ icon, title, value, border }: any) => (
+  <div style={{ borderLeftColor: border }} className="surface surface-hover flex flex-col justify-between rounded-l-xl border border-l-4 border-slate-200 bg-white p-5">
     <div className="flex items-center gap-3">
-      {icon}
+      <span className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ backgroundColor: `${border}18`, color: border }}>{icon}</span>
       <h3 className="text-sm font-semibold text-slate-500">{title}</h3>
     </div>
     <p className="mt-3 text-3xl font-black text-dark">{value}</p>
@@ -93,8 +91,8 @@ const TeacherViewSubmissionsPage: React.FC = () => {
         if (!user?.uid) return;
         const q = query(
           collection(db, "assignments"),
+          where("tenantId", "==", TENANT_ID),
           where("teacherId", "==", user.uid),
-          orderBy("createdAt", "desc")
         );
         const snapshot = await getDocs(q);
         const data = snapshot.docs.map((d) => ({
@@ -119,14 +117,14 @@ const TeacherViewSubmissionsPage: React.FC = () => {
       try {
         let data: Submission[];
         if (!selectedAssignment) {
-          const snapshots = await Promise.all(assignments.map((assignment) => getDocs(query(collection(db, "submissions"), where("assignmentId", "==", assignment.id), orderBy("submittedAt", "desc")))));
+          const snapshots = await Promise.all(assignments.map((assignment) => getDocs(query(collection(db, "submissions"), where("tenantId", "==", TENANT_ID), where("assignmentId", "==", assignment.id)))));
           data = snapshots.flatMap((snapshot) => snapshot.docs.map((d) => ({ id: d.id, ...(d.data() as any) } as Submission))).sort((a, b) => String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")));
           setSelectedAssignmentData(null);
         } else {
           const qRef = query(
             collection(db, "submissions"),
+            where("tenantId", "==", TENANT_ID),
             where("assignmentId", "==", selectedAssignment),
-            orderBy("submittedAt", "desc")
           );
           const snap = await getDocs(qRef);
           data = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })) as Submission[];
@@ -315,9 +313,9 @@ return sub;
 
       {/* Stats Overview */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-        <StatCard icon={<Layers size={28} />} title="Total Submissions" value={stats.totalSubmissions} gradient="from-primary to-primary" />
-        <StatCard icon={<Clock size={28} />} title="Pending Grading" value={stats.pendingGrading} gradient="from-yellow-500 to-orange-500" />
-        <StatCard icon={<Award size={28} />} title="Average Score" value={stats.averageScore ? `${stats.averageScore}%` : "—"} gradient="from-green-500 to-emerald-600" />
+        <StatCard icon={<Layers size={20} />} title="Total Submissions" value={stats.totalSubmissions} border="#2563EB" />
+        <StatCard icon={<Clock size={20} />} title="Pending Grading" value={stats.pendingGrading} border="#F59E0B" />
+        <StatCard icon={<Award size={20} />} title="Average Score" value={stats.averageScore ? `${stats.averageScore}%` : "—"} border="#10B981" />
       </div>
 
       {/* Submissions Table */}

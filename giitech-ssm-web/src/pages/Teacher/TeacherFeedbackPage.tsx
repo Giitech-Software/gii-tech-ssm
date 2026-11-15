@@ -6,10 +6,11 @@ import {
   getDocs,
   doc,
   updateDoc,
-  orderBy,
   query,
   where,
 } from "firebase/firestore";
+import { useAuth } from "../../contexts/AuthContext";
+import { TENANT_ID } from "../../config/tenant";
 import {
   FileText,
   MessageSquare,
@@ -33,17 +34,16 @@ const TeacherFeedbackPage: React.FC = () => {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState<string | null>(null);
+  const { user } = useAuth();
 
   // Fetch all submissions
   useEffect(() => {
     const fetchSubmissions = async () => {
       try {
-        const q = query(collection(db, "submissions"), where("tenantId", "==", "astem-ssm-001"), orderBy("submittedAt", "desc"));
-        const snapshot = await getDocs(q);
-        const data = snapshot.docs.map((d) => ({
-          id: d.id,
-          ...d.data(),
-        })) as Submission[];
+        if (!user?.uid) return;
+        const assignments = await getDocs(query(collection(db, "assignments"), where("tenantId", "==", TENANT_ID), where("teacherId", "==", user.uid)));
+        const snapshots = await Promise.all(assignments.docs.map((assignment) => getDocs(query(collection(db, "submissions"), where("tenantId", "==", TENANT_ID), where("assignmentId", "==", assignment.id)))));
+        const data = snapshots.flatMap((snapshot) => snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))) as Submission[];
         setSubmissions(data);
       } catch (error) {
         console.error("Error loading submissions:", error);
@@ -54,7 +54,7 @@ const TeacherFeedbackPage: React.FC = () => {
     };
 
     fetchSubmissions();
-  }, []);
+  }, [user]);
 
   // Update feedback and status
   const handleFeedbackSave = async (id: string, feedback: string) => {

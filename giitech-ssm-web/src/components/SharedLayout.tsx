@@ -212,7 +212,7 @@ const SharedLayout = () => {
 
   const renderNavItems = (items: NavItem[]) => items.map((item) => (
     <NavLink
-      key={item.to}
+      key={`${item.to}-${item.label}`}
       to={item.to}
       title={item.label}
       className={({ isActive }) =>

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { db } from "../../firebaseConfig";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { useAuth } from "../../contexts/AuthContext";
+import { TENANT_ID } from "../../config/tenant";
 import { exportToCSV, exportToPDF } from "../Admin/reports/utils/reportExports";
 import {
   BarChart,
@@ -35,7 +36,7 @@ const GradeSummaryReportPage: React.FC = () => {
     const fetchGrades = async () => {
       if (!user?.uid) return;
       try {
-        const snapshot = await getDocs(query(collection(db, "grades"), where("teacherId", "==", user?.uid)));
+        const snapshot = await getDocs(query(collection(db, "grades"), where("tenantId", "==", TENANT_ID), where("teacherId", "==", user?.uid)));
         const data = snapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),

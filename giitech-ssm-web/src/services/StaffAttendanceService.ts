@@ -32,15 +32,17 @@ export async function getStaffAttendance(staffId: string, userId = getAuth().cur
 }
 
 export async function getStaffIdentity(userId: string) {
-  const [teacherSnapshot, staffSnapshot] = await Promise.all([getDocs(query(collection(db, "teachers"), where("userId", "==", userId))), getDocs(query(collection(db, "staff"), where("userId", "==", userId)))]);
-  const item = teacherSnapshot.docs[0] || staffSnapshot.docs[0];
-  if (!item) {
-    const userSnapshot = await getDoc(doc(db, "users", userId));
-    const data = userSnapshot.data() || {};
-    return { staffId: String(data.id || userId), displayName: String(data.displayName || "Administrator"), userId, attendanceEnabled: data.attendanceEnabled !== false };
-  }
-  const data = item.data();
-  return { staffId: String(data.teacherId || item.id), displayName: String(data.displayName || "Staff member"), userId, attendanceEnabled: data.attendanceEnabled !== false };
+  // The user's own profile is always readable by the user and avoids
+  // permission failures caused by legacy role records missing tenantId.
+  const userSnapshot = await getDoc(doc(db, "users", userId));
+  const data = userSnapshot.data() || {};
+  if (data.tenantId && data.tenantId !== TENANT_ID) throw new Error("This account belongs to another school.");
+  return {
+    staffId: String(data.id || data.staffId || data.teacherId || userId),
+    displayName: String(data.displayName || "Staff member"),
+    userId,
+    attendanceEnabled: data.attendanceEnabled !== false,
+  };
 }
 
 export async function saveStaffAttendance(staffId: string, date: string, status: StaffAttendanceRecord["status"], note: string, userId = staffId, verificationMethod: StaffAttendanceRecord["verificationMethod"] = "web-session") {

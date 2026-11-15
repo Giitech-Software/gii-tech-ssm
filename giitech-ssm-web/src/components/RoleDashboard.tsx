@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { AlertTriangle, ArrowRight, Bell, RefreshCw } from "lucide-react";
+import { AlertTriangle, ArrowRight, Bell, BookOpen, CalendarCheck, ClipboardCheck, GraduationCap, RefreshCw, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import {
@@ -12,6 +12,10 @@ import {
 interface RoleDashboardProps {
   role: "teacher" | "student" | "parent";
 }
+
+const metricIcons = [GraduationCap, CalendarCheck, ClipboardCheck, BookOpen, Users];
+const metricTones = ["bg-blue-50 text-primary", "bg-emerald-50 text-emerald-700", "bg-amber-50 text-amber-700", "bg-sky-50 text-accent1", "bg-violet-50 text-violet-700"];
+const metricBorders = ["#2563EB", "#10B981", "#F59E0B", "#0EA5E9", "#8B5CF6"];
 
 export default function RoleDashboard({ role }: RoleDashboardProps) {
   const { user } = useAuth();
@@ -61,7 +65,7 @@ export default function RoleDashboard({ role }: RoleDashboardProps) {
       {emergencyAlert && <Link to={emergencyAlert.route || "/notifications"} className="flex items-start gap-3 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-950 shadow-sm transition hover:border-red-400 hover:bg-red-100"><AlertTriangle className="mt-0.5 shrink-0 text-red-600" size={22} aria-hidden="true" /><span className="min-w-0"><span className="block text-xs font-black uppercase tracking-[0.16em] text-red-700">Emergency alert</span><span className="mt-1 block text-base font-bold">{emergencyAlert.title}</span><span className="mt-1 block text-sm text-red-900">{emergencyAlert.message}</span></span><ArrowRight className="ml-auto mt-1 shrink-0 text-red-600" size={18} aria-hidden="true" /></Link>}
       {error && <p className="border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{error}</p>}
       <section className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-        {data.metrics.map((metric) => <div key={metric.label} className="surface surface-hover border-primary/20 p-5"><p className="eyebrow">{metric.label}</p><p className="mt-2 text-2xl font-black tracking-tight text-dark">{metric.value}</p><p className="mt-1 text-xs text-slate-500">{metric.detail}</p></div>)}
+        {data.metrics.map((metric, index) => { const Icon = metricIcons[index % metricIcons.length]; return <div key={metric.label} style={{ borderLeftColor: metricBorders[index % metricBorders.length] }} className="surface surface-hover min-w-0 rounded-l-xl border border-l-4 border-slate-200 bg-white p-4 sm:p-5"><div className="flex items-start gap-3"><span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${metricTones[index % metricTones.length]}`}><Icon size={19} /></span><p className="pt-1 text-xs font-bold uppercase leading-5 tracking-[0.12em] text-slate-500">{metric.label}</p></div><p className="mt-4 text-2xl font-black tracking-tight text-dark">{metric.value}</p><p className="mt-1 text-xs leading-5 text-slate-500">{metric.detail}</p></div>; })}
       </section>
       <section className="grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)]">
         <div>
@@ -85,7 +89,7 @@ export default function RoleDashboard({ role }: RoleDashboardProps) {
       <section>
         <h2 className="text-base font-semibold text-slate-950">Workspace</h2>
         <p className="mb-3 text-sm text-slate-500">Frequently used tools for your role.</p>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">{data.links.map((item) => <Link key={item.label} to={item.route} className="surface surface-hover p-5"><p className="text-sm font-bold text-dark">{item.label}</p><p className="mt-1 text-xs leading-5 text-slate-500">{item.detail}</p></Link>)}</div>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">{data.links.map((item, index) => { const Icon = metricIcons[index % metricIcons.length]; return <Link key={item.label} to={item.route} style={{ borderLeftColor: metricBorders[index % metricBorders.length] }} className="surface surface-hover group rounded-l-xl border border-l-4 border-slate-200 bg-white p-4 sm:p-5"><span className={`flex h-10 w-10 items-center justify-center rounded-xl ${metricTones[index % metricTones.length]} transition-colors`}><Icon size={19} /></span><p className="mt-4 text-sm font-bold text-dark">{item.label}</p><p className="mt-1 text-xs leading-5 text-slate-500">{item.detail}</p><ArrowRight className="mt-4 text-slate-300 transition group-hover:translate-x-1 group-hover:text-primary" size={16} /></Link>; })}</div>
       </section>
     </div>
   );

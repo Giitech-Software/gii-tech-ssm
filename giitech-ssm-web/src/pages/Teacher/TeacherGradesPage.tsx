@@ -4,10 +4,10 @@ import {
   getDocs,
   query,
   where,
-  orderBy,
 } from "firebase/firestore";
 import { db } from "../../firebaseConfig";
 import { useAuth } from "../../contexts/AuthContext";
+import { TENANT_ID } from "../../config/tenant";
 import toast from "react-hot-toast";
 import { saveSubmissionGrade } from "../../services/GradeService";
 import {
@@ -57,8 +57,8 @@ const TeacherGradesPage: React.FC = () => {
       try {
         const q = query(
           collection(db, "assignments"),
+          where("tenantId", "==", TENANT_ID),
           where("teacherId", "==", user?.uid),
-          orderBy("createdAt", "desc")
         );
         const snapshot = await getDocs(q);
         const data = snapshot.docs.map((d) => ({
@@ -82,8 +82,8 @@ const TeacherGradesPage: React.FC = () => {
       try {
         const q = query(
           collection(db, "submissions"),
+          where("tenantId", "==", TENANT_ID),
           where("assignmentId", "==", selectedAssignment),
-          orderBy("submittedAt", "desc")
         );
         const snapshot = await getDocs(q);
         const data = snapshot.docs.map((d) => ({

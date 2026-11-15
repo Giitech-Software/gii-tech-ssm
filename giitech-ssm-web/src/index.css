@@ -60,3 +60,47 @@ button, input, select, textarea { font: inherit; }
 @layer utilities {
   .text-slate-500 { color: #475569; }
 }
+
+/* Staff attendance verification methods */
+main.max-w-6xl section.surface > div.mt-6 > div.mt-3 > div,
+main.max-w-6xl section.surface > div.mt-6 > div.mt-3 > a {
+  min-height: 13rem;
+  padding: 1.25rem;
+  border-radius: 1rem;
+  border-width: 2px;
+  box-shadow: 0 8px 20px rgb(15 23 42 / 0.06);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+main.max-w-6xl section.surface > div.mt-6 > div.mt-3 > div:hover,
+main.max-w-6xl section.surface > div.mt-6 > div.mt-3 > a:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgb(15 23 42 / 0.1);
+}
+
+main.max-w-6xl section.surface > div.mt-6 > div.mt-3 > div:nth-child(1) {
+  border-color: #2563eb;
+  background: linear-gradient(135deg, #eff6ff, #eef2ff);
+}
+
+main.max-w-6xl section.surface > div.mt-6 > div.mt-3 > div:nth-child(2) {
+  border-color: #7c3aed;
+  background: linear-gradient(135deg, #f5f3ff, #fdf4ff);
+}
+
+main.max-w-6xl section.surface > div.mt-6 > div.mt-3 > a:nth-child(3) {
+  border-color: #d97706;
+  background: linear-gradient(135deg, #fffbeb, #fff7ed);
+}
+
+main.max-w-6xl section.surface > div.mt-6 > div.mt-3 > div:nth-child(1) svg {
+  color: #2563eb;
+}
+
+main.max-w-6xl section.surface > div.mt-6 > div.mt-3 > div:nth-child(2) svg {
+  color: #7c3aed;
+}
+
+main.max-w-6xl section.surface > div.mt-6 > div.mt-3 > a:nth-child(3) svg {
+  color: #d97706;
+}
