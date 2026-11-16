@@ -18,7 +18,7 @@ export default function AdminCommunicationsPage() {
       <View className="mt-5">
         {communicationTools.map(([label, detail, route]) => (
           <Pressable
-            className="mb-3 rounded-3xl border border-slate-200 bg-white p-5 active:bg-slate-50"
+            className={`mb-3 rounded-3xl border-2 bg-white p-5 shadow-sm active:bg-slate-50 ${label === "Announcements" ? "border-rose-300" : "border-violet-300"}`}
             key={route}
             onPress={() => router.push(route)}
           >

@@ -78,8 +78,9 @@ export default function TeacherSubmissionsPage() {
           ["Submissions", filtered.length],
           ["Graded", graded.length],
           ["Average", `${average}%`],
-        ].map(([label, value]) => (
-          <View className="surface w-[31%] p-3" key={label}>
+        ].map(([label, value], index) => (
+          <View className="surface surface-hover w-[31%] rounded-xl border-2 bg-white p-3" style={{ borderColor: ["#2563EB", "#F59E0B", "#10B981"][index] }} key={label}>
+            <View className="h-2 w-8 rounded-full" style={{ backgroundColor: ["#2563EB", "#F59E0B", "#10B981"][index] }} />
             <Text className="text-xs font-bold uppercase text-slate-500">{label}</Text>
             <Text className="mt-2 text-xl font-black text-slate-900">{value}</Text>
           </View>
@@ -91,7 +92,7 @@ export default function TeacherSubmissionsPage() {
       <View className="mt-4">
         {filtered.map((submission) => (
           <Pressable
-            className="surface mb-3 p-5 active:bg-slate-50"
+            className="surface mb-3 rounded-3xl border-2 border-violet-200 bg-white p-5 active:bg-slate-50"
             key={submission.id}
             onPress={() => router.push(`./grade?submissionId=${submission.id}`)}
           >

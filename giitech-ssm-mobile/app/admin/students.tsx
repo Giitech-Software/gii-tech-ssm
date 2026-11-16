@@ -94,18 +94,18 @@ export default function AdminStudentsPage() {
       {!loading && !filtered.length && !error && <Text className="surface-muted mt-8 p-6 text-center text-sm text-slate-500">No students found.</Text>}
       <View className="mt-4">
         {filtered.map((student) => (
-          <View className="surface mb-3 p-5" key={student.id}>
+          <View className="surface mb-2 rounded-xl border border-l-4 border-slate-200 bg-white p-3 shadow-sm" style={{ borderLeftColor: student.status === "active" ? "#2563eb" : student.status === "withdrawn" ? "#d97706" : "#64748b" }} key={student.id}>
             <View className="flex-row items-start justify-between">
               <View className="mr-3 flex-1">
-                <Text className="text-lg font-extrabold text-slate-900">{student.displayName}</Text>
+                <Text className="text-base font-extrabold text-slate-900">{student.displayName}</Text>
                 <Text className="mt-1 text-xs font-semibold text-slate-500">{student.studentId} | {student.email || "No email"}</Text>
               </View>
               <Text className={`rounded-full px-3 py-2 text-xs font-bold ${student.status === "active" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"}`}>{student.status}</Text>
             </View>
-            <Text className="mt-3 text-sm text-slate-600">{classNameFor(directory?.classes || [], student.classId)}</Text>
+            <Text className="mt-2 text-sm text-slate-600">{classNameFor(directory?.classes || [], student.classId)}</Text>
             {!!student.parentId && <Text className="mt-1 text-xs text-slate-500">Parent: {student.parentId}</Text>}
             {student.pending && <Text className="mt-3 text-xs font-bold uppercase text-amber-700">Queued update</Text>}
-            <View className="mt-4 flex-row">
+            <View className="mt-3 flex-row">
               <Pressable className="btn-primary mr-2 flex-1" onPress={() => setEditing(student)}>
                 <Text className="text-sm font-bold text-white">Edit profile</Text>
               </Pressable>

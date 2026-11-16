@@ -35,6 +35,192 @@ button, input, select, textarea { font: inherit; }
   button { @apply transition-colors; }
 }
 @layer components {
+  .grade-summary-report-controls {
+    border: 2px solid #93c5fd;
+    background: #ffffff;
+  }
+  .teacher-inbox-card {
+    border: 2px solid #8b5cf6 !important;
+    background: #ffffff !important;
+    box-shadow: 0 6px 18px rgb(124 58 237 / 0.14) !important;
+  }
+  .teacher-chat-card {
+    border: 2px solid #3b82f6 !important;
+    background: #ffffff !important;
+    box-shadow: 0 6px 18px rgb(37 99 235 / 0.14) !important;
+  }
+  .teacher-chat-card > div > p.text-center {
+    border: 2px solid #cbd5e1;
+    border-radius: 0.75rem;
+    background: #f8fafc;
+    padding: 1rem;
+  }
+  .teacher-chat-card input {
+    border: 2px solid #64748b;
+    background: #ffffff;
+  }
+  .teacher-inbox-empty,
+  .teacher-chat-empty {
+    border: 2px solid #cbd5e1;
+    border-radius: 0.75rem;
+    background: #f8fafc;
+    color: #475569;
+    padding: 1rem;
+  }
+  .teacher-chat-empty {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+    color: #1e40af;
+  }
+  .notifications-content-card {
+    border: 2px solid #60a5fa !important;
+    border-radius: 1rem !important;
+    overflow: hidden;
+    background: #ffffff !important;
+    box-shadow: 0 6px 18px rgb(37 99 235 / 0.1) !important;
+  }
+  .notifications-empty-state {
+    border: 2px solid #bfdbfe;
+    border-radius: 0.75rem;
+    background: #eff6ff;
+    color: #1e40af;
+  }
+  .space-y-5 > .space-y-3 article {
+    border: 2px solid #c4b5fd !important;
+    border-radius: 1rem;
+    box-shadow: 0 5px 14px rgb(124 58 237 / 0.08);
+  }
+  .space-y-5 > .space-y-3 > p.border {
+    border: 2px solid #c4b5fd;
+    border-radius: 1rem;
+    background: #f5f3ff;
+    color: #5b21b6;
+  }
+  .space-y-5 > label input[placeholder="Search announcements"] {
+    border: 2px solid #64748b;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgb(15 23 42 / 0.06);
+  }
+  .space-y-5 > label input[placeholder="Search announcements"]:focus {
+    border-color: #7c3aed;
+    outline: 2px solid #ede9fe;
+    outline-offset: 1px;
+  }
+  .space-y-5 > div.flex.flex-wrap select {
+    border: 2px solid #64748b;
+    border-radius: 0.75rem;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgb(15 23 42 / 0.06);
+  }
+  .space-y-5 > div.flex.flex-wrap select:focus {
+    border-color: #0284c7;
+    outline: 2px solid #e0f2fe;
+    outline-offset: 1px;
+  }
+  .space-y-5 > div.grid article {
+    border: 2px solid #7dd3fc;
+    border-radius: 1rem;
+    background: #ffffff;
+    box-shadow: 0 5px 14px rgb(14 165 233 / 0.08);
+  }
+  .space-y-5 > p.border {
+    border: 2px solid #7dd3fc;
+    border-radius: 1rem;
+    background: #f0f9ff;
+    color: #075985;
+  }
+  .grade-summary-report-controls select {
+    border: 2px solid #64748b;
+    background: #ffffff;
+  }
+  .grade-summary-report-controls select:focus {
+    border-color: #2563eb;
+    outline: 2px solid #dbeafe;
+    outline-offset: 1px;
+  }
+  .grade-summary-report-controls button {
+    border: 2px solid transparent;
+    box-shadow: 0 2px 6px rgb(15 23 42 / 0.08);
+  }
+  .grade-summary-report-controls button:hover {
+    transform: translateY(-1px);
+  }
+  .grade-summary-report-chart {
+    border: 2px solid #a5b4fc;
+    background: #ffffff;
+    box-shadow: 0 6px 18px rgb(79 70 229 / 0.08);
+  }
+  .grade-summary-report-chart > .text-center {
+    border: 2px solid #c4b5fd;
+    border-radius: 0.75rem;
+    background: #f5f3ff;
+    color: #5b21b6;
+    padding: 2.5rem 1rem;
+  }
+  /* Staff attendance: refine only the remaining summary and note surfaces. */
+  .mx-auto.max-w-6xl.space-y-6:has(a[href="/staff/attendance-inspection"]) > div > section.surface {
+    border: 2px solid #93c5fd;
+    background: #ffffff;
+    box-shadow: 0 6px 18px rgb(37 99 235 / 0.06);
+  }
+  .mx-auto.max-w-6xl.space-y-6:has(a[href="/staff/attendance-inspection"]) > div > section.surface .grid.sm\:grid-cols-2 > div {
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+  }
+  .mx-auto.max-w-6xl.space-y-6:has(a[href="/staff/attendance-inspection"]) > div > section.surface textarea {
+    border: 2px solid #64748b;
+    background: #ffffff;
+  }
+  .mx-auto.max-w-6xl.space-y-6:has(a[href="/staff/attendance-inspection"]) > aside.surface {
+    border: 2px solid #c4b5fd;
+    background: #ffffff;
+    box-shadow: 0 6px 18px rgb(124 58 237 / 0.06);
+  }
+  .mx-auto.max-w-6xl.space-y-6 aside.surface:has(h2) {
+    border: 2px solid #8b5cf6;
+    background: linear-gradient(135deg, #ffffff, #f5f3ff);
+    box-shadow: 0 8px 20px rgb(124 58 237 / 0.12);
+  }
+  .mx-auto.max-w-6xl.space-y-6 aside.surface:has(h2) svg {
+    color: #7c3aed;
+  }
+  .mx-auto.max-w-5xl.space-y-6 > div.space-y-4 > p.rounded-xl.border-dashed {
+    border: 2px solid #c4b5fd;
+    border-style: solid;
+    background: #f5f3ff;
+    color: #5b21b6;
+    box-shadow: 0 4px 12px rgb(124 58 237 / 0.08);
+  }
+  /* Learning materials: distinguish upload and existing-resource surfaces. */
+  .mx-auto.max-w-5xl.space-y-6 > form:has(input[type="file"]) {
+    border: 2px solid #a7f3d0;
+    background: #ffffff;
+    box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+  }
+  .mx-auto.max-w-5xl.space-y-6 > form:has(input[type="file"]) input,
+  .mx-auto.max-w-5xl.space-y-6 > form:has(input[type="file"]) textarea {
+    border-width: 2px;
+    border-color: #94a3b8;
+    background: #ffffff;
+  }
+  .mx-auto.max-w-5xl.space-y-6 > form:has(input[type="file"]) input[type="file"] {
+    border: 2px solid #64748b;
+    background: #f8fafc;
+  }
+  .mx-auto.max-w-5xl.space-y-6 > form:has(input[type="file"]) input:focus,
+  .mx-auto.max-w-5xl.space-y-6 > form:has(input[type="file"]) textarea:focus {
+    border-color: #059669;
+    outline: 2px solid #d1fae5;
+    outline-offset: 1px;
+  }
+  .mx-auto.max-w-5xl.space-y-6 > section:has(h2) {
+    border: 2px solid #bae6fd;
+    background: #ffffff;
+    box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+  }
+  .mx-auto.max-w-5xl.space-y-6 > section:has(h2) .divide-y > div {
+    border-color: #dbeafe;
+  }
   /* Keep the QR camera preview aligned with the user's real-world movement. */
   video {
     transform: scaleX(-1);
@@ -49,6 +235,118 @@ button, input, select, textarea { font: inherit; }
   .status-danger { @apply inline-flex items-center rounded-full bg-red-50 px-2.5 py-1 text-xs font-bold text-red-700; }
   .empty-state { @apply rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center text-sm text-slate-500; }
   .table-container { @apply overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm; }
+  .table-container > table { min-width: 720px; }
+  .mx-auto.max-w-7xl.space-y-6 > .grid > aside.surface { border: 2px solid #c7d2fe; background: #f8faff; }
+  .mx-auto.max-w-7xl.space-y-6 > .grid > section.surface { border: 2px solid #cbd5e1; background: #ffffff; }
+  .mx-auto.max-w-7xl.space-y-6 > .grid > aside.surface input,
+  .mx-auto.max-w-7xl.space-y-6 > .grid > aside.surface select,
+  .mx-auto.max-w-7xl.space-y-6 > .grid > section.surface input { border: 2px solid #94a3b8; background: #ffffff; }
+  .mx-auto.max-w-7xl.space-y-6 > .grid > aside.surface input:focus,
+  .mx-auto.max-w-7xl.space-y-6 > .grid > aside.surface select:focus,
+  .mx-auto.max-w-7xl.space-y-6 > .grid > section.surface input:focus { border-color: #2563eb; outline: 2px solid #dbeafe; outline-offset: 1px; }
+  .mx-auto.max-w-7xl.space-y-6 > .grid > section.surface .empty-state { border: 2px solid #94a3b8; background: #f8fafc; color: #475569; box-shadow: inset 0 0 0 1px #e2e8f0; }
+  /* Teaching attendance: distinct register controls and marking workspace. */
+  .mx-auto.max-w-7xl.space-y-6 > div.surface {
+    border: 2px solid #93c5fd;
+    background: #ffffff;
+    box-shadow: 0 6px 18px rgb(37 99 235 / 0.06);
+  }
+  .mx-auto.max-w-7xl.space-y-6 > div.surface input,
+  .mx-auto.max-w-7xl.space-y-6 > div.surface select {
+    border: 2px solid #64748b;
+    background: #ffffff;
+  }
+  .mx-auto.max-w-7xl.space-y-6 > div.surface input:focus,
+  .mx-auto.max-w-7xl.space-y-6 > div.surface select:focus {
+    border-color: #2563eb;
+    outline: 2px solid #dbeafe;
+    outline-offset: 1px;
+  }
+  .mx-auto.max-w-7xl.space-y-6 > div.surface table {
+    min-width: 760px;
+  }
+  .mx-auto.max-w-7xl.space-y-6 > div.surface table thead {
+    background: #eff6ff;
+  }
+  .mx-auto.max-w-7xl.space-y-6 > div.surface table tbody tr {
+    border-bottom: 1px solid #dbeafe;
+  }
+  .mx-auto.max-w-4xl.space-y-6 > section.surface { border: 2px solid #a78bfa; background: #ffffff; }
+  .mx-auto.max-w-4xl.space-y-6 > section.surface input,
+  .mx-auto.max-w-4xl.space-y-6 > section.surface select { border: 2px solid #94a3b8; background: #ffffff; }
+  .mx-auto.max-w-4xl.space-y-6 > section.surface input:focus,
+  .mx-auto.max-w-4xl.space-y-6 > section.surface select:focus { border-color: #7c3aed; outline: 2px solid #ede9fe; outline-offset: 1px; }
+  .overflow-x-auto.rounded-2xl.border-2.border-slate-300 > table tbody td { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  main.mx-auto.max-w-3xl > section.surface { border: 2px solid #bfdbfe; background: #ffffff; box-shadow: 0 4px 12px rgb(15 23 42 / 0.06); }
+  .mx-auto.max-w-7xl.space-y-6 > .grid > section.rounded-xl.border-slate-200:first-child { border: 2px solid #99f6e4; }
+  .mx-auto.max-w-7xl.space-y-6 > .grid > section.rounded-xl.border-slate-200:nth-child(2) { border: 2px solid #fde68a; }
+  .mx-auto.max-w-7xl.space-y-6 > .grid > section.rounded-xl.border-slate-200 input,
+  .mx-auto.max-w-7xl.space-y-6 > .grid > section.rounded-xl.border-slate-200 select { border: 2px solid #94a3b8; background: #ffffff; }
+  .mx-auto.max-w-5xl.space-y-6 > section { border: 2px solid #f9a8d4; background: #ffffff; box-shadow: 0 4px 12px rgb(15 23 42 / 0.06); }
+  .mx-auto.max-w-5xl.space-y-6 > section select,
+  .mx-auto.max-w-5xl.space-y-6 > section input { border: 2px solid #94a3b8; background: #ffffff; }
+  .mx-auto.max-w-5xl.space-y-6 > section select:focus,
+  .mx-auto.max-w-5xl.space-y-6 > section input:focus { border-color: #db2777; outline: 2px solid #fce7f3; outline-offset: 1px; }
+  .mx-auto.max-w-5xl.space-y-6 > section table { min-width: 720px; }
+  .mx-auto.max-w-5xl.space-y-6 > section table thead { background: #fdf2f8; }
+  .mx-auto.max-w-5xl.space-y-6 > section table tbody tr { border-bottom: 2px solid #e2e8f0; }
+  .mx-auto.max-w-5xl.space-y-6 > section > div.rounded-lg.border-primary { border: 2px solid #f472b6; background: #fdf2f8; }
+  .space-y-6 > section:nth-of-type(1) > div.overflow-x-auto { border: 2px solid #7dd3fc; border-radius: 1rem; background: #ffffff; box-shadow: 0 4px 12px rgb(15 23 42 / 0.06); }
+  .space-y-6 > section:nth-of-type(2) > div.overflow-x-auto { border: 2px solid #fdba74; border-radius: 1rem; background: #ffffff; box-shadow: 0 4px 12px rgb(15 23 42 / 0.06); }
+  .space-y-6 > section:nth-of-type(1) > div.overflow-x-auto > table,
+  .space-y-6 > section:nth-of-type(2) > div.overflow-x-auto > table { min-width: 720px; }
+  .space-y-6 > section:nth-of-type(1) > div.overflow-x-auto > table thead { background: #e0f2fe; }
+  .space-y-6 > section:nth-of-type(2) > div.overflow-x-auto > table thead { background: #ffedd5; }
+  .space-y-6 > section > form input,
+  .space-y-6 > section > form select { border-width: 2px; border-color: #94a3b8; background: #ffffff; }
+  .communications-page form { border: 2px solid #f9a8d4; border-radius: 1rem; background: #fff; box-shadow: 0 4px 12px rgb(15 23 42 / 0.06); }
+  .communications-page form input,
+  .communications-page form textarea,
+  .communications-page form select { border: 2px solid #94a3b8; background: #ffffff; }
+  .communications-page form input:focus,
+  .communications-page form textarea:focus,
+  .communications-page form select:focus { border-color: #db2777; outline: 2px solid #fce7f3; outline-offset: 1px; }
+  .communications-page article { border: 2px solid #c4b5fd; border-radius: 1rem; background: #ffffff; box-shadow: 0 3px 10px rgb(15 23 42 / 0.05); }
+  .communications-page article + article { margin-top: 0.5rem; }
+  main.mx-auto.max-w-4xl > form { border: 2px solid #86efac; background: #ffffff; box-shadow: 0 4px 12px rgb(15 23 42 / 0.06); }
+  main.mx-auto.max-w-4xl > form fieldset,
+  main.mx-auto.max-w-4xl > form > div.rounded-lg.border { border: 2px solid #bbf7d0; background: #f0fdf4; }
+  main.mx-auto.max-w-4xl > form select,
+  main.mx-auto.max-w-4xl > form textarea { border: 2px solid #94a3b8; background: #ffffff; }
+  main.mx-auto.max-w-4xl > form select:focus,
+  main.mx-auto.max-w-4xl > form textarea:focus { border-color: #16a34a; outline: 2px solid #dcfce7; outline-offset: 1px; }
+  .student-directory-filters input,
+  .student-directory-filters select { border: 2px solid #94a3b8; background: #ffffff; }
+  .student-directory-filters input:focus,
+  .student-directory-filters select:focus { border-color: #2563eb; outline: 2px solid #dbeafe; outline-offset: 1px; }
+  .student-directory-table thead { background: #dbeafe; }
+  .student-directory-table tbody tr { border-bottom: 2px solid #cbd5e1; }
+  .staff-directory-filters input,
+  .staff-directory-filters select { border: 2px solid #94a3b8; background: #ffffff; }
+  .staff-directory-filters input:focus,
+  .staff-directory-filters select:focus { border-color: #7c3aed; outline: 2px solid #ede9fe; outline-offset: 1px; }
+  .staff-directory-table thead { background: #ede9fe; }
+  .staff-directory-table tbody tr { border-bottom: 2px solid #cbd5e1; }
+  .student-promotion-page section > div.border,
+  .student-promotion-page aside { border: 2px solid #99f6e4; background: #ffffff; box-shadow: 0 4px 12px rgb(15 23 42 / 0.06); }
+  .student-promotion-page select,
+  .student-promotion-page input { border: 2px solid #94a3b8; background: #ffffff; }
+  .student-promotion-page select:focus,
+  .student-promotion-page input:focus { border-color: #0f766e; outline: 2px solid #ccfbf1; outline-offset: 1px; }
+  .student-promotion-page section table { min-width: 760px; }
+  .student-promotion-page section table thead { background: #ccfbf1; }
+  .student-promotion-page section table tbody tr { border-bottom: 2px solid #cbd5e1; }
+  .create-user-page input,
+  .create-user-page select,
+  .create-user-page textarea { border-width: 2px; border-color: #94a3b8; background: #ffffff; }
+  .create-user-page input:focus,
+  .create-user-page select:focus,
+  .create-user-page textarea:focus { border-color: #0284c7; outline: 2px solid #e0f2fe; outline-offset: 1px; }
+  .create-student-import { box-shadow: inset 0 0 0 1px #bae6fd; }
+  .create-staff-page { border-color: #fbbf24; }
+  .create-staff-page h1 { color: #b45309; }
+  .create-staff-page input:focus,
+  .create-staff-page select:focus { border-color: #d97706; outline-color: #fef3c7; }
 }
 
 @layer components {
@@ -103,4 +401,842 @@ main.max-w-6xl section.surface > div.mt-6 > div.mt-3 > div:nth-child(2) svg {
 
 main.max-w-6xl section.surface > div.mt-6 > div.mt-3 > a:nth-child(3) svg {
   color: #d97706;
+}
+
+/* Keep staff verification actions visibly distinct on the selector page. */
+main.max-w-6xl section.surface a[href="/staff/face-attendance"] {
+  border: 2px solid #2563eb;
+  background: linear-gradient(135deg, #eff6ff, #eef2ff);
+  padding: 1.25rem;
+  box-shadow: 0 8px 20px rgb(37 99 235 / 0.12);
+}
+
+main.max-w-6xl section.surface a[href="/staff/attendance-inspection"] {
+  border: 2px solid #7c3aed;
+  background: linear-gradient(135deg, #f5f3ff, #fdf4ff);
+  padding: 1.25rem;
+  box-shadow: 0 8px 20px rgb(124 58 237 / 0.12);
+}
+
+main.max-w-6xl section.surface a[href="/staff/qr-attendance"] {
+  border: 2px solid #d97706;
+  background: linear-gradient(135deg, #fffbeb, #fff7ed);
+  padding: 1.25rem;
+  box-shadow: 0 8px 20px rgb(217 119 6 / 0.12);
+}
+
+/* Learner development: clear, compact progress and comment workspace. */
+main.mx-auto.max-w-6xl.space-y-6 > section.surface {
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+main.mx-auto.max-w-6xl.space-y-6 > section.surface:nth-of-type(1) {
+  border: 2px solid #67e8f9;
+}
+
+main.mx-auto.max-w-6xl.space-y-6 > section.surface:nth-of-type(2) {
+  border: 2px solid #c4b5fd;
+}
+
+main.mx-auto.max-w-6xl.space-y-6 > section.surface input,
+main.mx-auto.max-w-6xl.space-y-6 > section.surface select,
+main.mx-auto.max-w-6xl.space-y-6 > section.surface textarea {
+  border-width: 2px;
+  border-color: #94a3b8;
+  background: #fff;
+}
+
+main.mx-auto.max-w-6xl.space-y-6 > section.surface:nth-of-type(1) input:focus,
+main.mx-auto.max-w-6xl.space-y-6 > section.surface:nth-of-type(1) select:focus {
+  border-color: #0891b2;
+  box-shadow: 0 0 0 3px rgb(34 211 238 / 0.18);
+}
+
+main.mx-auto.max-w-6xl.space-y-6 > section.surface:nth-of-type(2) input:focus,
+main.mx-auto.max-w-6xl.space-y-6 > section.surface:nth-of-type(2) select:focus,
+main.mx-auto.max-w-6xl.space-y-6 > section.surface:nth-of-type(2) textarea:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgb(167 139 250 / 0.18);
+}
+
+main.mx-auto.max-w-6xl.space-y-6 > section.surface:nth-of-type(1) > div.mt-4.max-h-\[28rem\] {
+  border: 2px solid #67e8f9;
+  background: #f8fafc;
+}
+
+main.mx-auto.max-w-6xl.space-y-6 > section.surface:nth-of-type(1) > div.mt-4.max-h-\[28rem\] > button {
+  border-bottom: 1px solid #cbd5e1;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+
+main.mx-auto.max-w-6xl.space-y-6 > section.surface:nth-of-type(1) > div.mt-4.max-h-\[28rem\] > button:last-child {
+  border-bottom: 0;
+}
+
+/* Teacher assignments: distinct create and records surfaces. */
+.teacher-assignments-page .teacher-assignment-create {
+  border: 2px solid #86efac;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.teacher-assignments-page .teacher-assignment-list {
+  border: 2px solid #93c5fd;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.teacher-assignments-page input,
+.teacher-assignments-page select,
+.teacher-assignments-page textarea {
+  border-width: 2px;
+  border-color: #94a3b8;
+  background: #fff;
+}
+
+.teacher-assignments-page input:focus,
+.teacher-assignments-page select:focus,
+.teacher-assignments-page textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgb(96 165 250 / 0.18);
+}
+
+.teacher-assignments-page .teacher-assignment-list table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.teacher-assignments-page .teacher-assignment-list thead {
+  background: #eff6ff;
+}
+
+.teacher-assignments-page .teacher-assignment-list th {
+  border-bottom: 2px solid #93c5fd;
+  color: #1e3a8a;
+}
+
+.teacher-assignments-page .teacher-assignment-list tbody tr {
+  border-bottom: 1px solid #dbeafe;
+}
+
+.teacher-assignments-page .teacher-assignment-list tbody tr:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .teacher-assignments-page .teacher-assignment-list {
+    overflow-x: auto;
+  }
+
+  .teacher-assignments-page .teacher-assignment-list table {
+    min-width: 680px;
+  }
+}
+
+/* Assessment analytics: distinct summary metrics and performance panel. */
+.assessment-analytics-page .assessment-metric {
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.assessment-analytics-page .assessment-performance {
+  border-color: #c4b5fd;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+/* Learner gradebook: visible controls and compact results table. */
+.learner-gradebook-page .gradebook-controls {
+  border: 2px solid #f0abfc;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.learner-gradebook-page .gradebook-results {
+  overflow-x: auto;
+  border: 2px solid #93c5fd;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.learner-gradebook-page input,
+.learner-gradebook-page select {
+  border-width: 2px;
+  border-color: #94a3b8;
+  background: #fff;
+}
+
+.learner-gradebook-page input:focus,
+.learner-gradebook-page select:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgb(192 132 252 / 0.18);
+}
+
+.learner-gradebook-page .gradebook-results thead {
+  background: #eff6ff;
+}
+
+.learner-gradebook-page .gradebook-results th {
+  border-bottom: 2px solid #93c5fd;
+  color: #1e3a8a;
+}
+
+.learner-gradebook-page .gradebook-results tbody tr {
+  border-bottom: 1px solid #dbeafe;
+}
+
+.learner-gradebook-page .gradebook-results tbody tr:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .learner-gradebook-page .gradebook-results table {
+    min-width: 720px;
+  }
+}
+
+/* Grade submissions: visible filter, summary, and submission surfaces. */
+.grade-submissions-page .grade-submissions-filter {
+  border: 2px solid #86efac;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.grade-submissions-page .grade-submissions-filter select {
+  background: #fff;
+}
+
+.grade-submissions-page .grade-submissions-filter select:focus {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgb(74 222 128 / 0.18);
+}
+
+.grade-submissions-page .grade-summary-total {
+  border-color: #93c5fd;
+}
+
+.grade-submissions-page .grade-summary-graded {
+  border-color: #86efac;
+}
+
+.grade-submissions-page .grade-summary-average {
+  border-color: #fcd34d;
+}
+
+.grade-submissions-page .grade-submissions-table {
+  border: 2px solid #c4b5fd;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.grade-submissions-page .grade-submissions-table thead {
+  background: #f5f3ff;
+}
+
+.grade-submissions-page .grade-submissions-table th {
+  border-bottom: 2px solid #c4b5fd;
+  color: #5b21b6;
+}
+
+.grade-submissions-page .grade-submissions-table tbody tr {
+  border-bottom: 1px solid #e9d5ff;
+}
+
+@media (max-width: 640px) {
+  .grade-submissions-page .grade-submissions-table table {
+    min-width: 760px;
+  }
+}
+
+/* Student submissions: clear filter, summary, and results surfaces. */
+.student-submissions-page .student-submissions-filter {
+  border: 2px solid #86efac;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.student-submissions-page .student-submissions-filter select:focus {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgb(74 222 128 / 0.18);
+}
+
+.student-submissions-page .student-submission-stat {
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.student-submissions-page .student-submissions-table {
+  overflow-x: auto;
+  border: 2px solid #c4b5fd;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.student-submissions-page .student-submissions-table thead {
+  background: #f5f3ff;
+}
+
+.student-submissions-page .student-submissions-table th {
+  border-bottom: 2px solid #c4b5fd;
+  color: #5b21b6;
+}
+
+.student-submissions-page .student-submissions-table tbody tr {
+  border-bottom: 1px solid #e9d5ff;
+}
+
+@media (max-width: 640px) {
+  .student-submissions-page .student-submissions-table table {
+    min-width: 760px;
+  }
+}
+
+/* Report publishing: controlled release workflow surfaces. */
+.report-publishing-page .report-publishing-form {
+  border-color: #86efac;
+  border-radius: 1rem;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.report-publishing-page input,
+.report-publishing-page select {
+  border-width: 2px;
+  border-color: #94a3b8;
+  background: #fff;
+}
+
+.report-publishing-page input:focus,
+.report-publishing-page select:focus {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgb(74 222 128 / 0.18);
+}
+
+.report-publishing-page .report-publishing-form > div > div.max-h-64 {
+  border: 2px solid #86efac;
+  background: #f8fafc;
+}
+
+.report-publishing-page .report-publishing-form > button {
+  border-width: 2px;
+  border-color: #bfdbfe;
+  background: #fff;
+}
+
+.report-publishing-page .report-publishing-form > button.border-primary {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.report-publishing-page .report-publishing-table {
+  border-color: #93c5fd;
+  border-radius: 1rem;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.report-publishing-page .report-publishing-table thead {
+  background: #eff6ff;
+}
+
+.report-publishing-page .report-publishing-table th {
+  border-bottom: 2px solid #93c5fd;
+  color: #1e3a8a;
+}
+
+@media (max-width: 640px) {
+  .report-publishing-page .report-publishing-table table {
+    min-width: 640px;
+  }
+}
+
+/* Student rankings: performance context and results table. */
+.student-rankings-page .student-rankings-panel {
+  border-color: #fbbf24;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.student-rankings-page .student-rankings-panel table {
+  min-width: 760px;
+}
+
+.student-rankings-page .student-rankings-panel thead {
+  background: #fffbeb;
+}
+
+.student-rankings-page .student-rankings-panel th {
+  border-bottom: 2px solid #fbbf24;
+  color: #92400e;
+}
+
+.student-rankings-page .student-rankings-panel tbody tr {
+  border-bottom-color: #fde68a;
+}
+
+.staff-finance-report-page .staff-finance-payroll {
+  border-color: #93c5fd;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.staff-finance-report-page .staff-finance-payroll thead {
+  background: #eff6ff;
+}
+
+.staff-finance-report-page .staff-finance-payroll th {
+  border-bottom: 2px solid #93c5fd;
+  color: #1e3a8a;
+}
+
+.staff-finance-report-page .staff-finance-payroll tbody tr {
+  border-bottom: 1px solid #dbeafe;
+}
+
+@media (max-width: 640px) {
+  .staff-finance-report-page .staff-finance-payroll table {
+    min-width: 680px;
+  }
+}
+
+/* SSNIT compliance: visible schedule and period control. */
+.ssnit-report-page .ssnit-report-schedule {
+  border-color: #a7f3d0;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.ssnit-report-page .ssnit-report-schedule select:focus {
+  border-color: #059669;
+  box-shadow: 0 0 0 3px rgb(52 211 153 / 0.18);
+}
+
+.ssnit-report-page .ssnit-report-schedule thead {
+  background: #ecfdf5;
+}
+
+.ssnit-report-page .ssnit-report-schedule th {
+  border-bottom: 2px solid #6ee7b7;
+  color: #065f46;
+}
+
+.ssnit-report-page .ssnit-report-schedule tbody tr {
+  border-bottom: 1px solid #d1fae5;
+}
+
+/* Payment intents: finance reconciliation surface. */
+.payment-intents-page .payment-intents-filter {
+  min-width: 10rem;
+}
+
+.payment-intents-page .payment-intents-filter:focus,
+.payment-intents-page .payment-intents-table input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgb(96 165 250 / 0.18);
+}
+
+.payment-intents-page .payment-intents-table {
+  border-color: #93c5fd;
+}
+
+.payment-intents-page .payment-intents-table thead {
+  background: #eff6ff;
+}
+
+.payment-intents-page .payment-intents-table th {
+  border-bottom: 2px solid #93c5fd;
+  color: #1e3a8a;
+}
+
+.payment-intents-page .payment-intents-table tbody tr {
+  border-bottom-color: #dbeafe;
+}
+
+/* AI usage settings: clear administrative controls and safe access messaging. */
+.mx-auto.max-w-3xl.space-y-6 > section {
+  border: 2px solid #c4b5fd;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.mx-auto.max-w-3xl.space-y-6 > section input[type="number"] {
+  border-width: 2px;
+  border-color: #94a3b8;
+  background: #fff;
+}
+
+.mx-auto.max-w-3xl.space-y-6 > section input[type="number"]:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgb(192 132 252 / 0.18);
+}
+
+.mx-auto.max-w-3xl.space-y-6 > section label.flex {
+  border: 1px solid #ddd6fe;
+  border-radius: 0.75rem;
+  background: #faf5ff;
+  padding: 0.85rem;
+}
+
+/* AI usage report: refine the daily usage register only. */
+.mx-auto.max-w-5xl.space-y-6 > .grid + .overflow-x-auto {
+  border: 2px solid #c4b5fd;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.mx-auto.max-w-5xl.space-y-6 > .grid + .overflow-x-auto thead {
+  background: #f5f3ff;
+}
+
+.mx-auto.max-w-5xl.space-y-6 > .grid + .overflow-x-auto th {
+  border-bottom: 2px solid #c4b5fd;
+  color: #5b21b6;
+}
+
+.mx-auto.max-w-5xl.space-y-6 > .grid + .overflow-x-auto tbody tr {
+  border-bottom: 1px solid #e9d5ff;
+}
+
+/* AI budget alerts: warm warning surface with clear alert records. */
+.mx-auto.max-w-5xl.space-y-6 > .space-y-3 article {
+  border: 2px solid #fcd34d;
+  background: #fffbeb;
+  box-shadow: 0 5px 14px rgb(146 64 14 / 0.08);
+}
+
+.mx-auto.max-w-5xl.space-y-6 > .space-y-3 > p {
+  border: 2px dashed #fcd34d;
+  background: #fffdf5;
+}
+
+/* Monthly AI costs: structured cost register. */
+.mx-auto.max-w-5xl.space-y-6 > .overflow-x-auto:has(th:first-child) {
+  border: 2px solid #93c5fd;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.mx-auto.max-w-5xl.space-y-6 > .overflow-x-auto:has(th:first-child) thead {
+  background: #eff6ff;
+}
+
+.mx-auto.max-w-5xl.space-y-6 > .overflow-x-auto:has(th:first-child) th {
+  border-bottom: 2px solid #93c5fd;
+  color: #1e3a8a;
+}
+
+.mx-auto.max-w-5xl.space-y-6 > .overflow-x-auto:has(th:first-child) tbody tr {
+  border-bottom: 1px solid #dbeafe;
+}
+
+/* AI grading audit: refine the audit table without changing its status cards. */
+.mx-auto.max-w-6xl.space-y-6 > .overflow-x-auto:has(table.min-w-full) {
+  border: 2px solid #c4b5fd;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.mx-auto.max-w-6xl.space-y-6 > .overflow-x-auto:has(table.min-w-full) thead {
+  background: #f5f3ff;
+}
+
+.mx-auto.max-w-6xl.space-y-6 > .overflow-x-auto:has(table.min-w-full) th {
+  border-bottom: 2px solid #c4b5fd;
+  color: #5b21b6;
+}
+
+.mx-auto.max-w-6xl.space-y-6 > .overflow-x-auto:has(table.min-w-full) tbody tr {
+  border-bottom: 1px solid #e9d5ff;
+}
+
+.mx-auto.max-w-6xl.space-y-6 > .overflow-x-auto:has(table.min-w-full) tbody td {
+  vertical-align: top;
+}
+
+/* Staff financial records: payroll entry and deduction register. */
+main.min-h-screen.p-4.md\:p-8 section:has(table.min-w-\[980px\]) {
+  border: 2px solid #93c5fd;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+main.min-h-screen.p-4.md\:p-8 section:has(table.min-w-\[980px\]) thead {
+  background: #eff6ff;
+}
+
+main.min-h-screen.p-4.md\:p-8 section:has(table.min-w-\[980px\]) th {
+  border-bottom: 2px solid #93c5fd;
+  color: #1e3a8a;
+}
+
+main.min-h-screen.p-4.md\:p-8 section:has(table.min-w-\[980px\]) tbody tr {
+  border-bottom: 1px solid #dbeafe;
+}
+
+main.min-h-screen.p-4.md\:p-8 section:has(table.min-w-\[980px\]) input,
+main.min-h-screen.p-4.md\:p-8 section:has(table.min-w-\[980px\]) select {
+  border-width: 2px;
+  border-color: #94a3b8;
+}
+
+main.min-h-screen.p-4.md\:p-8 > div > section:first-of-type {
+  border: 2px solid #c4b5fd;
+  border-radius: 0.75rem;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+main.min-h-screen.p-4.md\:p-8 > div > section:first-of-type input:focus,
+main.min-h-screen.p-4.md\:p-8 > div > section:first-of-type select:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgb(192 132 252 / 0.18);
+}
+
+/* Payroll records: balanced blue identity and amber deduction emphasis. */
+main.min-h-screen.p-4.md\:p-8 table.min-w-\[980px\] td:first-child {
+  border-left: 3px solid #60a5fa;
+  background: #f8fbff;
+}
+
+main.min-h-screen.p-4.md\:p-8 table.min-w-\[980px\] td:nth-last-child(2) {
+  border-left: 2px solid #fcd34d;
+  background: #fffbeb;
+}
+
+main.min-h-screen.p-4.md\:p-8 table.min-w-\[980px\] td:last-child {
+  background: #f0fdfa;
+}
+
+main.min-h-screen.p-4.md\:p-8 table.min-w-\[980px\] td,
+main.min-h-screen.p-4.md\:p-8 table.min-w-\[980px\] th {
+  white-space: nowrap;
+}
+
+main.min-h-screen.p-4.md\:p-8 table.min-w-\[980px\] tbody tr:hover td {
+  filter: brightness(0.985);
+}
+
+/* Student fee ledger: keep summary cards unchanged and refine the workspace below. */
+.student-fee-ledger-page .student-ledger-search input,
+.student-fee-ledger-page .grid.gap-6 input,
+.student-fee-ledger-page .grid.gap-6 select,
+.student-fee-ledger-page > form input,
+.student-fee-ledger-page > form select {
+  border-width: 2px;
+  border-color: #94a3b8;
+  background: #fff;
+}
+
+.student-fee-ledger-page .student-ledger-search input:focus,
+.student-fee-ledger-page .grid.gap-6 input:focus,
+.student-fee-ledger-page .grid.gap-6 select:focus,
+.student-fee-ledger-page > form input:focus,
+.student-fee-ledger-page > form select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgb(96 165 250 / 0.18);
+}
+
+.student-fee-ledger-page .student-ledger-table {
+  border: 2px solid #93c5fd;
+  border-radius: 0.75rem;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.05);
+}
+
+.student-fee-ledger-page .student-ledger-table thead {
+  background: #eff6ff;
+}
+
+.student-fee-ledger-page .student-ledger-table th {
+  border-bottom: 2px solid #93c5fd;
+  color: #1e3a8a;
+}
+
+.student-fee-ledger-page .student-ledger-table tbody tr {
+  border-bottom-color: #dbeafe;
+}
+
+.student-fee-ledger-page .grid.gap-6 > .space-y-3 > .overflow-x-auto {
+  border: 2px solid #93c5fd;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.05);
+}
+
+.student-fee-ledger-page .grid.gap-6 > .space-y-3 > .overflow-x-auto thead {
+  background: #eff6ff;
+}
+
+.student-fee-ledger-page .grid.gap-6 > .space-y-3 > .overflow-x-auto th {
+  border-bottom: 2px solid #93c5fd;
+  color: #1e3a8a;
+}
+
+.student-fee-ledger-page .grid.gap-6 > .space-y-3 > .overflow-x-auto tbody tr {
+  border-bottom: 1px solid #dbeafe;
+}
+
+.student-fee-ledger-page .grid.gap-6 > .space-y-4 > form {
+  border: 2px solid #c4b5fd;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.05);
+}
+
+.student-fee-ledger-page .grid.gap-6 > .space-y-4 > form input,
+.student-fee-ledger-page .grid.gap-6 > .space-y-4 > form select {
+  border-width: 2px;
+  border-color: #94a3b8;
+}
+
+.student-fee-ledger-page .grid.gap-6 > .space-y-4 > form input:focus,
+.student-fee-ledger-page .grid.gap-6 > .space-y-4 > form select:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgb(192 132 252 / 0.18);
+}
+
+.student-fee-ledger-page > form {
+  border: 2px solid #c4b5fd;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.05);
+}
+
+.student-fee-ledger-page > .grid.gap-5 > section {
+  border: 2px solid #86efac;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.05);
+}
+
+.student-fee-ledger-page > .grid.gap-5 > section > h2 {
+  border-bottom: 2px solid #bbf7d0;
+  background: #f0fdf4;
+}
+
+.student-fee-ledger-page section.border {
+  border-width: 2px;
+  border-color: #86efac;
+  background: #fff;
+}
+
+@media (max-width: 640px) {
+  .student-fee-ledger-page .student-ledger-table table {
+    min-width: 640px;
+  }
+}
+
+/* Manage fees: clear setup form and fee register. */
+.manage-fees-page .manage-fees-form {
+  border: 2px solid #c4b5fd;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.manage-fees-page .manage-fees-form input,
+.manage-fees-page .manage-fees-form select {
+  border-width: 2px;
+  border-color: #94a3b8;
+  background: #fff;
+}
+
+.manage-fees-page .manage-fees-form input:focus,
+.manage-fees-page .manage-fees-form select:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgb(192 132 252 / 0.18);
+}
+
+.manage-fees-page .manage-fees-table {
+  border-color: #93c5fd;
+}
+
+.manage-fees-page .manage-fees-table thead {
+  background: #eff6ff;
+}
+
+.manage-fees-page .manage-fees-table th {
+  border: 0;
+  border-bottom: 2px solid #93c5fd;
+  color: #1e3a8a;
+}
+
+.manage-fees-page .manage-fees-table td {
+  border: 0;
+  border-bottom: 1px solid #dbeafe;
+}
+
+@media (max-width: 640px) {
+  .payment-intents-page .payment-intents-table table {
+    min-width: 760px;
+  }
+}
+
+/* Staff attendance oversight: update filters and records only; preserve KPI cards. */
+main.mx-auto.max-w-7xl.space-y-6 section.surface:has(.md\:grid-cols-5) {
+  border: 2px solid #93c5fd;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+main.mx-auto.max-w-7xl.space-y-6 section.surface:has(.md\:grid-cols-5) input,
+main.mx-auto.max-w-7xl.space-y-6 section.surface:has(.md\:grid-cols-5) select {
+  border-width: 2px;
+  border-color: #94a3b8;
+  background: #fff;
+}
+
+main.mx-auto.max-w-7xl.space-y-6 section.surface:has(.md\:grid-cols-5) input:focus,
+main.mx-auto.max-w-7xl.space-y-6 section.surface:has(.md\:grid-cols-5) select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgb(96 165 250 / 0.18);
+}
+
+main.mx-auto.max-w-7xl.space-y-6 section.surface:has(h2.font-black.text-dark) {
+  border: 2px solid #c4b5fd;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+main.mx-auto.max-w-7xl.space-y-6 section.surface:has(h2.font-black.text-dark) > div:first-child {
+  border-bottom: 2px solid #ddd6fe;
+  background: #faf5ff;
+}
+
+main.mx-auto.max-w-7xl.space-y-6 section.surface:has(h2.font-black.text-dark) > div.divide-y > div {
+  border-bottom-color: #e9d5ff;
+}
+
+/* Institutional analytics: make empty states read as deliberate report cards. */
+.analytics-empty-state {
+  box-shadow: 0 4px 12px rgb(15 23 42 / 0.04);
+}
+
+.grid > .analytics-analysis-card:nth-child(1) .analytics-empty-state {
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
+.grid > .analytics-analysis-card:nth-child(2) .analytics-empty-state {
+  border-color: #c4b5fd;
+  background: #f5f3ff;
+}
+
+.grid > .analytics-analysis-card:nth-child(3) .analytics-empty-state {
+  border-color: #6ee7b7;
+  background: #ecfdf5;
+}
+
+.grid > .analytics-analysis-card:nth-child(4) .analytics-empty-state {
+  border-color: #fcd34d;
+  background: #fffbeb;
+}
+
+
+@media (max-width: 640px) {
+  .ssnit-report-page .ssnit-report-schedule table {
+    min-width: 760px;
+  }
+}
+
+
+@media (max-width: 640px) {
+  .student-rankings-page .student-rankings-panel {
+    overflow-x: auto;
+  }
 }

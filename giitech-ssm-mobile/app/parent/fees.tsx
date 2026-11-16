@@ -1,4 +1,5 @@
 import { Pressable, Text, TextInput, View } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { ParentPageShell } from "../../src/components/ParentPageShell";
 import { StudentDataState } from "../../src/components/StudentDataState";
 import { useParentData } from "../../src/hooks/useParentData";
@@ -13,15 +14,16 @@ export default function ParentFeesPage() {
   const { data, loading, error, load } = useParentData();
   void setProvider;
   const outstanding = parentOutstandingBalance(data?.ledgers || []);
+  const totalCharged = (data?.ledgers || []).reduce((sum, ledger) => sum + ledger.charged, 0);
+  const totalPaid = (data?.ledgers || []).reduce((sum, ledger) => sum + ledger.paid, 0);
 
   return (
     <ParentPageShell subtitle="Review ward balances and payment receipts." title="Fees and payments">
       <StudentDataState error={error} loading={loading} offline={data?.source === "cache"} onRefresh={load} />
-      <View className="surface mt-5 border-primary bg-primary p-5">
-        <Text className="text-xs font-bold uppercase tracking-widest text-sky-200">
-          Outstanding balance
-        </Text>
-        <Text className="mt-2 text-3xl font-black text-white">{currency(outstanding)}</Text>
+      <View className="mt-5 flex-row gap-2">
+        <FeeSummaryCard color="#2563eb" background="#eff6ff" icon="wallet-outline" label="Total Charged" value={currency(totalCharged)} />
+        <FeeSummaryCard color="#059669" background="#ecfdf5" icon="bank-outline" label="Total Paid" value={currency(totalPaid)} />
+        <FeeSummaryCard color="#d97706" background="#fffbeb" icon="receipt-text-outline" label="Outstanding" value={currency(outstanding)} />
       </View>
       <Text className="mt-6 text-lg font-extrabold text-slate-900">Ward balances</Text>
       {data?.ledgers.map((ledger) => (
@@ -51,4 +53,8 @@ export default function ParentFeesPage() {
       )}
     </ParentPageShell>
   );
+}
+
+function FeeSummaryCard({ color, background, icon, label, value }: { color: string; background: string; icon: React.ComponentProps<typeof MaterialCommunityIcons>["name"]; label: string; value: string }) {
+  return <View className="flex-1 rounded-xl border border-l-4 border-slate-200 bg-white p-3 shadow-sm" style={{ borderLeftColor: color }}><View className="h-8 w-8 items-center justify-center rounded-lg" style={{ backgroundColor: background }}><MaterialCommunityIcons name={icon} size={18} color={color} /></View><Text className="mt-2 text-base font-black text-slate-900" numberOfLines={1} adjustsFontSizeToFit>{value}</Text><Text className="mt-1 text-[10px] font-bold uppercase tracking-wide text-slate-500" numberOfLines={2}>{label}</Text></View>;
 }

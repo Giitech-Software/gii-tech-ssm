@@ -34,19 +34,24 @@ export default function AdminReportsPage() {
       title="Reports"
     >
       <View className="mt-5">
-        {reports.map((report) => (
+        {reports.map((report, index) => {
+          const color = ["#2563EB", "#10B981", "#F59E0B", "#8B5CF6"][index];
+          return (
           <Pressable
-            className="surface mb-3 p-5 active:bg-slate-50"
+            className="surface surface-hover mb-3 rounded-l-2xl border border-l-4 border-slate-200 bg-white p-5 active:bg-slate-50"
+            style={{ borderLeftColor: color }}
             key={report.route}
             onPress={() => router.push(report.route)}
           >
+            <View className="mb-3 h-2 w-9 rounded-full" style={{ backgroundColor: color }} />
             <Text className="text-lg font-extrabold text-slate-900">{report.title}</Text>
             <Text className="mt-2 text-sm leading-5 text-slate-500">{report.detail}</Text>
             <Text className="mt-3 text-xs font-bold uppercase tracking-widest text-primary">
               Open report
             </Text>
           </Pressable>
-        ))}
+          );
+        })}
       </View>
     </AdminPageShell>
   );

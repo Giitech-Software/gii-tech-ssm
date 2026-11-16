@@ -68,13 +68,13 @@ export default function ReportPublishingPage() {
   const publishAllApproved = async () => { if (!user) return; setSaving(true); setMessage(""); let published = 0; let skipped = 0; try { for (const student of students) { const id = student.studentId || student.id; const approval = await fetchReportApproval(id, academicYear.trim(), term); if (approval.status !== "approved") { skipped += 1; continue; } try { await publishStudentReport(id, academicYear.trim(), term, user.uid); published += 1; } catch { skipped += 1; } } await loadData(); setMessage(`Bulk publishing complete: ${published} published, ${skipped} skipped or incomplete.`); } catch (error) { setMessage(error instanceof Error ? error.message : "Bulk publishing failed."); } finally { setSaving(false); } };
 
   return (
-    <div className="space-y-5">
+    <div className="report-publishing-page space-y-5">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Report Publishing</h1>
         <p className="mt-1 text-sm text-slate-600">Release reviewed term snapshots to linked parent accounts.</p>
       </div>
       {message && <p className="border bg-white px-3 py-2 text-sm text-slate-700">{message}</p>}
-      <form onSubmit={publish} className="space-y-4 border bg-white p-4">
+      <form onSubmit={publish} className="report-publishing-form space-y-4 border-2 bg-white p-4">
         <div className="grid gap-3 md:grid-cols-2"><label className="text-sm font-semibold text-slate-700">Class<select value={classId} onChange={(event) => { setClassId(event.target.value); setStudentId(""); }} className="mt-1 w-full rounded-md border px-3 py-2"><option value="all">All classes</option>{classes.map((item) => <option key={item.classId || item.id} value={item.classId || item.id}>{item.name}</option>)}</select></label><label className="text-sm font-semibold text-slate-700">Search learner<div className="relative mt-1"><Search size={16} className="absolute left-3 top-3 text-slate-400" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name or student ID" className="w-full rounded-md border py-2 pl-9 pr-3 font-normal" /></div></label></div>
         <div className="max-h-64 overflow-y-auto rounded-md border"><div className="grid gap-2 p-2 sm:grid-cols-2 lg:grid-cols-3">{filteredStudents.map((student) => { const id = student.studentId || student.id; return <button type="button" key={student.id} onClick={() => setStudentId(id)} className={`rounded-md border px-3 py-2 text-left text-sm ${studentId === id ? "border-primary bg-primary/10" : "border-slate-200 hover:bg-slate-50"}`}><span className="block font-semibold">{student.displayName}</span><span className="text-xs text-slate-500">{id} · {student.classId || "No class"}</span></button>; })}{!filteredStudents.length && <p className="p-4 text-sm text-slate-500">No learners match this selection.</p>}</div></div>
         <p className="text-sm text-slate-500">{filteredStudents.length} learner{filteredStudents.length === 1 ? "" : "s"} available{studentId ? " · 1 selected" : ""}</p>
@@ -85,7 +85,7 @@ export default function ReportPublishingPage() {
         </div>
       </form>
       <div className="flex justify-end"><button disabled={saving || !students.length} onClick={() => void publishAllApproved()} className="rounded-md border border-primary px-4 py-2 text-sm font-semibold text-primary disabled:opacity-50">{saving ? "Publishing approved reports..." : "Publish all approved reports"}</button></div>
-      <section className="overflow-x-auto border bg-white">
+      <section className="report-publishing-table overflow-x-auto border-2 bg-white">
         <div className="border-b px-4 py-3"><h2 className="flex items-center gap-2 font-semibold"><FileCheck2 size={18} /> Released Reports</h2></div>
         <table className="min-w-full text-left text-sm">
           <thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Student</th><th className="px-4 py-3">Period</th><th className="px-4 py-3">Average</th><th className="px-4 py-3">Subjects</th></tr></thead>

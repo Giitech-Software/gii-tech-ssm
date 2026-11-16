@@ -116,12 +116,16 @@ export default function ParentPerformancePage() {
       {/* Student Summary Cards */}
       {students.length > 0 && (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-          {students.map((s) => (
+          {students.map((s, index) => {
+            const accents = ["#2563EB", "#7C3AED", "#059669", "#D97706", "#DB2777"];
+            const accent = accents[index % accents.length];
+            return (
             <div
               key={s.id}
-              className="surface surface-hover p-4 sm:p-5"
+              style={{ borderLeftColor: accent }}
+              className="surface surface-hover rounded-l-xl border border-l-4 border-slate-200 p-4 sm:p-5"
             >
-              <h3 className="text-lg font-semibold text-primary">
+              <h3 className="text-lg font-semibold" style={{ color: accent }}>
                 {s.displayName}
               </h3>
               <p className="text-slate-600 text-sm mt-1">
@@ -132,7 +136,8 @@ export default function ParentPerformancePage() {
                 {grades.filter((g) => g.studentId === s.id).length}
               </p>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

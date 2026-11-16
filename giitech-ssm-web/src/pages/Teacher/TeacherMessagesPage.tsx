@@ -133,7 +133,7 @@ export default function TeacherMessagesPage() {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6 lg:flex-row">
       {/* 🔹 Left: Chat List */}
-      <Card className="w-full lg:w-1/3">
+      <Card className="teacher-inbox-card w-full lg:w-1/3">
         <CardContent>
           <div><p className="eyebrow">Teaching portal</p><h1 className="mt-1 flex items-center gap-2 text-2xl font-black text-dark">
             <Mail className="text-primary" />
@@ -142,7 +142,7 @@ export default function TeacherMessagesPage() {
           {loading ? (
             <p className="text-slate-500 text-sm">Loading chats...</p>
           ) : chatList.length === 0 ? (
-            <p className="text-slate-500 text-sm">No messages yet.</p>
+            <p className="teacher-inbox-empty text-slate-500 text-sm">No messages yet.</p>
           ) : (
             <div className="space-y-2 max-h-[70vh] overflow-y-auto">
               {chatList.map((chat) => (
@@ -183,7 +183,7 @@ export default function TeacherMessagesPage() {
       </Card>
 
       {/* 🔹 Right: Chat Window */}
-      <Card className="min-w-0 flex-1">
+      <Card className="teacher-chat-card min-w-0 flex-1">
         <CardContent>
           {selectedChat ? (
             <>
@@ -237,7 +237,7 @@ export default function TeacherMessagesPage() {
               </div>
             </>
           ) : (
-            <p className="text-slate-500 text-center py-20">
+            <p className="teacher-chat-empty text-slate-500 text-center py-20">
               Select a chat from the inbox to start messaging.
             </p>
           )}

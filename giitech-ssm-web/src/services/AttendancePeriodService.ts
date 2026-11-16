@@ -11,6 +11,18 @@ export async function getAttendanceCalendar(): Promise<AttendanceCalendar> {
 
 export function dateInRange(date: string, start: string, end: string) { return date >= start && date <= end; }
 
+export function localDateString(value = new Date()) {
+  return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
+}
+
+export function attendanceDayStatus(date: string, calendar: AttendanceCalendar) {
+  const weekday = new Date(`${date}T12:00:00`).getDay();
+  if (weekday === 0 || weekday === 6) return { allowed: false, reason: "Staff check-in and check-out are unavailable on weekends." };
+  const holidayTerm = calendar.terms.find(term => (term.holidays || []).includes(date));
+  if (holidayTerm) return { allowed: false, reason: "Staff check-in and check-out are unavailable on this configured holiday." };
+  return { allowed: true, reason: "" };
+}
+
 export function isInstructionalDate(date: string, term?: AcademicTerm) {
   return !!term && dateInRange(date, term.startDate, term.endDate) && !(term.holidays || []).includes(date);
 }

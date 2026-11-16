@@ -23,10 +23,10 @@ export default function ResetPasswordScreen() {
     <View className="surface mx-auto w-full max-w-xl p-6">
       <Text className="eyebrow">Account recovery</Text>
       <Text className="mt-2 text-3xl font-black tracking-tight text-slate-900">Reset your password</Text>
-      <Text className="mt-2 text-sm leading-5 text-slate-500">Enter your school ID or email address. We&apos;ll send a secure reset link to your account email.</Text>
+      
       {!!message && <Text className="status-success mt-5 text-sm leading-5">{message}</Text>}
       {!!error && <Text className="status-danger mt-5 text-sm leading-5">{error}</Text>}
-      <Text className="mt-6 text-xs font-bold uppercase tracking-widest text-slate-500">School ID or email</Text>
+      <Text className="mt-6 text-xs font-bold uppercase tracking-widest text-slate-500">Enter your School ID or email</Text>
       <TextInput className="input mt-2" placeholder="STU001 or you@example.com" placeholderTextColor="#94a3b8" value={identifier} onChangeText={setIdentifier} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" onSubmitEditing={() => void submit()} />
       <Pressable disabled={loading} onPress={() => void submit()} className="btn-primary mt-4">
         <Text className="font-bold text-white">{loading ? "Sending reset link..." : "Send reset link"}</Text>

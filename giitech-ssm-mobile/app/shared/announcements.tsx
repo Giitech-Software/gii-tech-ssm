@@ -23,11 +23,11 @@ export default function AnnouncementsPage() {
     <SharedPageShell subtitle="School notices and important updates for your account." title="Announcements">
       <StudentDataState error={error} loading={loading} offline={result?.source === "cache"} onRefresh={load} />
       {!loading && !result?.data.length && !error && (
-        <Text className="mt-8 text-center text-sm text-slate-500">No announcements are available.</Text>
+        <Text className="mt-8 rounded-2xl border-2 border-violet-200 bg-violet-50 p-6 text-center text-sm text-violet-800">No announcements are available.</Text>
       )}
       <View className="mt-4">
         {result?.data.map((announcement) => (
-          <View className="mb-3 rounded-2xl border border-slate-300 bg-white p-5 shadow-sm" key={announcement.id}>
+          <View className="mb-3 rounded-2xl border-2 border-violet-200 bg-white p-5 shadow-sm" key={announcement.id}>
             <View className="flex-row flex-wrap items-center">
               <Text className={`rounded-full px-3 py-1 text-xs font-bold uppercase ${categoryStyle[announcement.category]}`}>
                 {announcement.category}

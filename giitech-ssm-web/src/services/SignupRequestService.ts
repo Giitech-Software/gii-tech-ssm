@@ -6,7 +6,10 @@ export type SignupRole = "parent" | "teacher" | "student" | "staff";
 export type SignupRequest = { id: string; role: SignupRole; displayName: string; phone?: string; email?: string; extra?: Record<string, unknown>; status: string; createdAt?: unknown };
 export type SignupOptions = { departments: { id: string; name: string }[]; subjects: { id: string; name: string }[]; classes: { id: string; name: string }[]; streams: { id: string; name: string; classId: string }[] };
 
-export async function fetchSignupOptions() { const call = httpsCallable<void, SignupOptions>(functions, "fetchSignupOptions"); return (await call()).data; }
+export async function fetchSignupOptions(schoolCode?: string) {
+  const call = httpsCallable<{ schoolCode?: string }, SignupOptions>(functions, "fetchSignupOptions");
+  return (await call(schoolCode ? { schoolCode } : {})).data;
+}
 
 export async function submitSignupRequest(input: { role: SignupRole; displayName: string; phone?: string; email?: string; schoolCode?: string; extra?: Record<string, unknown> }) {
   const call = httpsCallable<typeof input, { requestId: string; status: string }>(functions, "submitSignupRequest");

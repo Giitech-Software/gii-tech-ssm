@@ -127,7 +127,7 @@ export default function PromotionsPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="student-promotion-page space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3"><div><h1 className="text-2xl font-bold text-slate-900">Student Promotion</h1><p className="mt-1 text-sm text-slate-600">Move selected students into their next academic placement with a recorded history.</p></div><button onClick={loadData} disabled={loading} className="flex items-center gap-2 rounded-md border bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"><RefreshCw className={loading ? "animate-spin" : ""} size={16} /> Refresh</button></div>
       {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       {notice && <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</p>}

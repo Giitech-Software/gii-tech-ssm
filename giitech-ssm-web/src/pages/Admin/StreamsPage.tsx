@@ -78,19 +78,19 @@ export default function StreamPage() {
       )}
 
       {/* --- Add Stream Form --- */}
-      <div className="surface grid gap-3 p-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
+      <div className="grid gap-3 rounded-2xl border-2 border-emerald-200 bg-emerald-50/30 p-4 shadow-sm md:grid-cols-[1fr_1fr_auto] md:items-end">
         <input
           type="text"
           placeholder="Stream Name"
           value={newStream.name}
           onChange={(e) => setNewStream({ ...newStream, name: e.target.value })}
-          className="input"
+          className="input border-2 border-slate-300 bg-white shadow-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
         />
 
         <select
           value={newStream.classId}
           onChange={(e) => setNewStream({ ...newStream, classId: e.target.value })}
-          className="input"
+          className="input border-2 border-slate-300 bg-white shadow-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
         >
           <option value="">Select Class</option>
           {classes.map((cls) => (
@@ -114,14 +114,14 @@ export default function StreamPage() {
       {loading ? (
         <p className="text-slate-500">Loading streams...</p>
       ) : (
-        <div className="table-container"><table className="w-full">
-          <thead className="bg-blue-100">
+        <div className="table-container rounded-2xl border-2 border-emerald-300 bg-white shadow-sm"><table className="min-w-[820px] w-full">
+          <thead className="bg-emerald-100 text-emerald-950">
             <tr>
-              <th className="p-3 text-left">Stream ID</th>
-              <th className="p-3 text-left">Stream Name</th>
-              <th className="p-3 text-left">Class</th>
-              <th className="p-3 text-left">Created</th>
-              <th className="p-3 text-left">Actions</th>
+              <th className="border-b-2 border-emerald-300 p-3 text-left">Stream ID</th>
+              <th className="border-b-2 border-emerald-300 p-3 text-left">Stream Name</th>
+              <th className="border-b-2 border-emerald-300 p-3 text-left">Class</th>
+              <th className="border-b-2 border-emerald-300 p-3 text-left">Created</th>
+              <th className="border-b-2 border-emerald-300 p-3 text-left">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -137,20 +137,20 @@ export default function StreamPage() {
                   (cls) => cls.classId === stream.classId
                 );
                 return (
-                  <tr key={stream.id} className="border-b hover:bg-slate-50">
-                    <td className="p-3 text-slate-500">{stream.streamId || stream.id}</td>
-                    <td className="p-3">{stream.name}</td>
-                    <td className="p-3">
+                  <tr key={stream.id} className="border-b border-slate-200 hover:bg-emerald-50/50">
+                    <td className="bg-slate-50 p-3 text-slate-500">{stream.streamId || stream.id}</td>
+                    <td className="bg-white p-3 font-semibold text-slate-800">{stream.name}</td>
+                    <td className="bg-emerald-50/30 p-3">
                       {relatedClass
                         ? `${relatedClass.classId} — ${relatedClass.name}`
                         : stream.classId || "—"}
                     </td>
-                    <td className="p-3">
+                    <td className="bg-white p-3 text-slate-600">
                       {stream.createdAt?.toDate
                         ? stream.createdAt.toDate().toLocaleString()
                         : "—"}
                     </td>
-                    <td className="p-3">
+                    <td className="bg-white p-3">
                       <button
                         onClick={() => handleDelete(stream.id)}
                         className="text-red-600 hover:text-red-800 flex items-center gap-1"

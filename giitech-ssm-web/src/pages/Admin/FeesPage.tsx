@@ -134,14 +134,14 @@ const FeesPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="manage-fees-page mx-auto max-w-7xl space-y-6">
       <div><p className="eyebrow">Finance operations</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Manage fees</h1><p className="mt-1 text-sm text-slate-500">Configure fee structures by department, class, and stream.</p></div>
 
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       {success && <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{success}</p>}
 
       {/* --- Add Fee Form --- */}
-      <div className="surface p-4">
+      <div className="manage-fees-form surface p-4">
         <h2 className="text-lg font-semibold mb-3">Add New Fee</h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           <input
@@ -214,7 +214,7 @@ const FeesPage: React.FC = () => {
       {loading ? (
         <p>Loading fees...</p>
       ) : (
-        <table className="w-full bg-white shadow rounded">
+        <div className="manage-fees-table overflow-x-auto rounded-xl border-2 bg-white shadow"><table className="w-full min-w-[760px]">
           <thead className="bg-slate-100 text-slate-700 text-sm uppercase">
             <tr>
               <th className="p-2 border">Fee ID</th>
@@ -342,7 +342,7 @@ const FeesPage: React.FC = () => {
               ))
             )}
           </tbody>
-        </table>
+        </table></div>
       )}
     </div>
   );

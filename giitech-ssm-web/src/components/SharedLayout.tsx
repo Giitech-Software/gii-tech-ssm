@@ -144,7 +144,7 @@ const SharedLayout = () => {
     { to: "/teacher/assignments", label: "Classwork and Homework", icon: <ClipboardList size={18} />, roles: ["superadmin", "admin"] },
     { to: "/teacher/assessment-summary", label: "Tests and Assessment Summary", icon: <BarChart3 size={18} />, roles: ["superadmin", "admin"] },
     { to: "/teacher/exam-grades", label: "Exam/Test Score Entry", icon: <ClipboardCheck size={18} />, roles: ["superadmin", "admin"] },
-    { to: "/teacher/exam-grades", label: "Learner Gradebook", icon: <BookOpen size={18} />, roles: ["superadmin", "admin"] },
+    { to: "/teacher/gradebook", label: "Learner Gradebook", icon: <BookOpen size={18} />, roles: ["superadmin", "admin"] },
     { to: "/teacher/submissions", label: "Student Submissions", icon: <UploadCloud size={18} />, roles: ["superadmin", "admin"] },
     { to: "/teacher/grades", label: "Assignment Grades", icon: <BookOpen size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/report-publishing", label: "Report Publishing", icon: <FileText size={18} />, roles: ["superadmin", "admin"] },
@@ -173,7 +173,7 @@ const SharedLayout = () => {
     { to: "/teacher/submissions", label: "Submissions", icon: <UploadCloud size={18} />, roles: ["teacher"] },
     { to: "/teacher/grades", label: "Grades", icon: <BookOpen size={18} />, roles: ["teacher"] },
     { to: "/teacher/exam-grades", label: "Exam Grades", icon: <ClipboardCheck size={18} />, roles: ["teacher"] },
-    { to: "/teacher/exam-grades", label: "Learner Gradebook", icon: <BookOpen size={18} />, roles: ["teacher"] },
+    { to: "/teacher/gradebook", label: "Learner Gradebook", icon: <BookOpen size={18} />, roles: ["teacher"] },
     { to: "/teacher/grade-summary", label: "Grade Summary", icon: <BarChart3 size={18} />, roles: ["teacher"] },
     { to: "/teacher/attendance", label: "Student Attendance", icon: <Calendar size={18} />, roles: ["teacher"] },
     { to: "/my-attendance", label: "My Attendance", icon: <UserCheck size={18} />, roles: ["superadmin", "admin", "teacher", "staff"] },
@@ -214,10 +214,13 @@ const SharedLayout = () => {
     <NavLink
       key={`${item.to}-${item.label}`}
       to={item.to}
+      end
       title={item.label}
+      aria-label={item.label}
+      onClick={() => setMobileOpen(false)}
       className={({ isActive }) =>
-          `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${
-          isActive ? "bg-primary font-semibold text-white shadow-sm" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+          `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${desktopCollapsed ? "md:justify-center" : ""} ${
+          isActive ? "bg-blue-600 font-semibold text-white shadow-sm" : "text-slate-300 hover:bg-slate-700 hover:text-white"
         }`
       }
     >
@@ -229,13 +232,17 @@ const SharedLayout = () => {
 
   const renderAdminGroup = (key: string, label: string, icon: React.ReactNode, items: NavItem[]) => {
     const routeIsActive = items.some(item => location.pathname === item.to || location.pathname.startsWith(`${item.to}/`));
-    const expanded = !collapsedAdminGroups.has(key) && (openAdminGroup === key || routeIsActive);
+    // A collapsed desktop sidebar must remain compact after navigation. The
+    // active group is highlighted, but its submenu only opens when the sidebar
+    // is expanded so the remaining section icons stay visible.
+    const expanded = !desktopCollapsed && !collapsedAdminGroups.has(key) && (openAdminGroup === key || routeIsActive);
+    const selected = routeIsActive || openAdminGroup === key;
     return (
     <div className="space-y-1" key={key}>
-      <button type="button" onClick={() => { if (expanded) { setCollapsedAdminGroups(current => new Set(current).add(key)); setOpenAdminGroup(null); } else { setCollapsedAdminGroups(current => { const next = new Set(current); next.delete(key); return next; }); setOpenAdminGroup(key); } }} className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm font-semibold transition ${expanded ? "border-primary/30 bg-blue-50 text-primary" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
-        <span className="text-primary">{icon}</span><span className={`flex-1 ${desktopCollapsed ? "md:hidden" : ""}`}>{label}</span><ChevronDown className={`transition-transform ${expanded ? "rotate-180" : ""} ${desktopCollapsed ? "md:hidden" : ""}`} size={16} />
+      <button type="button" title={desktopCollapsed ? `${label} - open` : undefined} aria-label={label} aria-expanded={expanded} onClick={() => { if (desktopCollapsed && items[0]) { navigate(items[0].to); return; } if (expanded) { setCollapsedAdminGroups(current => new Set(current).add(key)); setOpenAdminGroup(null); } else { setCollapsedAdminGroups(current => { const next = new Set(current); next.delete(key); return next; }); setOpenAdminGroup(key); } }} className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm font-semibold transition ${desktopCollapsed ? "md:justify-center" : ""} ${selected ? "border-blue-400/50 bg-blue-600 text-white" : "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"}`}>
+        <span className={selected ? "text-white" : "text-blue-400"}>{icon}</span><span className={`flex-1 ${desktopCollapsed ? "md:hidden" : ""}`}>{label}</span><ChevronDown className={`transition-transform ${expanded ? "rotate-180" : ""} ${desktopCollapsed ? "md:hidden" : ""}`} size={16} />
       </button>
-      {expanded && <div className="ml-2 space-y-1 border-l border-blue-100 pl-2">{renderNavItems(items)}</div>}
+      {expanded && <div className="ml-2 space-y-1 border-l border-slate-600 pl-2">{renderNavItems(items)}</div>}
     </div>
     );
   };
@@ -246,20 +253,20 @@ const SharedLayout = () => {
   };
 
   const sidebar = (
-    <div className="flex h-full flex-col bg-white">
-      <div className="flex h-16 items-center justify-between border-b border-slate-200 px-4">
+    <div className="flex h-full flex-col bg-slate-700 text-white">
+      <div className="flex h-16 items-center justify-between border-b border-slate-700 px-4">
           <div className={`flex min-w-0 items-center gap-2 ${desktopCollapsed ? "md:hidden" : ""}`}>{tenantLogoUrl && <img src={tenantLogoUrl} alt="School logo" className="h-8 w-8 rounded-lg object-contain" />}<div>
-          <p className="truncate text-base font-black tracking-tight text-primary">ASTEM-SSM</p>
-          <p className="truncate text-xs font-medium text-slate-500">{roleTitles[role || ""] || "School Manager"}</p></div></div>
+          <p className="truncate text-base font-black tracking-tight text-white">ASTEM-SSM</p>
+          <p className="truncate text-xs font-medium text-slate-400">{roleTitles[role || ""] || "School Manager"}</p></div></div>
         <button
           type="button"
           title="Close menu"
           onClick={() => setMobileOpen(false)}
-          className="rounded-md p-2 text-slate-600 hover:bg-slate-100 md:hidden"
+          className="rounded-md p-2 text-slate-300 hover:bg-slate-700 md:hidden"
         >
           <X size={18} />
         </button>
-        <ShieldCheck className={`hidden text-primary ${desktopCollapsed ? "md:block" : ""}`} size={22} />
+        <ShieldCheck className={`hidden text-blue-400 ${desktopCollapsed ? "md:block" : ""}`} size={22} />
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto p-3">
@@ -267,9 +274,11 @@ const SharedLayout = () => {
           to="/"
           end
           title="Dashboard"
+          aria-label="Dashboard"
+          onClick={() => setMobileOpen(false)}
           className={({ isActive }) =>
-            `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${
-              isActive ? "bg-primary font-semibold text-white shadow-sm" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+            `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${desktopCollapsed ? "md:justify-center" : ""} ${
+              isActive ? "bg-blue-600 font-semibold text-white shadow-sm" : "text-slate-300 hover:bg-slate-700 hover:text-white"
             }`
           }
         >
@@ -290,12 +299,12 @@ const SharedLayout = () => {
         </> : renderNavItems(visibleItems)}
       </nav>
 
-      <div className="space-y-1 border-t p-3">
+      <div className="space-y-1 border-t border-slate-700 p-3">
         <button
           type="button"
           title={desktopCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           onClick={() => setDesktopCollapsed((value) => !value)}
-          className="hidden w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 md:flex"
+          className="hidden w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-slate-300 hover:bg-slate-700 md:flex"
         >
           <ChevronLeft className={desktopCollapsed ? "rotate-180" : ""} size={18} />
           <span className={desktopCollapsed ? "md:hidden" : ""}>Collapse</span>
@@ -304,7 +313,7 @@ const SharedLayout = () => {
           type="button"
           onClick={handleLogout}
           title="Logout"
-          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-red-300 hover:bg-red-950/40"
         >
           <LogOut size={18} />
           <span className={desktopCollapsed ? "md:hidden" : ""}>Logout</span>
@@ -314,7 +323,7 @@ const SharedLayout = () => {
   );
 
   return (
-    <div className="flex h-screen bg-[#eef3f8]">
+    <div className="flex h-screen flex-col bg-[#eef3f8]">
       {mobileOpen && (
         <button
           type="button"
@@ -323,26 +332,17 @@ const SharedLayout = () => {
           className="fixed inset-0 z-30 bg-slate-900/40 md:hidden"
         />
       )}
-      <aside
-        className={`fixed inset-y-0 left-0 z-40 w-72 border-r transition-transform duration-200 md:relative md:translate-x-0 ${
-          mobileOpen ? "translate-x-0" : "-translate-x-full"
-        } ${desktopCollapsed ? "md:w-20" : "md:w-64"}`}
-      >
-        {sidebar}
-      </aside>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 shadow-sm backdrop-blur sm:px-6">
+      <header className="flex h-16 shrink-0 items-center justify-between border-b border-blue-800 bg-blue-700 px-4 text-white shadow-lg backdrop-blur sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               title="Open menu"
               onClick={() => setMobileOpen(true)}
-              className="rounded-md p-2 text-slate-700 hover:bg-slate-100 md:hidden"
+              className="rounded-md p-2 text-slate-200 hover:bg-slate-800 md:hidden"
             >
               <Menu size={20} />
             </button>
-            <div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-800">{roleTitles[role || ""] || "Dashboard"}</p><p className="truncate text-xs text-slate-500">{tenantName || "School workspace"} · {tenantCode || "Tenant"}</p></div>
+            <div className="min-w-0"><p className="truncate text-sm font-semibold text-white">{roleTitles[role || ""] || "Dashboard"}</p><p className="truncate text-xs text-slate-300">{tenantName || "School workspace"} · {tenantCode || "Tenant"}</p></div>
           </div>
           <div className="flex items-center gap-3">
             {unreadCount > 0 && <button
@@ -356,13 +356,22 @@ const SharedLayout = () => {
               <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-red-600 px-1 text-center text-[10px] font-bold leading-5 text-white shadow-sm shadow-red-300">{unreadCount}</span>
             </button>}
             <div className="min-w-0 text-right">
-            <p className="truncate text-sm font-medium text-slate-800">{displayName}</p>
-            <p className="truncate text-xs capitalize text-slate-500">{role || "user"}</p>
+            <p className="truncate text-sm font-medium text-white">{displayName}</p>
+            <p className="truncate text-xs capitalize text-slate-300">{role || "user"}</p>
             </div>
           </div>
-        </header>
+      </header>
 
-        <main className="flex-1 overflow-auto bg-[#eef3f8] p-4 sm:p-6 lg:p-8">
+      <div className="flex min-h-0 min-w-0 flex-1">
+        <aside
+          className={`fixed inset-x-0 top-16 bottom-0 z-40 w-72 border-r border-slate-700 transition-transform duration-200 md:relative md:inset-auto md:translate-x-0 ${
+            mobileOpen ? "translate-x-0" : "-translate-x-full"
+          } ${desktopCollapsed ? "md:w-20" : "md:w-64"}`}
+        >
+          {sidebar}
+        </aside>
+
+        <main className="min-w-0 flex-1 overflow-auto bg-[#eef3f8] p-4 sm:p-6 lg:p-8">
           <Outlet />
           <footer className="mt-8 border-t border-slate-200 px-2 py-5 text-center text-xs text-slate-500">
             <p>ASTEM-SSM, all rights reserved.</p>

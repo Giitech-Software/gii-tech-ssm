@@ -389,7 +389,7 @@ export async function fetchTeacherSubmissions(userId: string): Promise<TeacherRe
   try {
     const snapshots = await Promise.all(
       [...assignmentMap.keys()].map((assignmentId) =>
-        getDocs(query(collection(db, "submissions"), where("assignmentId", "==", assignmentId)))
+        getDocs(query(collection(db, "submissions"), where("tenantId", "==", TENANT_ID), where("assignmentId", "==", assignmentId)))
       )
     );
     const submissions = new Map(
@@ -463,7 +463,7 @@ export async function fetchTeacherGradeSummary(userId: string): Promise<TeacherR
   const queue = await getQueuedWrites();
 
   try {
-    const snapshot = await getDocs(query(collection(db, "grades"), where("teacherId", "==", userId)));
+    const snapshot = await getDocs(query(collection(db, "grades"), where("tenantId", "==", TENANT_ID), where("teacherId", "==", userId)));
     const grades = new Map(
       snapshot.docs.map((item) => [item.id, gradeRecordFromData(item.id, item.data())])
     );

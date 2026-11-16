@@ -55,7 +55,7 @@ export default function TeacherAssessmentSummaryPage() {
     <TeacherPageShell title="Assessment summary" subtitle="Review performance across your assignments and quizzes.">
       <View className="mt-5 flex-row flex-wrap justify-between">
         {[['Assessments', assignments.length], ['Submissions', submissions.length], ['Average score', `${average}%`]].map(([label, value]) => (
-          <View key={String(label)} className="mb-3 w-[31%] rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><Text className="text-xs font-bold uppercase text-slate-500">{label}</Text><Text className="mt-2 text-2xl font-black text-primary">{value}</Text></View>
+          <View key={String(label)} className="surface surface-hover mb-3 w-[31%] rounded-l-xl border border-l-4 border-slate-200 bg-white p-4" style={{ borderLeftColor: ["#2563EB", "#8B5CF6", "#10B981"][["Assessments", "Submissions", "Average score"].indexOf(String(label))] }}><View className="h-2 w-8 rounded-full" style={{ backgroundColor: ["#2563EB", "#8B5CF6", "#10B981"][["Assessments", "Submissions", "Average score"].indexOf(String(label))] }} /><Text className="mt-2 text-xs font-bold uppercase text-slate-500">{label}</Text><Text className="mt-2 text-2xl font-black text-slate-900">{value}</Text></View>
         ))}
       </View>
       {error && <Text className="mt-3 rounded-2xl bg-red-50 p-4 text-red-700">{error}</Text>}

@@ -283,7 +283,7 @@ return sub;
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="student-submissions-page mx-auto max-w-7xl space-y-6">
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-black tracking-tight text-dark flex items-center gap-2">
@@ -295,12 +295,12 @@ return sub;
       </div>
 
       {/* Assignment Filter */}
-      <div className="surface p-5 sm:p-6">
+      <div className="student-submissions-filter surface p-5 sm:p-6">
         <label className="block text-slate-700 font-semibold mb-2">Select Assignment:</label>
         <select
           value={selectedAssignment}
           onChange={(e) => setSelectedAssignment(e.target.value)}
-          className="border border-slate-300 rounded-lg p-2 w-full"
+          className="border-2 border-slate-400 rounded-lg p-2 w-full"
         >
           <option value="">-- All Submissions --</option>
           {assignments.map((a) => (
@@ -319,7 +319,7 @@ return sub;
       </div>
 
       {/* Submissions Table */}
-      <div className="surface overflow-hidden">
+      <div className="student-submissions-table surface overflow-hidden">
         <div className="p-4 border-b flex justify-between items-center">
           <h2 className="text-lg font-semibold flex items-center gap-2 text-slate-800">
             <FileText className="text-blue-500" /> Submissions List

@@ -1,5 +1,5 @@
 import { getFunctions, httpsCallable } from "firebase/functions";
-import { app } from "../firebaseConfig";
+import app from "../firebaseConfig";
 
 const functions = getFunctions(app, "africa-south1");
 export type MobileInstitutionalAiAnalysis = { executiveSummary: string; keyFindings: string[]; possibleCauses: string[]; positiveEffects: string[]; negativeEffects: string[]; risks: string[]; recommendations: string[]; confidence: "high" | "medium" | "low" };

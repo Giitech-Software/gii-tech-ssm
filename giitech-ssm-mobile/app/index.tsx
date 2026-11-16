@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 /* Role-specific dashboard summaries are hydrated from remote services after login. */
 /* eslint-disable react-hooks/set-state-in-effect */
 import type { ComponentProps } from "react";
@@ -37,14 +37,14 @@ import {
 
 type WebLoginProps = { id: string; password: string; error: string; resetSent: boolean; loading: boolean; showPassword: boolean; setId: (value: string) => void; setPassword: (value: string) => void; setShowPassword: (value: boolean) => void; onLogin: () => void; onReset: () => void };
 
-function SimpleLogin(props: WebLoginProps & { onSignup: () => void }) { return <View className="flex-1 items-center justify-center bg-slate-100 px-4 py-10"><View className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-xl sm:p-10"><Text className="text-xs font-bold uppercase tracking-widest text-primary">Secure school portal</Text><Text className="mt-2 text-3xl font-black text-slate-900">Welcome back</Text><Text className="mt-2 text-sm text-slate-500">Sign in with the school ID issued by your administrator.</Text>{!!props.error&&<Text className="mt-6 rounded-xl bg-red-50 p-3 text-sm text-red-700">{props.error}</Text>}{!!props.resetSent&&<Text className="mt-6 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">Password reset instructions sent to the account email.</Text>}<Text className="mt-8 text-sm font-semibold text-slate-900">School ID or email</Text><TextInput value={props.id} onChangeText={props.setId} className="mt-2 rounded-xl border border-slate-300 px-3 py-3 text-slate-900" placeholder="Enter your school ID or email" placeholderTextColor="#94a3b8"/><Text className="mt-5 text-sm font-semibold text-slate-900">Password</Text><View className="mt-2 flex-row items-center rounded-xl border border-slate-300 px-3"><TextInput value={props.password} onChangeText={props.setPassword} secureTextEntry={!props.showPassword} className="flex-1 py-3 text-slate-900" placeholder="Enter your password" placeholderTextColor="#94a3b8"/><Pressable onPress={()=>props.setShowPassword(!props.showPassword)}><MaterialCommunityIcons color="#64748b" name={props.showPassword?"eye-off-outline":"eye-outline"} size={20}/></Pressable></View><Pressable disabled={props.loading} onPress={props.onLogin} className="mt-6 items-center rounded-xl bg-primary px-4 py-3">{props.loading?<ActivityIndicator color="#fff"/>:<Text className="font-bold text-white">Login</Text>}</Pressable><Pressable disabled={props.loading} onPress={props.onReset}><Text className="mt-5 text-center text-sm font-bold text-primary">Forgot password?</Text></Pressable><Pressable disabled={props.loading} onPress={props.onSignup}><Text className="mt-4 text-center text-sm font-bold text-slate-700">Request an account</Text></Pressable></View></View> }
+function SimpleLogin(props: WebLoginProps & { onSignup: () => void }) { return <View className="flex-1 items-center justify-center bg-slate-100 px-4 py-10"><View className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-xl sm:p-10"><Text className="text-xs font-bold uppercase tracking-widest text-primary">Secure school portal</Text><Text className="mt-2 text-3xl font-black text-slate-900">Welcome back</Text>{!!props.error&&<Text className="mt-6 rounded-xl bg-red-50 p-3 text-sm text-red-700">{props.error}</Text>}{!!props.resetSent&&<Text className="mt-6 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">Password reset instructions sent to the account email.</Text>}<Text className="mt-8 text-sm font-semibold text-slate-900">Enter your School ID or email</Text><TextInput value={props.id} onChangeText={props.setId} className="mt-2 rounded-xl border border-slate-300 px-3 py-3 text-slate-900" placeholder="Enter your school ID or email" placeholderTextColor="#94a3b8"/><Text className="mt-5 text-sm font-semibold text-slate-900">Password</Text><View className="mt-2 flex-row items-center rounded-xl border border-slate-300 px-3"><TextInput value={props.password} onChangeText={props.setPassword} secureTextEntry={!props.showPassword} className="flex-1 py-3 text-slate-900" placeholder="Enter your password" placeholderTextColor="#94a3b8"/><Pressable onPress={()=>props.setShowPassword(!props.showPassword)}><MaterialCommunityIcons color="#64748b" name={props.showPassword?"eye-off-outline":"eye-outline"} size={20}/></Pressable></View><Pressable disabled={props.loading} onPress={props.onLogin} className="mt-6 items-center rounded-xl bg-primary px-4 py-3">{props.loading?<ActivityIndicator color="#fff"/>:<Text className="font-bold text-white">Login</Text>}</Pressable><Pressable disabled={props.loading} onPress={props.onReset}><Text className="mt-5 text-center text-sm font-bold text-primary">Forgot password?</Text></Pressable><Pressable disabled={props.loading} onPress={props.onSignup}><Text className="mt-4 text-center text-sm font-bold text-slate-700">Request an account</Text></Pressable></View></View> }
 
 function WebLoginFixed({ id, password, error, resetSent, loading, showPassword, setId, setPassword, setShowPassword, onLogin, onReset }: WebLoginProps) {
-  return <View style={{ flex: 1, backgroundColor: "#020617", alignItems: "center", justifyContent: "center", padding: 40 }}><View style={{ flexDirection: "row", width: "100%", maxWidth: 1024, overflow: "hidden", borderRadius: 24, backgroundColor: "#fff" }}><View style={{ flex: 1, backgroundColor: "#1e3a8a", padding: 40 }}><Text className="text-xs font-bold uppercase tracking-widest text-sky-200">ASTEM-SSM</Text><Text className="mt-8 text-4xl font-black leading-tight text-white">Your school,{"\n"}connected.</Text><Text className="mt-5 text-sm leading-6 text-blue-100">A secure workspace for teaching, learning, attendance, and school operations.</Text><Text className="mt-20 text-xs text-blue-200">School management, designed for clarity.</Text></View><View style={{ flex: 1, padding: 40 }}><Text className="text-xs font-bold uppercase tracking-widest text-primary">Secure school portal</Text><Text className="mt-2 text-3xl font-black text-slate-900">Welcome back</Text><Text className="mt-2 text-sm text-slate-500">Sign in with the school ID issued by your administrator.</Text>{!!error&&<Text className="mt-6 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</Text>}{!!resetSent&&<Text className="mt-6 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">Password reset instructions sent to the account email.</Text>}<Text className="mt-8 text-sm font-semibold text-slate-900">School ID or email</Text><TextInput value={id} onChangeText={setId} className="mt-2 rounded-xl border border-slate-300 px-3 py-3 text-slate-900" placeholder="Enter your school ID or email" placeholderTextColor="#94a3b8"/><Text className="mt-5 text-sm font-semibold text-slate-900">Password</Text><View className="mt-2 flex-row items-center rounded-xl border border-slate-300 px-3"><TextInput value={password} onChangeText={setPassword} secureTextEntry={!showPassword} className="flex-1 py-3 text-slate-900" placeholder="Enter your password" placeholderTextColor="#94a3b8"/><Pressable onPress={()=>setShowPassword(!showPassword)}><MaterialCommunityIcons color="#64748b" name={showPassword?"eye-off-outline":"eye-outline"} size={20}/></Pressable></View><Pressable disabled={loading} onPress={onLogin} className="mt-6 items-center rounded-xl bg-primary px-4 py-3">{loading?<ActivityIndicator color="#fff"/>:<Text className="font-bold text-white">Login</Text>}</Pressable><Pressable disabled={loading} onPress={onReset}><Text className="mt-5 text-center text-sm font-bold text-primary">Forgot password?</Text></Pressable></View></View></View>;
+  return <View style={{ flex: 1, backgroundColor: "#020617", alignItems: "center", justifyContent: "center", padding: 40 }}><View style={{ flexDirection: "row", width: "100%", maxWidth: 1024, overflow: "hidden", borderRadius: 24, backgroundColor: "#fff" }}><View style={{ flex: 1, backgroundColor: "#1e3a8a", padding: 40 }}><Text className="text-xs font-bold uppercase tracking-widest text-sky-200">ASTEM-SSM</Text><Text className="mt-8 text-4xl font-black leading-tight text-white">Your school,{"\n"}connected.</Text><Text className="mt-5 text-sm leading-6 text-blue-100">A secure workspace for teaching, learning, attendance, and school operations.</Text><Text className="mt-20 text-xs text-blue-200">School management, designed for clarity.</Text></View><View style={{ flex: 1, padding: 40 }}><Text className="text-xs font-bold uppercase tracking-widest text-primary">Secure school portal</Text><Text className="mt-2 text-3xl font-black text-slate-900">Welcome back</Text>{!!error&&<Text className="mt-6 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</Text>}{!!resetSent&&<Text className="mt-6 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">Password reset instructions sent to the account email.</Text>}<Text className="mt-8 text-sm font-semibold text-slate-900">Enter your School ID or email</Text><TextInput value={id} onChangeText={setId} className="mt-2 rounded-xl border border-slate-300 px-3 py-3 text-slate-900" placeholder="Enter your school ID or email" placeholderTextColor="#94a3b8"/><Text className="mt-5 text-sm font-semibold text-slate-900">Password</Text><View className="mt-2 flex-row items-center rounded-xl border border-slate-300 px-3"><TextInput value={password} onChangeText={setPassword} secureTextEntry={!showPassword} className="flex-1 py-3 text-slate-900" placeholder="Enter your password" placeholderTextColor="#94a3b8"/><Pressable onPress={()=>setShowPassword(!showPassword)}><MaterialCommunityIcons color="#64748b" name={showPassword?"eye-off-outline":"eye-outline"} size={20}/></Pressable></View><Pressable disabled={loading} onPress={onLogin} className="mt-6 items-center rounded-xl bg-primary px-4 py-3">{loading?<ActivityIndicator color="#fff"/>:<Text className="font-bold text-white">Login</Text>}</Pressable><Pressable disabled={loading} onPress={onReset}><Text className="mt-5 text-center text-sm font-bold text-primary">Forgot password?</Text></Pressable></View></View></View>;
 }
 
 function WebLogin({ id, password, error, resetSent, loading, showPassword, setId, setPassword, setShowPassword, onLogin, onReset }: WebLoginProps) {
-  return <View className="relative flex-1 items-center justify-center overflow-hidden bg-slate-950 px-4 py-10"><View className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-sky-500/20" /><View className="absolute -bottom-32 -right-20 h-96 w-96 rounded-full bg-emerald-400/10" /><View className="relative w-full max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-white shadow-2xl lg:flex-row"><View className="bg-primary p-10 lg:w-1/2"><Text className="text-xs font-bold uppercase tracking-widest text-sky-200">ASTEM-SSM</Text><Text className="mt-8 text-4xl font-black leading-tight text-white">Your school,{"\n"}connected.</Text><Text className="mt-5 text-sm leading-6 text-blue-100">A secure workspace for teaching, learning, attendance, and school operations.</Text><Text className="mt-20 text-xs text-blue-200">School management, designed for clarity.</Text></View><View className="p-7 sm:p-10 lg:w-1/2"><Text className="text-xs font-bold uppercase tracking-widest text-primary">Secure school portal</Text><Text className="mt-2 text-3xl font-black tracking-tight text-slate-900">Welcome back</Text><Text className="mt-2 text-sm text-slate-500">Sign in with the school ID issued by your administrator.</Text>{!!error&&<Text className="mt-6 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</Text>}{!!resetSent&&<Text className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">Password reset instructions sent to the account email.</Text>}<Text className="mt-8 text-sm font-semibold text-slate-900">School ID or email</Text><TextInput value={id} onChangeText={setId} className="mt-2 rounded-xl border border-slate-300 px-3 py-3 text-slate-900" placeholder="Enter your school ID or email" placeholderTextColor="#94a3b8"/><Text className="mt-5 text-sm font-semibold text-slate-900">Password</Text><View className="mt-2 flex-row items-center rounded-xl border border-slate-300 px-3"><TextInput value={password} onChangeText={setPassword} onSubmitEditing={onLogin} secureTextEntry={!showPassword} className="flex-1 py-3 text-slate-900" placeholder="Enter your password" placeholderTextColor="#94a3b8"/><Pressable onPress={()=>setShowPassword(!showPassword)}><MaterialCommunityIcons color="#64748b" name={showPassword?"eye-off-outline":"eye-outline"} size={20}/></Pressable></View><Pressable disabled={loading} onPress={onLogin} className="mt-6 items-center rounded-xl bg-primary px-4 py-3">{loading?<ActivityIndicator color="#fff"/>:<Text className="font-bold text-white">Login</Text>}</Pressable><Pressable disabled={loading} onPress={onReset}><Text className="mt-5 text-center text-sm font-bold text-primary">Forgot password?</Text></Pressable></View></View></View>;
+  return <View className="relative flex-1 items-center justify-center overflow-hidden bg-slate-950 px-4 py-10"><View className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-sky-500/20" /><View className="absolute -bottom-32 -right-20 h-96 w-96 rounded-full bg-emerald-400/10" /><View className="relative w-full max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-white shadow-2xl lg:flex-row"><View className="bg-primary p-10 lg:w-1/2"><Text className="text-xs font-bold uppercase tracking-widest text-sky-200">ASTEM-SSM</Text><Text className="mt-8 text-4xl font-black leading-tight text-white">Your school,{"\n"}connected.</Text><Text className="mt-5 text-sm leading-6 text-blue-100">A secure workspace for teaching, learning, attendance, and school operations.</Text><Text className="mt-20 text-xs text-blue-200">School management, designed for clarity.</Text></View><View className="p-7 sm:p-10 lg:w-1/2"><Text className="text-xs font-bold uppercase tracking-widest text-primary">Secure school portal</Text><Text className="mt-2 text-3xl font-black tracking-tight text-slate-900">Welcome back</Text>{!!error&&<Text className="mt-6 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</Text>}{!!resetSent&&<Text className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">Password reset instructions sent to the account email.</Text>}<Text className="mt-8 text-sm font-semibold text-slate-900">Enter your School ID or email</Text><TextInput value={id} onChangeText={setId} className="mt-2 rounded-xl border border-slate-300 px-3 py-3 text-slate-900" placeholder="Enter your school ID or email" placeholderTextColor="#94a3b8"/><Text className="mt-5 text-sm font-semibold text-slate-900">Password</Text><View className="mt-2 flex-row items-center rounded-xl border border-slate-300 px-3"><TextInput value={password} onChangeText={setPassword} onSubmitEditing={onLogin} secureTextEntry={!showPassword} className="flex-1 py-3 text-slate-900" placeholder="Enter your password" placeholderTextColor="#94a3b8"/><Pressable onPress={()=>setShowPassword(!showPassword)}><MaterialCommunityIcons color="#64748b" name={showPassword?"eye-off-outline":"eye-outline"} size={20}/></Pressable></View><Pressable disabled={loading} onPress={onLogin} className="mt-6 items-center rounded-xl bg-primary px-4 py-3">{loading?<ActivityIndicator color="#fff"/>:<Text className="font-bold text-white">Login</Text>}</Pressable><Pressable disabled={loading} onPress={onReset}><Text className="mt-5 text-center text-sm font-bold text-primary">Forgot password?</Text></Pressable></View></View></View>;
 }
 
 const studentTools = [
@@ -85,6 +85,7 @@ const teacherTools = [
 const staffTools = [
   ["QR attendance", "Scan student identity cards.", "./shared/qr-attendance"],
   ["My Attendance", "Record your staff check-in, check-out, return, and verification.", "./staff/attendance"],
+  ["Communication", "Send and receive operational messages with the school team.", "./staff/messages"],
   ["QR staff verification", "Verify attendance with your staff identity card.", "./staff/qr-attendance"],
   ["My financial records", "Review payslips, loans, and welfare history.", "./staff/finance"],
 ] as const;
@@ -129,7 +130,7 @@ const adminTools = [
   ["Classwork and homework", "Manage coursework issued to classes.", "./teacher/assignments"],
   ["Tests and assessments", "Review test performance and assessment outcomes.", "./teacher/assessment-summary"],
   ["Exam/Test score entry", "Enter existing class and examination marks.", "./teacher/exam-grades"],
-  ["Learner gradebook", "Manage class scores, exam scores, and calculated final results.", "./teacher/exam-grades"],
+  ["Learner gradebook", "Manage class scores, exam scores, and calculated final results.", "./teacher/gradebook"],
   ["Student submissions", "Monitor submitted classwork and homework.", "./teacher/submissions"],
   ["Assignment grades", "Review recorded coursework marks.", "./teacher/grades"],
   ["Report publishing", "Release reviewed term report snapshots.", "./admin/report-publishing"],
@@ -207,16 +208,20 @@ function NotificationPreview({
 }
 
 function DashboardCards({ cards }: { cards: DashboardCard[] }) {
+  const iconFor = (label: string): ComponentProps<typeof MaterialCommunityIcons>["name"] => ({
+    "Assignments due": "clipboard-alert-outline", Submissions: "file-send-outline", Grades: "school-outline", Attendance: "calendar-check-outline", Students: "account-group-outline", Reports: "file-chart-outline", Outstanding: "cash-alert", "Active assignments": "clipboard-text-outline", "Pending grading": "clipboard-check-outline", "Average mark": "chart-line", "Active alerts": "alert-circle-outline", Classes: "google-classroom", "Active students": "account-school-outline", "Staff profiles": "account-tie-outline", "Outstanding fees": "cash-multiple", "Attendance today": "calendar-check-outline",
+  }[label] as ComponentProps<typeof MaterialCommunityIcons>["name"] || "view-dashboard-outline");
+  const colorFor = (index: number) => ["#2563EB", "#10B981", "#F59E0B", "#0EA5E9", "#8B5CF6"][index % 5];
   return (
     <View className="mt-4 flex-row flex-wrap justify-between">
-      {cards.map(([label, value, detail]) => (
+      {cards.map(([label, value, detail], index) => (
         <View
-          className="surface mb-3 w-[48%] p-4 md:w-[23.5%] lg:w-[18.5%]"
+          className="surface mb-3 w-[48%] rounded-l-xl border border-l-4 border-slate-200 bg-white p-4 md:w-[23.5%] lg:w-[18.5%]"
+          style={{ borderLeftColor: colorFor(index) }}
           key={label}
         >
-          <Text className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            {label}
-          </Text>
+          <View className="flex-row items-start gap-2"><View className="h-10 w-10 items-center justify-center rounded-xl" style={{ backgroundColor: `${colorFor(index)}20` }}><MaterialCommunityIcons color={colorFor(index)} name={iconFor(label)} size={20} /></View>
+          <Text className="flex-1 pt-1 text-xs font-bold uppercase tracking-wider text-slate-500">{label}</Text></View>
           <Text className="mt-3 text-2xl font-black text-slate-900">{value}</Text>
           <Text className="mt-1 text-xs leading-4 text-slate-500">{detail}</Text>
         </View>
@@ -262,7 +267,7 @@ function AdminCategorySection({ title, items, onOpen, active, onToggle }: { titl
     "Family links": "account-switch-outline",
     "Activity logs": "clipboard-text-clock-outline",
   }[label] as ComponentProps<typeof MaterialCommunityIcons>["name"] || "tune-variant");
-  return <View className="mt-4"><Pressable accessibilityRole="button" accessibilityState={{ expanded: active }} className={`rounded-2xl border p-4 shadow-sm ${active ? "border-primary bg-primary" : "border-slate-300 bg-white"}`} onPress={onToggle}><View className="flex-row items-center"><View className="mr-3 h-11 w-11 items-center justify-center rounded-xl bg-primary"><MaterialCommunityIcons color={active ? "#ffffff" : "#4338ca"} name={iconName} size={24} /></View><View className="flex-1"><Text className="text-base font-extrabold text-slate-900">{title}</Text><Text className="mt-1 text-xs text-slate-500">{items.length} tools available</Text></View><MaterialCommunityIcons color="#4f46e5" name={active ? "chevron-up" : "chevron-down"} size={25} /></View></Pressable>{active && <View className="mt-2 flex-row flex-wrap rounded-2xl border border-primary bg-primary/50 p-2">{items.map(([label, detail, route]) => <View className="w-1/2 p-1 md:w-1/4" key={route}><Pressable className="min-h-32 flex-1 rounded-xl border border-slate-200 bg-white p-4 active:bg-primary" onPress={() => onOpen(route)}><View className="flex-row items-center"><View className="mr-2 h-9 w-9 items-center justify-center rounded-xl bg-primary"><MaterialCommunityIcons color="#4f46e5" name={toolIcon(label)} size={20} /></View><MaterialCommunityIcons color="#4f46e5" name="chevron-right" size={21} /></View><Text className="mt-3 text-sm font-extrabold text-slate-900">{label}</Text><Text className="mt-1 text-xs leading-5 text-slate-500">{detail}</Text></Pressable></View>)}</View>}</View>;
+  return <View className="mt-4"><Pressable accessibilityRole="button" accessibilityState={{ expanded: active }} className={`rounded-2xl border p-4 shadow-sm ${active ? "border-primary bg-primary" : "border-slate-300 bg-white"}`} onPress={onToggle}><View className="flex-row items-center"><View className="mr-3 h-11 w-11 items-center justify-center rounded-xl bg-primary"><MaterialCommunityIcons color={active ? "#ffffff" : "#4338ca"} name={iconName} size={24} /></View><View className="flex-1"><Text className="text-base font-extrabold text-slate-900">{title}</Text><Text className="mt-1 text-xs text-slate-500">{items.length} tools available</Text></View><MaterialCommunityIcons color="#4f46e5" name={active ? "chevron-up" : "chevron-down"} size={25} /></View></Pressable>{active && <View className="mt-2 flex-row flex-wrap rounded-2xl border border-primary bg-primary/50 p-2">{items.map(([label, detail, route], index) => <View className="w-1/2 p-1 md:w-1/4" key={route}><Pressable className="min-h-32 flex-1 rounded-l-xl border border-l-4 border-slate-200 bg-white p-4 active:bg-primary" style={{ borderLeftColor: ["#2563EB", "#10B981", "#F59E0B", "#0EA5E9"][index % 4] }} onPress={() => onOpen(route)}><View className="flex-row items-center"><View className="mr-2 h-9 w-9 items-center justify-center rounded-xl bg-primary/10"><MaterialCommunityIcons color="#4338ca" name={toolIcon(label)} size={20} /></View><MaterialCommunityIcons color="#4f46e5" name="chevron-right" size={21} /></View><Text className="mt-3 text-sm font-extrabold text-slate-900">{label}</Text><Text className="mt-1 text-xs leading-5 text-slate-500">{detail}</Text></Pressable></View>)}</View>}</View>;
 }
 
 function ActionQueue({
@@ -274,11 +279,11 @@ function ActionQueue({
 }) {
   return (
     <View className="mt-6">
-      <View className="mb-3 flex-row items-center rounded-2xl border border-slate-300 bg-white p-4 shadow-sm"><MaterialCommunityIcons color="#4f46e5" name="clipboard-check-outline" size={24} /><View className="ml-3"><Text className="text-base font-extrabold text-slate-900">Action queue</Text><Text className="mt-1 text-xs text-slate-500">The next work items that deserve attention.</Text></View></View>
-      <View className="mt-3 overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm">
+      <View className="mb-3 flex-row items-center rounded-2xl border-2 border-indigo-200 bg-indigo-50 p-4 shadow-sm"><MaterialCommunityIcons color="#4f46e5" name="clipboard-check-outline" size={24} /><View className="ml-3"><Text className="text-base font-extrabold text-slate-900">Action queue</Text><Text className="mt-1 text-xs text-slate-500">The next work items that deserve attention.</Text></View></View>
+      <View className="mt-3 overflow-hidden rounded-2xl border-2 border-indigo-200 bg-white shadow-sm">
         {items.map(([label, value, detail, route], index) => (
           <Pressable
-            className={`p-5 active:bg-slate-50 ${index ? "border-t border-slate-100" : ""}`}
+            className={`p-5 active:bg-indigo-50 ${index ? "border-t border-indigo-100" : ""}`}
             key={label}
             onPress={() => onOpen(route)}
           >
@@ -518,7 +523,7 @@ export default function Index() {
               Your school, connected.
             </Text>
             <Text className="mt-3 text-base leading-6 text-slate-300">
-              Sign in with the school ID issued by your administrator.
+              
             </Text>
           </View>
 
@@ -526,7 +531,7 @@ export default function Index() {
             <Text className="text-sm font-black tracking-tight text-primary">ASTEM-SSM â€¢ <Text className="font-bold">Secure school portal</Text></Text>
             <Text className="mt-2 text-3xl font-black tracking-tight text-slate-900">Welcome back</Text>
             <Text className="mt-2 text-sm leading-5 text-slate-500">
-              Sign in with the school ID issued by your administrator.
+              
             </Text>
 
             <Text className="mt-6 text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -586,9 +591,9 @@ export default function Index() {
 
   return (
     <SafeAreaView className="flex-1 bg-slate-100">
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <ScrollView contentContainerClassName="mx-auto w-full max-w-3xl px-5 pb-10 pt-5">
-        <View className="-mx-5 rounded-b-3xl bg-primary-dark px-6 py-8 shadow-lg shadow-blue-950/20">
+        <View className="rounded-2xl bg-primary p-7 shadow-lg">
           <Text className="eyebrow text-sky-300">
             ASTEM-SSM
           </Text>
@@ -837,20 +842,20 @@ export default function Index() {
         {role === "staff" && (
           <View className="mt-6">
             <Text className="text-lg font-extrabold text-slate-900">Staff tools</Text>
-            {staffTools.map(([label, detail, route]) => <Pressable className="mt-3 rounded-3xl border border-slate-200 bg-white p-5 active:bg-slate-50" key={route} onPress={() => router.push(route)}><Text className="text-base font-extrabold text-slate-900">{label}</Text><Text className="mt-1 text-sm text-slate-600">{detail}</Text></Pressable>)}
+            {staffTools.filter(([label]) => label === "My Attendance" || label === "Communication").map(([label, detail, route]) => { const attendance = label === "My Attendance"; return <Pressable className={`mt-3 rounded-3xl border-2 p-5 shadow-md active:opacity-80 ${attendance ? "border-blue-300 bg-blue-50" : "border-violet-300 bg-violet-50"}`} key={route} onPress={() => router.push(route)}><View className={`h-14 w-14 items-center justify-center rounded-2xl ${attendance ? "bg-blue-600" : "bg-violet-600"}`}><MaterialCommunityIcons color="#fff" name={attendance ? "calendar-check-outline" : "message-text-outline"} size={26} /></View><Text className="mt-4 text-base font-extrabold text-slate-900">{attendance ? "Staff Check-in/out" : "Communication"}</Text><Text className="mt-1 text-sm text-slate-600">{detail}</Text><Text className={`mt-4 text-sm font-bold ${attendance ? "text-blue-700" : "text-violet-700"}`}>Open workspace →</Text></Pressable>; })}
           </View>
         )}
 
         {(role === "admin" || role === "superadmin") && (
           <View className="mt-6">
-            <View className="flex-row items-center justify-between rounded-2xl border border-slate-300 bg-white p-4 shadow-sm">
-                <View className="flex-1 flex-row items-center"><MaterialCommunityIcons color="#4338ca" name="view-dashboard-outline" size={25} /><View className="ml-3"><Text className="text-base font-extrabold text-slate-900">Administration dashboard</Text><Text className="mt-1 text-xs text-slate-500">Executive school operations summary</Text></View></View>
+            <View className="flex-row items-center justify-between rounded-2xl bg-primary p-7 shadow-lg">
+                <View className="flex-1 flex-row items-center"><MaterialCommunityIcons color="#dbeafe" name="view-dashboard-outline" size={25} /><View className="ml-3"><Text className="text-base font-extrabold text-white">Administration dashboard</Text><Text className="mt-1 text-xs text-blue-100">Executive school operations summary</Text></View></View>
               <Pressable
-                className="rounded-2xl bg-primary px-4 py-3 active:bg-primary"
+                className="rounded-2xl bg-white px-4 py-3 active:bg-blue-50"
                 disabled={summaryLoading}
                 onPress={loadAdminSummary}
               >
-                <Text className="text-sm font-bold text-white">
+                <Text className="text-sm font-bold text-primary">
                   {summaryLoading ? "Loading..." : "Refresh"}
                 </Text>
               </Pressable>

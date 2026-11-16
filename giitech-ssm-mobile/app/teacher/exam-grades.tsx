@@ -140,14 +140,14 @@ export default function TeacherExamGradesPage() {
       </View>
       {!exams.length && !loading && <Text className="mt-3 text-sm text-slate-500">No exam windows have been configured yet.</Text>}
       {!!selectedExam && (
-        <View className="mt-3 rounded-3xl bg-white p-5">
+        <View className="mt-3 rounded-3xl border-2 border-fuchsia-300 bg-white p-5">
           <Text className="text-base font-extrabold text-slate-900">{selectedExam.name}</Text>
           <Text className="mt-1 text-xs font-bold uppercase text-slate-500">{selectedExam.term} | {selectedExam.academicYear}</Text>
           <Text className="mt-3 text-sm text-slate-600">Class: {selectedExam.classId}</Text>
           <Text className="mt-1 text-sm text-slate-600">{selectedExam.startDate}{selectedExam.endDate ? ` to ${selectedExam.endDate}` : ""}</Text>
         </View>
       )}
-      <TextInput className="mt-4 rounded-2xl border border-slate-200 bg-white px-4 py-4 text-base text-slate-900" onChangeText={(value) => { setSubject(value); setRegister(null); setMarks({}); }} placeholder="Subject, for example Mathematics" placeholderTextColor="#94a3b8" value={subject} />
+      <TextInput className="mt-4 rounded-2xl border-2 border-slate-400 bg-white px-4 py-4 text-base text-slate-900" onChangeText={(value) => { setSubject(value); setRegister(null); setMarks({}); }} placeholder="Subject, for example Mathematics" placeholderTextColor="#94a3b8" value={subject} />
       <Pressable className="mt-3 items-center rounded-2xl bg-sky-700 px-4 py-4" disabled={loading} onPress={loadMarks}>
         <Text className="text-sm font-bold text-white">{loading ? "Loading..." : "Load class marks"}</Text>
       </Pressable>
@@ -158,11 +158,11 @@ export default function TeacherExamGradesPage() {
             {register.students.map((student) => {
               const gradeId = examGradeDocumentId(selectedExam?.id || "", subject.trim(), student.studentId);
               return (
-                <View className="mb-3 rounded-3xl border border-slate-200 bg-white p-5" key={student.studentId}>
+                <View className="mb-3 rounded-3xl border-2 border-blue-300 bg-white p-5" key={student.studentId}>
                   <Text className="text-base font-extrabold text-slate-900">{student.studentName}</Text>
                   <Text className="mt-1 text-xs font-semibold text-slate-500">{student.studentId}</Text>
                   {pendingGradeIds.has(gradeId) && <Text className="mt-2 text-xs font-bold uppercase text-amber-700">Queued for sync</Text>}
-                  <TextInput className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base text-slate-900" keyboardType="numeric" onChangeText={(value) => setMarks((current) => ({ ...current, [student.studentId]: value }))} placeholder="Mark out of 100" placeholderTextColor="#94a3b8" value={marks[student.studentId] || ""} />
+                  <TextInput className="mt-3 rounded-2xl border-2 border-slate-400 bg-slate-50 px-4 py-4 text-base text-slate-900" keyboardType="numeric" onChangeText={(value) => setMarks((current) => ({ ...current, [student.studentId]: value }))} placeholder="Mark out of 100" placeholderTextColor="#94a3b8" value={marks[student.studentId] || ""} />
                 </View>
               );
             })}

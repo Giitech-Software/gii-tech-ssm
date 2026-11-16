@@ -118,7 +118,7 @@ export default function StudentsDirectoryPage() {
     "-";
 
   return (
-    <div className="space-y-5">
+    <div className="student-directory-page space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Academic operations</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Student directory</h1>
@@ -131,7 +131,7 @@ export default function StudentsDirectoryPage() {
         )}
       </div>
 
-      <div className="surface grid gap-3 p-4 md:grid-cols-3">
+      <div className="student-directory-filters grid gap-3 rounded-2xl border-2 border-blue-200 bg-blue-50/30 p-4 shadow-sm md:grid-cols-3">
         <label className="relative">
           <Search className="absolute left-3 top-2.5 text-slate-400" size={17} />
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, ID, or email" className="input pl-9" />
@@ -152,19 +152,19 @@ export default function StudentsDirectoryPage() {
 
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
-      <div className="table-container">
-        <table className="min-w-full text-left text-sm">
-          <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-            <tr><th className="px-4 py-3">Student</th><th className="px-4 py-3">Placement</th><th className="px-4 py-3">Parent ID</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Actions</th></tr>
+      <div className="student-directory-table table-container overflow-x-auto rounded-2xl border-2 border-blue-300 bg-white shadow-sm">
+        <table className="min-w-[760px] border-separate border-spacing-0 text-left text-sm">
+          <thead className="bg-slate-100 text-xs uppercase tracking-wide text-slate-600">
+            <tr><th className="border-b border-slate-300 px-4 py-2.5">Student</th><th className="border-b border-slate-300 px-4 py-2.5">Placement</th><th className="border-b border-slate-300 px-4 py-2.5">Parent ID</th><th className="border-b border-slate-300 px-4 py-2.5">Status</th><th className="border-b border-slate-300 px-4 py-2.5 text-right">Actions</th></tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody className="divide-y divide-slate-200">
             {!loading && filteredStudents.map((student) => (
-              <tr key={student.id} className="hover:bg-slate-50">
-                <td className="px-4 py-3"><p className="font-medium text-slate-900">{student.displayName}</p><p className="text-xs text-slate-500">{student.studentId || student.id} | {student.email || "No email"}</p></td>
-                <td className="px-4 py-3"><p>{className(student)}</p><p className="text-xs text-slate-500">{streamName(student)}</p></td>
-                <td className="px-4 py-3 text-slate-600">{student.parentId || "-"}</td>
-                <td className="px-4 py-3"><span className={`rounded-full px-2 py-1 text-xs font-medium ${statusOf(student) === "active" ? "bg-green-50 text-green-700" : statusOf(student) === "withdrawn" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-600"}`}>{statusOf(student)}</span></td>
-                <td className="px-4 py-3"><div className="flex justify-end gap-1"><button title="Edit student" onClick={() => setEditing(student)} className="rounded-md p-2 text-primary hover:bg-primary"><Pencil size={16} /></button>{statusOf(student) === "active" && <button title="Mark student withdrawn" onClick={() => void archiveStudent(student)} className="rounded-md p-2 text-amber-600 hover:bg-amber-50"><UserMinus size={16} /></button>}{statusOf(student) === "withdrawn" && <span title="Withdrawn record retained for reporting" className="rounded-md p-2 text-slate-400"><Archive size={16} /></span>}</div></td>
+              <tr key={student.id} className="hover:bg-blue-50/50">
+                <td className="border-b border-slate-300 bg-blue-50/40 px-4 py-2 align-top leading-4"><p className="font-medium text-slate-900">{student.displayName}</p><p className="text-xs text-slate-500">{student.studentId || student.id} | {student.email || "No email"}</p></td>
+                <td className="border-b border-slate-300 bg-slate-50 px-4 py-2 align-top leading-4"><p>{className(student)}</p><p className="text-xs text-slate-500">{streamName(student)}</p></td>
+                <td className="border-b border-slate-300 bg-amber-50/40 px-4 py-2 align-top text-slate-600">{student.parentId || "-"}</td>
+                <td className="border-b border-slate-300 bg-emerald-50/30 px-4 py-2 align-top"><span className={`rounded-full px-2 py-1 text-xs font-medium ${statusOf(student) === "active" ? "bg-green-50 text-green-700" : statusOf(student) === "withdrawn" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-600"}`}>{statusOf(student)}</span></td>
+                <td className="border-b border-slate-300 bg-white px-4 py-2 align-top"><div className="flex justify-end gap-1"><button title="Edit student" onClick={() => setEditing(student)} className="rounded-md p-1.5 text-primary hover:bg-primary"><Pencil size={16} /></button>{statusOf(student) === "active" && <button title="Mark student withdrawn" onClick={() => void archiveStudent(student)} className="rounded-md p-1.5 text-amber-600 hover:bg-amber-50"><UserMinus size={16} /></button>}{statusOf(student) === "withdrawn" && <span title="Withdrawn record retained for reporting" className="rounded-md p-1.5 text-slate-400"><Archive size={16} /></span>}</div></td>
               </tr>
             ))}
             {loading && <tr><td colSpan={5} className="px-4 py-10 text-center text-slate-500">Loading students...</td></tr>}

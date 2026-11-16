@@ -54,7 +54,7 @@ export default function RoleDashboard({ role }: RoleDashboardProps) {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-r from-primary via-blue-800 to-accent1 p-5 text-white shadow-lg shadow-blue-900/10 sm:p-6">
+      <header className="flex flex-wrap items-start justify-between gap-4 rounded-2xl bg-primary p-7 text-white shadow-lg">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-100">Your school workspace</p>
           <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{data.name}</h1>
@@ -71,8 +71,8 @@ export default function RoleDashboard({ role }: RoleDashboardProps) {
         <div>
           <h2 className="text-base font-semibold text-slate-950">Action queue</h2>
           <p className="mb-3 text-sm text-slate-500">The next work items that deserve attention.</p>
-          <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            {data.queues.map((item) => <Link key={item.label} to={item.route} className="flex items-center gap-3 p-4 hover:bg-slate-50"><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-slate-950">{item.label}</span><span className="mt-1 block text-xs text-slate-500">{item.detail}</span></span><strong className="text-sm text-slate-900">{item.value}</strong><ArrowRight size={16} className="text-slate-400" /></Link>)}
+          <div className="teacher-action-queue divide-y divide-indigo-100 overflow-hidden rounded-xl border-2 border-indigo-200 bg-white shadow-sm">
+            {data.queues.map((item) => <Link key={item.label} to={item.route} className="flex items-center gap-3 p-4 hover:bg-indigo-50"><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-slate-950">{item.label}</span><span className="mt-1 block text-xs text-slate-500">{item.detail}</span></span><strong className="text-sm text-indigo-700">{item.value}</strong><ArrowRight size={16} className="text-indigo-400" /></Link>)}
           </div>
         </div>
         <div>
@@ -80,7 +80,7 @@ export default function RoleDashboard({ role }: RoleDashboardProps) {
             <div><h2 className="text-base font-semibold text-slate-950">Notifications</h2><p className="mb-3 text-sm text-slate-500">Active workflow alerts and school notices.</p></div>
             <Link to="/notifications" title="Open notifications" className="text-slate-500 hover:text-slate-900"><Bell size={18} /></Link>
           </div>
-          <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="teacher-dashboard-notifications divide-y divide-violet-100 overflow-hidden rounded-xl border-2 border-violet-200 bg-white shadow-sm">
             {data.notifications.slice(0, 4).map((item) => <Link key={item.id} to={item.route || "/notifications"} className="block p-4 hover:bg-slate-50"><p className="text-sm font-medium text-slate-950">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.message}</p></Link>)}
             {!data.notifications.length && <p className="p-4 text-sm text-slate-500">No active notifications.</p>}
           </div>

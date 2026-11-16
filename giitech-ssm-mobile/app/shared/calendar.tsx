@@ -20,11 +20,11 @@ export default function CalendarPage() {
     <SharedPageShell subtitle="Term dates, exams, activities, and other school events." title="Academic calendar">
       <StudentDataState error={error} loading={loading} offline={result?.source === "cache"} onRefresh={load} />
       {!loading && !result?.data.length && !error && (
-        <Text className="mt-8 text-center text-sm text-slate-500">No calendar events are available.</Text>
+        <Text className="mt-8 rounded-2xl border-2 border-sky-200 bg-sky-50 p-6 text-center text-sm text-sky-800">No calendar events are available.</Text>
       )}
       <View className="mt-4">
         {result?.data.map((event) => (
-          <View className="mb-3 rounded-2xl border border-slate-300 bg-white p-5 shadow-sm" key={event.id}>
+          <View className="mb-3 rounded-2xl border-2 border-sky-200 bg-white p-5 shadow-sm" key={event.id}>
             <View className="flex-row items-center justify-between">
               <Text className="rounded-full bg-violet-100 px-3 py-1 text-xs font-bold uppercase text-violet-700">
                 {event.eventType}

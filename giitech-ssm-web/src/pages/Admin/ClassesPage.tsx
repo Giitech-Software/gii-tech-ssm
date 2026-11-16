@@ -80,19 +80,19 @@ export default function ClassesPage() {
       )}
 
       {/* --- Add Class Form --- */}
-      <div className="surface grid gap-3 p-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
+      <div className="rounded-2xl border-2 border-violet-200 bg-violet-50/30 p-4 shadow-sm grid gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
         <input
           type="text"
           placeholder="Class Name"
           value={newClass.name}
           onChange={(e) => setNewClass({ ...newClass, name: e.target.value })}
-          className="input flex-1 min-w-[200px]"
+          className="input min-w-[200px] flex-1 border-2 border-slate-300 bg-white shadow-sm focus:border-violet-600 focus:ring-2 focus:ring-violet-100"
         />
 
         <select
           value={newClass.departmentId}
           onChange={(e) => setNewClass({ ...newClass, departmentId: e.target.value })}
-          className="input flex-1 min-w-[200px]"
+          className="input min-w-[200px] flex-1 border-2 border-slate-300 bg-white shadow-sm focus:border-violet-600 focus:ring-2 focus:ring-violet-100"
         >
           <option value="">Select Department</option>
           {departments.map((dept) => (
@@ -116,14 +116,14 @@ export default function ClassesPage() {
       {loading ? (
         <p className="text-slate-500">Loading classes...</p>
       ) : (
-        <div className="table-container"><table className="w-full">
-          <thead className="bg-blue-100">
+        <div className="table-container rounded-2xl border-2 border-violet-300 bg-white shadow-sm"><table className="min-w-[820px] w-full">
+          <thead className="bg-violet-100 text-violet-950">
             <tr>
-              <th className="p-3 text-left">Class ID</th>
-              <th className="p-3 text-left">Class Name</th>
-              <th className="p-3 text-left">Department</th>
-              <th className="p-3 text-left">Created</th>
-              <th className="p-3 text-left">Actions</th>
+              <th className="border-b-2 border-violet-300 p-3 text-left">Class ID</th>
+              <th className="border-b-2 border-violet-300 p-3 text-left">Class Name</th>
+              <th className="border-b-2 border-violet-300 p-3 text-left">Department</th>
+              <th className="border-b-2 border-violet-300 p-3 text-left">Created</th>
+              <th className="border-b-2 border-violet-300 p-3 text-left">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -139,20 +139,20 @@ export default function ClassesPage() {
                   (d) => d.departmentId === cls.departmentId
                 );
                 return (
-                  <tr key={cls.id} className="border-b hover:bg-slate-50">
-                    <td className="p-3 text-slate-500">{cls.classId || cls.id}</td>
-                    <td className="p-3">{cls.name}</td>
-                    <td className="p-3">
+                  <tr key={cls.id} className="border-b border-slate-200 hover:bg-violet-50/50">
+                    <td className="bg-slate-50 p-3 text-slate-500">{cls.classId || cls.id}</td>
+                    <td className="bg-white p-3 font-semibold text-slate-800">{cls.name}</td>
+                    <td className="bg-violet-50/30 p-3">
                       {relatedDept
                         ? `${relatedDept.departmentId} — ${relatedDept.name}`
                         : cls.departmentId || "—"}
                     </td>
-                    <td className="p-3">
+                    <td className="bg-white p-3 text-slate-600">
                       {cls.createdAt?.toDate
                         ? cls.createdAt.toDate().toLocaleString()
                         : "—"}
                     </td>
-                    <td className="p-3">
+                    <td className="bg-white p-3">
                       <button
                         onClick={() => handleDelete(cls.id)}
                         className="text-red-600 hover:text-red-800 flex items-center gap-1"

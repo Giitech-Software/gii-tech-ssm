@@ -204,7 +204,10 @@ export const submitSignupRequest = onCall({ region }, async (request) => {
   return { requestId: reference.id, status: "pending" };
 });
 
-export const fetchSignupOptions = onCall({ region }, async () => {
+// Callable functions normally handle CORS automatically. Keep it explicit so
+// browser preflight requests from local development and the deployed web app
+// are accepted after this function is deployed.
+export const fetchSignupOptions = onCall({ region, cors: true }, async () => {
   const db = getFirestore();
   const read = async (name: string) => (await db.collection(name).get()).docs.map((item) => ({ id: item.id, name: String(item.data().name || item.data().title || item.id), classId: String(item.data().classId || "") }));
   const [departments, subjects, classes, streams] = await Promise.all([read("departments"), read("subjects"), read("classes"), read("streams")]);

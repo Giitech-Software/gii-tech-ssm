@@ -77,21 +77,21 @@ const DepartmentsPage = () => {
       <div><p className="eyebrow">Academic operations</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Manage departments</h1><p className="mt-1 text-sm text-slate-500">Maintain departments and their responsible heads.</p></div>
 
       {/* Form */}
-      <form onSubmit={handleAddOrUpdate} className="surface p-4">
+      <form onSubmit={handleAddOrUpdate} className="rounded-2xl border-2 border-indigo-200 bg-indigo-50/30 p-4 shadow-sm">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Department Name"
-            className="input"
+            className="input border-2 border-slate-300 bg-white shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
           />
           <input
             type="text"
             value={head}
             onChange={(e) => setHead(e.target.value)}
             placeholder="Department Head"
-            className="input"
+            className="input border-2 border-slate-300 bg-white shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
           />
         </div>
         <button
@@ -116,22 +116,22 @@ const DepartmentsPage = () => {
       </form>
 
       {/* Table */}
-      <div className="table-container"><table className="min-w-full">
+      <div className="table-container rounded-2xl border-2 border-slate-300 bg-white shadow-sm"><table className="min-w-[720px]">
         <thead>
           <tr className="bg-slate-100 text-left">
-            <th className="p-2 border">ID</th>
-            <th className="p-2 border">Name</th>
-            <th className="p-2 border">Head</th>
-            <th className="p-2 border">Actions</th>
+            <th className="border-b-2 border-slate-300 bg-slate-100 p-2 text-xs uppercase tracking-wide text-slate-600">ID</th>
+            <th className="border-b-2 border-slate-300 bg-slate-100 p-2 text-xs uppercase tracking-wide text-slate-600">Name</th>
+            <th className="border-b-2 border-slate-300 bg-slate-100 p-2 text-xs uppercase tracking-wide text-slate-600">Head</th>
+            <th className="border-b-2 border-slate-300 bg-slate-100 p-2 text-xs uppercase tracking-wide text-slate-600">Actions</th>
           </tr>
         </thead>
         <tbody>
           {departments.map((dept) => (
-            <tr key={dept.id} className="border-t">
-              <td className="p-2 border text-slate-500 text-sm">{dept.id}</td>
-              <td className="p-2 border">{dept.name}</td>
-              <td className="p-2 border">{dept.head || "-"}</td>
-              <td className="p-2 border">
+            <tr key={dept.id} className="border-b border-slate-200 hover:bg-indigo-50/40">
+              <td className="bg-slate-50 p-2 text-sm text-slate-500">{dept.id}</td>
+              <td className="bg-white p-2 font-semibold text-slate-800">{dept.name}</td>
+              <td className="bg-indigo-50/30 p-2 text-slate-700">{dept.head || "-"}</td>
+              <td className="bg-white p-2">
                 <button
                   onClick={() => handleEdit(dept)}
                   className="text-blue-500 hover:underline mr-2"

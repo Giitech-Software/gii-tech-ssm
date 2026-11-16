@@ -102,7 +102,7 @@ export default function AssessmentManagementPage() {
       {message && <p className="border bg-white px-3 py-2 text-sm text-slate-700">{message}</p>}
 
       <section className="grid gap-5 xl:grid-cols-[340px_1fr]">
-        <form onSubmit={saveTerm} className="space-y-3 border bg-white p-4">
+        <form onSubmit={saveTerm} className="space-y-3 rounded-2xl border-2 border-sky-200 bg-sky-50/30 p-4 shadow-sm">
           <h2 className="flex items-center gap-2 font-semibold"><CalendarRange size={18} /> New Academic Term</h2>
           <input required value={termForm.name} onChange={(event) => setTermForm({ ...termForm, name: event.target.value })} placeholder="Term name" className="w-full rounded-md border px-3 py-2" />
           <input required value={termForm.academicYear} onChange={(event) => setTermForm({ ...termForm, academicYear: event.target.value })} placeholder="Academic year" className="w-full rounded-md border px-3 py-2" />
@@ -121,7 +121,7 @@ export default function AssessmentManagementPage() {
       </section>
 
       <section className="grid gap-5 xl:grid-cols-[340px_1fr]">
-        <form onSubmit={saveExam} className="space-y-3 border bg-white p-4">
+        <form onSubmit={saveExam} className="space-y-3 rounded-2xl border-2 border-orange-200 bg-orange-50/30 p-4 shadow-sm">
           <h2 className="flex items-center gap-2 font-semibold"><ClipboardCheck size={18} /> New Exam Window</h2>
           <input required value={examForm.name} onChange={(event) => setExamForm({ ...examForm, name: event.target.value })} placeholder="Exam name" className="w-full rounded-md border px-3 py-2" />
           <select required value={examForm.classId} onChange={(event) => setExamForm({ ...examForm, classId: event.target.value })} className="w-full rounded-md border px-3 py-2"><option value="">Select class</option>{classes.map((item) => <option key={item.id} value={item.classId || item.id}>{item.name || item.id}</option>)}</select>

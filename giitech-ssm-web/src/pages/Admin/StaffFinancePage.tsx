@@ -2,7 +2,7 @@
 import { Banknote, Search } from "lucide-react";
 import { fetchStaffDirectory, type StaffDirectoryRecord } from "../../services/DirectoryService";
 import { createStaffPayroll, fetchStaffFinance, type StaffFinanceData } from "../../services/StaffFinanceService";
-const input = "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm";
+const input = "w-full rounded-lg border-2 border-slate-400 bg-white px-3 py-2.5 text-sm";
 type Form = { period: string; gross: string; deductions: string; taxDeduction: string; welfareDeduction: string; ssnitDeduction: string; tin: string; ssnitNumber: string };
 const initialForm: Form = { period: "", gross: "", deductions: "", taxDeduction: "", welfareDeduction: "", ssnitDeduction: "", tin: "", ssnitNumber: "" };
 export default function StaffFinancePage() {

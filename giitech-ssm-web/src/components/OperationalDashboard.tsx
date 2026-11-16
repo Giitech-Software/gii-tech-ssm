@@ -128,14 +128,14 @@ export default function OperationalDashboard({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-r from-primary via-blue-800 to-accent1 p-5 text-white shadow-lg shadow-blue-900/10 sm:p-6">
+      <header className="flex flex-wrap items-start justify-between gap-4 rounded-2xl bg-primary p-7 text-white shadow-lg">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-100">ASTEM-SSM</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-100">ASTEM-SSM</p>
           <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{title}</h1>
-          <p className="mt-2 max-w-2xl text-sm text-blue-100">{subtitle}</p>
+          <p className="mt-2 max-w-2xl text-sm text-teal-100">{subtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-xs text-blue-100">
+          <span className="text-xs text-teal-100">
             Updated {metrics.generatedAt.toLocaleTimeString()}
           </span>
           <button
@@ -148,7 +148,7 @@ export default function OperationalDashboard({
           >
             <RefreshCw className={loading ? "animate-spin" : ""} size={16} />
           </button>
-          <button disabled={syncing} onClick={() => void syncEscalations()} type="button" className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white px-3 py-2 text-sm font-semibold text-primary transition hover:bg-blue-50 disabled:opacity-60">
+          <button disabled={syncing} onClick={() => void syncEscalations()} type="button" className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white px-3 py-2 text-sm font-semibold text-teal-800 transition hover:bg-teal-50 disabled:opacity-60">
             <Bell size={15} />
             {syncing ? "Syncing..." : "Sync alerts"}
           </button>
@@ -163,7 +163,7 @@ export default function OperationalDashboard({
           {error}
         </div>
       )}
-      {syncMessage && <div className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-medium text-primary">{syncMessage}</div>}
+      {syncMessage && <div className="rounded-lg border border-teal-200 bg-teal-50 px-4 py-3 text-sm font-medium text-teal-800">{syncMessage}</div>}
 
       <section aria-label="Key metrics">
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">

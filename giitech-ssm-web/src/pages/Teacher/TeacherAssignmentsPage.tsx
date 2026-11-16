@@ -220,7 +220,7 @@ const TeacherAssignmentsPage: React.FC = () => {
     }`;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="teacher-assignments-page mx-auto max-w-7xl space-y-6">
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-black tracking-tight text-dark flex items-center gap-2">
@@ -232,7 +232,7 @@ const TeacherAssignmentsPage: React.FC = () => {
       </div>
 
       {/* Create Assignment */}
-      <div className="surface p-5 sm:p-6">
+      <div className="teacher-assignment-create surface p-5 sm:p-6">
         <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
           <PlusCircle className="text-green-500" /> Create Tests / Assignments
         </h2>
@@ -450,7 +450,7 @@ const TeacherAssignmentsPage: React.FC = () => {
       {editingDraft && <div className="mb-8 rounded-2xl border-2 border-primary/20 bg-blue-50 p-6"><div className="flex items-center justify-between"><div><h2 className="text-xl font-bold text-slate-900">Edit assignment</h2><p className="text-sm text-slate-600">Update instructions and questions before saving.</p></div><button type="button" onClick={() => { setEditingDraft(null); setEditingId(null); }} className="rounded-lg border bg-white px-4 py-3 text-sm font-semibold">Cancel</button></div><input className="mt-5 w-full rounded-lg border p-4 text-base" placeholder="Assignment title" value={editingDraft.title} onChange={event => setEditingDraft({ ...editingDraft, title: event.target.value })} /><textarea className="mt-4 min-h-32 w-full rounded-lg border p-4 text-base leading-6" rows={5} placeholder="Instructions / description" value={editingDraft.description} onChange={event => setEditingDraft({ ...editingDraft, description: event.target.value })} />{(editingDraft.questions || []).map((question, index) => <div key={index} className="mt-4 rounded-lg border bg-white p-5"><p className="mb-3 text-base font-bold text-slate-700">Question {index + 1}</p><textarea className="min-h-24 w-full rounded border p-4 text-base leading-6" rows={3} value={question.question} placeholder="Question text" onChange={event => updateEditingQuestion(index, { question: event.target.value })} /><input className="mt-3 w-full rounded border p-4 text-base" value={question.answer} placeholder="Correct answer" onChange={event => updateEditingQuestion(index, { answer: event.target.value })} />{question.options?.map((option, optionIndex) => <input key={optionIndex} className="mt-3 w-full rounded border p-4 text-base" value={option} placeholder={`Option ${optionIndex + 1}`} onChange={event => updateEditingQuestion(index, { options: question.options?.map((item, position) => position === optionIndex ? event.target.value : item) })} />)}</div>)}<button type="button" onClick={() => setEditingDraft({ ...editingDraft, questions: [...(editingDraft.questions || []), { question: "", answer: "", options: ["", "", "", ""], questionType: "multiple-choice", number: (editingDraft.questions || []).length + 1 }] })} className="mt-5 w-full rounded-lg border-2 border-dashed border-primary px-4 py-4 text-base font-bold text-primary">+ Add Question</button><button type="button" onClick={() => void handleSaveEdit(editingDraft)} className="mt-5 rounded-lg bg-primary px-6 py-4 text-base font-bold text-white">Save assignment changes</button></div>}
 
       {/* Assignment List */}
-      <div className="surface overflow-hidden">
+      <div className="teacher-assignment-list surface overflow-hidden">
         <div className="p-4 border-b flex items-center gap-2">
           <CalendarDays className="text-blue-500" />
           <h2 className="text-lg font-semibold text-slate-800">

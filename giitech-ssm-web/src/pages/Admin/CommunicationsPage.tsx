@@ -114,9 +114,9 @@ export default function CommunicationsPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="communications-page space-y-5">
       <div><p className="eyebrow">School operations</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Communications</h1><p className="mt-1 text-sm text-slate-500">Publish school notices and maintain the academic calendar.</p></div>
-      <div className="flex border-b"><Tab active={tab === "announcements"} onClick={() => setTab("announcements")} icon={<Megaphone size={16} />} label="Announcements" /><Tab active={tab === "calendar"} onClick={() => setTab("calendar")} icon={<CalendarPlus size={16} />} label="Calendar" /></div>
+      <div className="flex rounded-xl border-2 border-rose-200 bg-rose-50/40 p-1"><Tab active={tab === "announcements"} onClick={() => setTab("announcements")} icon={<Megaphone size={16} />} label="Announcements" /><Tab active={tab === "calendar"} onClick={() => setTab("calendar")} icon={<CalendarPlus size={16} />} label="Calendar" /></div>
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       {tab === "announcements" ? (
         <div className="grid gap-6 xl:grid-cols-[360px_1fr]">

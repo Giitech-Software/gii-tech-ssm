@@ -21,7 +21,7 @@ export function ParentPageShell({
         <Pressable className="btn-secondary mb-5 self-start" onPress={router.back}>
           <Text className="text-sm font-bold text-primary">‹  Back to dashboard</Text>
         </Pressable>
-        <TenantIdentityCard /><View className="rounded-3xl border border-blue-900 bg-primary p-6 shadow-lg shadow-blue-900/20">
+        <TenantIdentityCard /><View className="rounded-3xl border border-blue-800 bg-blue-700 p-6 shadow-lg shadow-blue-950/30">
           <Text className="text-xs font-bold uppercase tracking-widest text-sky-200">
             Parent dashboard
           </Text>

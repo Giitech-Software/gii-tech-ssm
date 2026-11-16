@@ -58,6 +58,7 @@ import StaffAttendancePage from "./pages/Staff/StaffAttendancePage";
 import StaffQrVerificationPage from "./pages/Staff/StaffQrVerificationPage";
 import StaffAttendanceInspectionPage from "./pages/Staff/StaffAttendanceInspectionPage";
 import StaffFaceVerificationPage from "./pages/Staff/StaffFaceVerificationPage";
+import StaffAttendanceDayGate from "./components/StaffAttendanceDayGate";
 import StaffAttendanceReportPage from "./pages/Admin/StaffAttendanceReportPage";
 import QrAttendancePage from "./pages/Shared/QrAttendancePage";
 import StudentQrIdentityPage from "./pages/Admin/StudentQrIdentityPage";
@@ -189,8 +190,8 @@ export default function App() {
             </Route>
 
             <Route element={<RoleProtectedRoute allowedRoles={["staff", "teacher"]} />}>
-              <Route path="staff/qr-attendance" element={<StaffQrVerificationPage />} />
-              <Route path="staff/face-attendance" element={<StaffFaceVerificationPage />} />
+              <Route path="staff/qr-attendance" element={<StaffAttendanceDayGate><StaffQrVerificationPage /></StaffAttendanceDayGate>} />
+              <Route path="staff/face-attendance" element={<StaffAttendanceDayGate><StaffFaceVerificationPage /></StaffAttendanceDayGate>} />
               <Route path="staff/attendance-inspection" element={<StaffAttendanceInspectionPage />} />
             </Route>
 
@@ -199,7 +200,7 @@ export default function App() {
               <Route path="staff/attendance" element={<StaffAttendancePage />} />
               <Route path="staff/messages" element={<TeacherMessagesPage />} />
               <Route path="staff/finance" element={<StaffFinanceSelfServicePage />} />
-              <Route path="staff/attendance-capture" element={<StaffAttendanceReportPage />} />
+              <Route path="staff/attendance-capture" element={<StaffAttendanceDayGate><StaffAttendancePage /></StaffAttendanceDayGate>} />
               <Route path="staff/payslips" element={<StaffPayslipsPage />} />
             </Route>
 
@@ -216,7 +217,7 @@ export default function App() {
               <Route path="admin/students" element={<StudentsDirectoryPage />} />
               <Route path="admin/staff" element={<StaffDirectoryPage />} />
               <Route path="admin/staff-payroll-print" element={<StaffPayrollPrintPage />} />
-              <Route path="admin/create-staff" element={<Signup />} />
+              <Route path="admin/create-staff" element={<Signup initialRole="staff" />} />
               <Route path="admin/staff-attendance" element={<StaffAttendanceReportPage />} />
               <Route path="admin/attendance" element={<Navigate to="/admin/student-attendance" replace />} />
               <Route path="admin/student-attendance" element={<AttendanceWorkspacePage section="student" />} />
@@ -277,6 +278,7 @@ export default function App() {
               <Route path="teacher/submissions" element={<TeacherViewSubmissionsPage />} />
               <Route path="teacher/grades" element={<TeacherGradesPage />} />
               <Route path="teacher/exam-grades" element={<TeacherExamGradesPage />} />
+              <Route path="teacher/gradebook" element={<TeacherGradesPage />} />
               <Route path="teacher/grade-summary" element={<GradeSummaryReportPage />} />
               <Route path="teacher/attendance" element={<TeacherAttendancePage />} />
             <Route path="teacher/my-attendance" element={<Navigate to="/my-attendance" replace />} />

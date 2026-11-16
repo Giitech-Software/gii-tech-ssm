@@ -110,7 +110,7 @@ const GradeSummaryReportPage: React.FC = () => {
       </div>
 
       {/* Controls */}
-      <div className="surface flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center">
+      <div className="grade-summary-report-controls surface flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
           <label className="font-medium text-slate-700">Group by:</label>
           <select
@@ -148,7 +148,7 @@ const GradeSummaryReportPage: React.FC = () => {
       {/* Chart */}
       <div
         ref={chartRef}
-        className="surface p-5 sm:p-6"
+        className="grade-summary-report-chart surface p-5 sm:p-6"
       >
         {loading ? (
           <div className="text-center text-slate-500">Loading data...</div>

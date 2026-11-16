@@ -1,4 +1,5 @@
-import { collection, doc, getDocs, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
+import { getAuth } from "firebase/auth";
 import type { DocumentData, QuerySnapshot } from "firebase/firestore";
 import { db } from "../firebaseConfig";
 import { TENANT_ID } from "../config/tenant";
@@ -61,9 +62,36 @@ export async function fetchStudentDirectory(): Promise<StudentDirectoryRecord[]>
 }
 
 export async function fetchStaffDirectory(): Promise<StaffDirectoryRecord[]> {
-  const [teachers, staff] = await Promise.all([getDocs(query(collection(db, "teachers"), where("tenantId", "==", TENANT_ID))), getDocs(query(collection(db, "staff"), where("tenantId", "==", TENANT_ID)))]);
-  const records = [...mapDocs<StaffDirectoryRecord>(teachers).map(item => ({ ...item, collectionName: "teachers" as const })), ...mapDocs<StaffDirectoryRecord>(staff).map(item => ({ ...item, collectionName: "staff" as const, teacherId: item.teacherId || item.staffId || item.id }))];
+  const [teachersResult, staffResult] = await Promise.allSettled([getDocs(query(collection(db, "teachers"), where("tenantId", "==", TENANT_ID))), getDocs(query(collection(db, "staff"), where("tenantId", "==", TENANT_ID)))]);
+  const records = [
+    ...(teachersResult.status === "fulfilled" ? mapDocs<StaffDirectoryRecord>(teachersResult.value).map(item => ({ ...item, collectionName: "teachers" as const })) : []),
+    ...(staffResult.status === "fulfilled" ? mapDocs<StaffDirectoryRecord>(staffResult.value).map(item => ({ ...item, collectionName: "staff" as const, teacherId: item.teacherId || item.staffId || item.id })) : []),
+  ];
+  if (!records.length) {
+    let users;
+    try {
+      users = await getDocs(query(collection(db, "users"), where("tenantId", "==", TENANT_ID)));
+    } catch (error) {
+      const uid = getAuth().currentUser?.uid;
+      const profile = uid ? (await getDoc(doc(db, "users", uid))).data() : undefined;
+      if (!profile?.tenantId) {
+        throw new Error(`Your account is missing a tenant assignment. Ask a super administrator to set tenantId to ${TENANT_ID} on your users/${uid || "<uid>"} profile.`);
+      }
+      if (!isAdministratorRole(profile.role) && profile.attendanceRecorderEnabled !== true) {
+        throw new Error(`This account does not have staff attendance recording permission. Ask an administrator to enable it on this profile.`);
+      }
+      if (profile.tenantId !== TENANT_ID) {
+        throw new Error(`This account belongs to tenant "${String(profile.tenantId)}", but this app is configured for "${TENANT_ID}".`);
+      }
+      throw error;
+    }
+    records.push(...mapDocs<StaffDirectoryRecord>(users).filter(item => ["teacher", "staff"].includes(String((item as StaffDirectoryRecord & { role?: string }).role || "").toLowerCase())).map(item => ({ ...item, id: item.userId || item.id, userId: item.userId || item.id, collectionName: "staff" as const, teacherId: item.teacherId || item.staffId || item.id })));
+  }
   return [...new Map(records.map(item => [item.userId || item.id, item])).values()].filter(item => item.status !== "archived");
+}
+
+function isAdministratorRole(role: unknown) {
+  return ["admin", "superadmin"].includes(String(role || "").toLowerCase());
 }
 
 export async function fetchAcademicOptions() {
@@ -125,8 +153,17 @@ export async function updateStaffProfile(
   delete profile.id;
   const collectionName = profile.collectionName || "teachers";
   delete profile.collectionName;
-  const userId = profile.userId;
+  let userId = profile.userId;
   await updateDoc(doc(db, collectionName, id), { ...profile, updatedAt: serverTimestamp() });
+  if (!userId && Object.prototype.hasOwnProperty.call(profile, "attendanceRecorderEnabled") && profile.email) {
+    const users = await getDocs(query(collection(db, "users"), where("tenantId", "==", TENANT_ID)));
+    const identifiers = [profile.email, profile.staffId, profile.teacherId, id].filter(Boolean).map(value => String(value).toLowerCase());
+    const match = users.docs.find(item => {
+      const data = item.data();
+      return [item.id, data.email, data.staffId, data.teacherId, data.id].filter(Boolean).some(value => identifiers.includes(String(value).toLowerCase()));
+    });
+    userId = match?.id;
+  }
   if (userId && Object.prototype.hasOwnProperty.call(profile, "attendanceRecorderEnabled")) {
     await updateDoc(doc(db, "users", String(userId)), { attendanceRecorderEnabled: profile.attendanceRecorderEnabled, updatedAt: serverTimestamp() });
   }

@@ -116,6 +116,18 @@ export async function submitSignupRequest(input: { role: "parent" | "teacher" | 
   return (await call(input)).data;
 }
 
+export type SignupOptions = {
+  departments: { id: string; name: string }[];
+  subjects: { id: string; name: string }[];
+  classes: { id: string; name: string }[];
+  streams: { id: string; name: string; classId: string }[];
+};
+
+export async function fetchSignupOptions(schoolCode: string) {
+  const call = httpsCallable<{ schoolCode: string }, SignupOptions>(functions, "fetchSignupOptions");
+  return (await call({ schoolCode })).data;
+}
+
 export async function fetchSignupRequests() {
   const call = httpsCallable<void, { requests: SignupRequest[] }>(functions, "fetchSignupRequests");
   return (await call()).data.requests;

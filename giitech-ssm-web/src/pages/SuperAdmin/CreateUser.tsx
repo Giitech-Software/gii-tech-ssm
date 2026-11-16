@@ -21,7 +21,7 @@ interface SubjectItem {
 }
 interface DepartmentItem { id: string; name: string; }
 
-export default function Signup() {
+export default function Signup({ initialRole = "student" }: { initialRole?: string }) {
   const { signup, role: currentRole } = useAuth();
 
   // Base fields
@@ -29,13 +29,17 @@ export default function Signup() {
   const [displayName, setDisplayName] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("student");
+  const [role, setRole] = useState(initialRole);
 
   // Dynamic selections
   const [selectedClass, setSelectedClass] = useState("");
   const [selectedStream, setSelectedStream] = useState("");
   const [selectedSubject, setSelectedSubject] = useState("");
   const [selectedDepartment, setSelectedDepartment] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
+  const [birthPlace, setBirthPlace] = useState("");
+  const [bulkRows, setBulkRows] = useState("");
+  const [bulkMessage, setBulkMessage] = useState("");
 
   // Firestore data
   const [classes, setClasses] = useState<ClassItem[]>([]);
@@ -91,8 +95,8 @@ export default function Signup() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (currentRole !== "superadmin" && !(currentRole === "admin" && role === "student")) {
-      setError("Administrators can create staff accounts. Super Admin access is required for other account types.");
+    if (currentRole !== "superadmin" && !(currentRole === "admin" && role !== "student")) {
+      setError("You do not have permission to create this account type.");
       return;
     }
 
@@ -107,6 +111,8 @@ export default function Signup() {
         extraData.classId = selectedClass || "";
         extraData.stream = selectedStream || "";
         extraData.departmentId = selectedDepartment || "";
+        extraData.dateOfBirth = dateOfBirth.trim();
+        extraData.birthPlace = birthPlace.trim();
       } else if (role === "teacher") {
         extraData.subjectId = selectedSubject || "";
         extraData.departmentId = selectedDepartment || "";
@@ -124,11 +130,13 @@ export default function Signup() {
       setDisplayName("");
       setPhone("");
       setPassword("");
-      setRole("student");
+      setRole(initialRole);
       setSelectedClass("");
       setSelectedStream("");
       setSelectedSubject("");
       setSelectedDepartment("");
+      setDateOfBirth("");
+      setBirthPlace("");
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -136,9 +144,27 @@ export default function Signup() {
     }
   };
 
+  const importStudents = async () => {
+    const rows = bulkRows.split(/\r?\n/).map((row) => row.trim()).filter(Boolean);
+    if (!rows.length) return setBulkMessage("Paste at least one student row first.");
+    setLoading(true); setError(""); setBulkMessage("");
+    let created = 0;
+    try {
+      for (const row of rows) {
+        const [name, passwordValue, studentId, dob, place] = row.split(",").map((value) => value.trim());
+        if (!name || !passwordValue || passwordValue.length < 6) throw new Error("Each row requires name and a password of at least 6 characters.");
+        await signup(studentId || "", passwordValue, "student", name, { classId: selectedClass, stream: selectedStream, departmentId: selectedDepartment, dateOfBirth: dob || "", birthPlace: place || "" });
+        created += 1;
+      }
+      setBulkRows(""); setBulkMessage(`${created} student account${created === 1 ? "" : "s"} created successfully.`);
+    } catch (value) {
+      setBulkMessage(`${created} created. Import stopped: ${value instanceof Error ? value.message : "Unable to create the next student."}`);
+    } finally { setLoading(false); }
+  };
+
   return (
     <div className="flex min-h-full items-center justify-center bg-gradient-to-br from-blue-50 via-white to-sky-50 px-4 py-8">
-      <div className="w-full max-w-md rounded-2xl border border-blue-100 bg-white p-8 shadow-xl shadow-blue-900/10">
+      <div className={`create-user-page w-full max-w-4xl rounded-2xl border-2 bg-white p-8 shadow-xl shadow-blue-900/10 ${role === "staff" ? "create-staff-page" : "border-sky-200"}`}>
         <h1 className="text-2xl font-bold text-primary text-center mb-6">
           {role === "student" ? "Create Student" : role === "staff" ? "Create Staff" : "Create New User"}
         </h1>
@@ -153,7 +179,7 @@ export default function Signup() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="grid gap-4 md:grid-cols-2">
           {/* ID */}
           <div>
             <label className="block text-sm font-medium text-dark mb-1">User ID</label>
@@ -161,7 +187,7 @@ export default function Signup() {
               type="text"
               value={id}
               onChange={(e) => setId(e.target.value)}
-              className="w-full rounded-md border border-neutral px-3 py-2 focus:border-primary focus:outline-none"
+              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-blue-100"
               placeholder="Leave blank to auto-generate"
             />
           </div>
@@ -174,7 +200,7 @@ export default function Signup() {
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               required
-              className="w-full rounded-md border border-neutral px-3 py-2 focus:border-primary focus:outline-none"
+              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-blue-100"
               placeholder="e.g. John Doe"
             />
           </div>
@@ -188,7 +214,7 @@ export default function Signup() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full rounded-md border border-neutral px-3 py-2 pr-11 focus:border-primary focus:outline-none"
+                className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 pr-11 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-blue-100"
                 placeholder="Enter password"
               />
               <button
@@ -205,7 +231,7 @@ export default function Signup() {
 
           {(role === "teacher" || role === "staff") && <div>
             <label className="block text-sm font-medium text-dark mb-1">Phone number</label>
-            <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required={role === "staff"} className="w-full rounded-md border border-neutral px-3 py-2 focus:border-primary focus:outline-none" placeholder="e.g. 024 000 0000" />
+            <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required={role === "staff"} className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-blue-100" placeholder="e.g. 024 000 0000" />
             {role === "staff" && <p className="mt-1 text-xs text-slate-500">Used for bulk SMS and WhatsApp communication.</p>}
           </div>}
 
@@ -215,10 +241,14 @@ export default function Signup() {
             <select
               value={role}
               onChange={(e) => setRole(e.target.value)}
-              className="w-full rounded-md border border-neutral px-3 py-2 focus:border-primary focus:outline-none"
+              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-blue-100"
             >
-              <option value="student">Student</option>
-              {currentRole === "superadmin" && <><option value="parent">Parent</option><option value="teacher">Teacher</option><option value="admin">Admin</option><option value="staff">Non-Teaching Staff</option></>}
+              {initialRole === "student" ? <option value="student">Student</option> : <>
+                <option value="parent">Parent</option>
+                <option value="teacher">Teacher</option>
+                <option value="admin">Admin</option>
+                <option value="staff">Non-Teaching Staff</option>
+              </>}
             </select>
           </div>
 
@@ -231,7 +261,7 @@ export default function Signup() {
                 <select
                   value={selectedClass}
                   onChange={(e) => setSelectedClass(e.target.value)}
-                  className="w-full rounded-md border border-neutral px-3 py-2 focus:border-primary focus:outline-none"
+                  className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-blue-100"
                 >
                   <option value="">Select Class</option>
                   {classes.length > 0 ? (
@@ -244,6 +274,15 @@ export default function Signup() {
                     <option disabled>No classes found</option>
                   )}
                 </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-dark mb-1">Date of birth</label>
+                <input type="date" value={dateOfBirth} onChange={(e) => setDateOfBirth(e.target.value)} required className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-blue-100" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-dark mb-1">Birth place</label>
+                <input type="text" value={birthPlace} onChange={(e) => setBirthPlace(e.target.value)} placeholder="Town or city of birth" className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-blue-100" />
               </div>
 
               {/* Stream */}
@@ -302,11 +341,19 @@ export default function Signup() {
             </div>
           )}
 
+          {role === "student" && (currentRole === "admin" || currentRole === "superadmin") && <div className="create-student-import rounded-xl border-2 border-sky-300 bg-sky-50 p-4 md:col-span-2">
+            <h2 className="font-semibold text-slate-900">Bulk student import</h2>
+            <p className="mt-1 text-xs leading-5 text-slate-600">One student per line: Name, temporary password, student ID, date of birth (YYYY-MM-DD), birth place. The selected class, stream, and department above are applied to every row.</p>
+            <textarea value={bulkRows} onChange={(e) => setBulkRows(e.target.value)} rows={4} placeholder="Ama Mensah, welcome1, STU001, 2016-04-12, Kumasi" className="mt-3 w-full rounded-md border border-blue-200 bg-white px-3 py-2 text-sm" />
+            {bulkMessage && <p className="mt-2 text-xs font-semibold text-primary">{bulkMessage}</p>}
+            <button type="button" onClick={() => void importStudents()} disabled={loading} className="mt-3 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{loading ? "Importing..." : "Import students"}</button>
+          </div>}
+
           {/* Submit */}
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-secondary text-dark py-2 rounded-md font-semibold hover:bg-accent2 transition disabled:opacity-50"
+            className="w-full rounded-md bg-secondary py-3 font-semibold text-dark transition hover:bg-accent2 disabled:opacity-50 md:col-span-2"
           >
             {loading ? "Creating..." : "Create Account"}
           </button>

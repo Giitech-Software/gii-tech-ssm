@@ -108,9 +108,9 @@ export default function AdminFinancePage() {
       <StudentDataState error={error} loading={loading} offline={offline} onRefresh={load} />
       {!!message && <Text className="status-success mt-4 text-sm font-semibold">{message}</Text>}
       <View className="mt-5 flex-row flex-wrap justify-between">
-        <SummaryCard label="Charged" value={currency(totals.charged)} />
-        <SummaryCard label="Collected" value={currency(totals.paid)} />
-        <SummaryCard label="Outstanding" value={currency(totals.balance)} />
+        <SummaryCard label="Charged" value={currency(totals.charged)} color="#2563EB" />
+        <SummaryCard label="Collected" value={currency(totals.paid)} color="#10B981" />
+        <SummaryCard label="Outstanding" value={currency(totals.balance)} color="#F59E0B" />
       </View>
       <TextInput autoCapitalize="none" className="input mt-5 text-base" onChangeText={setSearch} placeholder="Search student name or ID" placeholderTextColor="#94a3b8" value={search} />
       <Text className="mt-5 text-xs font-bold uppercase tracking-widest text-slate-500">Select student</Text>
@@ -131,7 +131,7 @@ function LedgerWorkspace({ academicYear, chargeAmount, description, method, paym
     <View className="mt-4 rounded-2xl border border-slate-300 bg-white p-5 shadow-sm"><Text className="text-lg font-extrabold text-slate-900">Record payment</Text><TextInput className={inputClass} keyboardType="decimal-pad" onChangeText={setPaymentAmount} placeholder="Amount in GHS" placeholderTextColor="#94a3b8" value={paymentAmount} /><OptionRow options={methods} selected={method} setSelected={(value) => setMethod(value as PaymentMethod)} /><TextInput className="mt-1 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base text-slate-900" onChangeText={setReference} placeholder="Reference (optional)" placeholderTextColor="#94a3b8" value={reference} /><ActionButton label="Record payment" onPress={addPayment} saving={saving} /></View><History title="Charges">{selectedCharges.map((item) => <HistoryItem amount={item.amount} key={item.id} label={item.description} meta={`${item.term} | ${item.academicYear}`} pending={item.pending} />)}</History><History title="Payments">{selectedPayments.map((item) => <HistoryItem amount={item.amount} key={item.id} label={item.receiptNumber} meta={`${item.paymentMethod} | ${item.term}`} pending={item.pending} />)}</History></View>;
 }
 
-function SummaryCard({ label, value }: { label: string; value: string }) { return <View className="surface mb-2 w-[32%] p-3"><Text className="text-[10px] font-bold uppercase text-slate-500">{label}</Text><Text className="mt-2 text-sm font-black text-slate-900">{value}</Text></View>; }
+function SummaryCard({ label, value, color }: { label: string; value: string; color: string }) { return <View className="surface surface-hover mb-2 w-[32%] rounded-l-xl border border-l-4 border-slate-200 bg-white p-3" style={{ borderLeftColor: color }}><View className="h-2 w-8 rounded-full" style={{ backgroundColor: color }} /><Text className="mt-2 text-[10px] font-bold uppercase text-slate-500">{label}</Text><Text className="mt-2 text-sm font-black text-slate-900">{value}</Text></View>; }
 function OptionRow({ options, selected, setSelected }: { options: readonly string[]; selected: string; setSelected: (value: string) => void }) { return <View className="mt-3 flex-row flex-wrap">{options.map((item) => <Pressable className={`mb-2 mr-2 rounded-full px-3 py-3 ${selected === item ? "bg-primary" : "bg-slate-100"}`} key={item} onPress={() => setSelected(item)}><Text className={`text-xs font-bold capitalize ${selected === item ? "text-white" : "text-slate-700"}`}>{item}</Text></Pressable>)}</View>; }
 function ActionButton({ label, onPress, saving }: { label: string; onPress: () => void; saving: boolean }) { return <Pressable className="btn-primary mt-3" disabled={saving} onPress={onPress}><Text className="text-sm font-bold text-white">{saving ? "Saving..." : label}</Text></Pressable>; }
 function History({ title, children }: { title: string; children: React.ReactNode }) { return <View className="surface mt-4 p-5"><Text className="text-lg font-extrabold text-slate-900">{title}</Text>{children}</View>; }

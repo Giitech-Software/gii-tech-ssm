@@ -74,9 +74,9 @@ export default function ParentFeesPage() {
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       {paymentMessage && <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{paymentMessage}</p>}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-        <Summary icon={<WalletCards size={18} />} label="Total Charged" value={currency(summaries.reduce((sum, item) => sum + item.charged, 0))} />
-        <Summary icon={<Banknote size={18} />} label="Total Paid" value={currency(summaries.reduce((sum, item) => sum + item.paid, 0))} />
-        <Summary icon={<ReceiptText size={18} />} label="Outstanding" value={currency(summaries.reduce((sum, item) => sum + item.balance, 0))} />
+        <Summary tone="blue" icon={<WalletCards size={18} />} label="Total Charged" value={currency(summaries.reduce((sum, item) => sum + item.charged, 0))} />
+        <Summary tone="emerald" icon={<Banknote size={18} />} label="Total Paid" value={currency(summaries.reduce((sum, item) => sum + item.paid, 0))} />
+        <Summary tone="amber" icon={<ReceiptText size={18} />} label="Outstanding" value={currency(summaries.reduce((sum, item) => sum + item.balance, 0))} />
       </div>
       <div className="grid gap-5 xl:grid-cols-2">
         <section className="border bg-white"><h2 className="border-b px-4 py-3 font-semibold">Ward Balances</h2><div className="divide-y">{summaries.map((item) => <div key={item.studentId} className="flex items-center justify-between gap-3 px-4 py-3"><div><p className="font-medium">{item.studentName}</p><p className="text-xs text-slate-500">{item.studentId}</p></div><div className="text-right text-sm"><p>Paid: <span className="text-green-700">{currency(item.paid)}</span></p><p>Balance: <span className="font-semibold text-red-700">{currency(item.balance)}</span></p></div></div>)}{!summaries.length && <Empty />}</div></section>
@@ -88,5 +88,12 @@ export default function ParentFeesPage() {
   );
 }
 
-function Summary({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) { return <div className="surface p-4"><div className="flex items-center gap-2 text-slate-500">{icon}<span className="text-xs font-bold uppercase tracking-wide">{label}</span></div><p className="mt-2 text-xl font-bold text-slate-900">{value}</p></div>; }
+function Summary({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: string; tone: "blue" | "emerald" | "amber" }) {
+  const styles = {
+    blue: { border: "#2563eb", icon: "#2563eb", background: "#eff6ff" },
+    emerald: { border: "#059669", icon: "#059669", background: "#ecfdf5" },
+    amber: { border: "#d97706", icon: "#d97706", background: "#fffbeb" },
+  }[tone];
+  return <div className="surface rounded-xl border border-slate-200 border-l-4 bg-white p-4 shadow-sm transition-shadow hover:shadow-md" style={{ borderLeftColor: styles.border }}><div className="flex items-center gap-2" style={{ color: styles.icon }}><span className="flex h-9 w-9 items-center justify-center rounded-xl" style={{ backgroundColor: styles.background }}>{icon}</span><span className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</span></div><p className="mt-3 text-xl font-bold text-slate-900">{value}</p></div>;
+}
 function Empty() { return <p className="px-4 py-6 text-sm text-slate-500">No records yet.</p>; }

@@ -46,12 +46,15 @@ export default function StaffDirectoryPage() {
 
   const filteredStaff = useMemo(() => {
     const term = query.trim().toLowerCase();
+    const selectedDepartment = departments.find((item) => item.id === departmentId);
+    const selectedDepartmentValues = new Set([departmentId.trim().toLowerCase(), selectedDepartment?.id?.trim().toLowerCase(), selectedDepartment?.name?.trim().toLowerCase()].filter(Boolean));
     return staff.filter((member) => {
-      const memberDepartment = member.departmentId || member.department;
+      const memberDepartmentValues = [member.departmentId, member.department].filter(Boolean).map((value) => String(value).trim().toLowerCase());
       const matchesTerm = !term || member.displayName?.toLowerCase().includes(term) || member.teacherId?.toLowerCase().includes(term) || member.email?.toLowerCase().includes(term);
-      return matchesTerm && (!departmentId || memberDepartment === departmentId) && (!status || statusOf(member) === status);
+      const matchesDepartment = !departmentId || memberDepartmentValues.some((value) => selectedDepartmentValues.has(value));
+      return matchesTerm && matchesDepartment && (!status || statusOf(member) === status);
     });
-  }, [departmentId, query, staff, status]);
+  }, [departmentId, departments, query, staff, status]);
 
   const saveStaff = async () => {
     if (!editing) return;
@@ -82,21 +85,21 @@ export default function StaffDirectoryPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="staff-directory-page space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div><p className="eyebrow">Academic operations</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Staff directory</h1><p className="mt-1 text-sm text-slate-500">Maintain teaching staff profiles and assignments.</p></div>
         {role === "superadmin" && <Link to="/superadmin/create-user" className="btn-primary"><UserPlus size={17} /> Add Staff</Link>}
       </div>
-      <div className="surface grid gap-3 p-4 md:grid-cols-3">
+      <div className="staff-directory-filters grid gap-3 rounded-2xl border-2 border-violet-200 bg-violet-50/30 p-4 shadow-sm md:grid-cols-3">
         <label className="relative"><Search className="absolute left-3 top-3 text-slate-400" size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, ID, or email" className="input pl-9" /></label>
         <select value={departmentId} onChange={(event) => setDepartmentId(event.target.value)} className="rounded-md border px-3 py-2 text-sm"><option value="">All departments</option>{departments.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
         <select value={status} onChange={(event) => setStatus(event.target.value)} className="rounded-md border px-3 py-2 text-sm"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="archived">Archived</option></select>
       </div>
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
-      <div className="table-container">
-        <table className="min-w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Staff Member</th><th className="px-4 py-3">Department</th><th className="px-4 py-3">Subject</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Actions</th></tr></thead>
-          <tbody className="divide-y">
-            {!loading && filteredStaff.map((member) => <tr key={member.id} className="hover:bg-slate-50"><td className="px-4 py-3"><p className="font-medium text-slate-900">{member.displayName}</p><p className="text-xs text-slate-500">{member.teacherId || member.id} | {member.email || "No email"}</p></td><td className="px-4 py-3">{departmentName(member)}</td><td className="px-4 py-3 text-slate-600">{member.subject || member.subjectId || "-"}</td><td className="px-4 py-3"><span className={`rounded-full px-2 py-1 text-xs font-medium ${statusOf(member) === "active" ? "bg-green-50 text-green-700" : "bg-slate-100 text-slate-600"}`}>{statusOf(member)}</span></td><td className="px-4 py-3"><div className="flex justify-end gap-1"><button title="Edit staff member" onClick={() => setEditing(member)} className="rounded-md p-2 text-primary hover:bg-primary"><Pencil size={16} /></button>{statusOf(member) !== "archived" && <button title="Archive staff member" onClick={() => archiveStaff(member)} className="rounded-md p-2 text-red-600 hover:bg-red-50"><Archive size={16} /></button>}</div></td></tr>)}
+      <div className="staff-directory-table table-container overflow-x-auto rounded-2xl border-2 border-violet-300 bg-white shadow-sm">
+        <table className="min-w-full border-separate border-spacing-0 text-left text-sm"><thead className="bg-slate-100 text-xs uppercase tracking-wide text-slate-600"><tr><th className="border-b border-slate-300 px-4 py-2.5">Staff Member</th><th className="border-b border-slate-300 px-4 py-2.5">Department</th><th className="border-b border-slate-300 px-4 py-2.5">Subject</th><th className="border-b border-slate-300 px-4 py-2.5">Status</th><th className="border-b border-slate-300 px-4 py-2.5 text-right">Actions</th></tr></thead>
+          <tbody className="divide-y divide-slate-200">
+            {!loading && filteredStaff.map((member) => <tr key={member.id} className="hover:bg-blue-50/50"><td className="border-b border-slate-300 bg-blue-50/40 px-4 py-2 align-top leading-4"><p className="font-medium text-slate-900">{member.displayName}</p><p className="text-xs text-slate-500">{member.teacherId || member.id} | {member.email || "No email"}</p></td><td className="border-b border-slate-300 bg-slate-50 px-4 py-2 align-top">{departmentName(member)}</td><td className="border-b border-slate-300 bg-violet-50/30 px-4 py-2 align-top text-slate-600">{member.subject || member.subjectId || "-"}</td><td className="border-b border-slate-300 bg-emerald-50/30 px-4 py-2 align-top"><span className={`rounded-full px-2 py-1 text-xs font-medium ${statusOf(member) === "active" ? "bg-green-50 text-green-700" : "bg-slate-100 text-slate-600"}`}>{statusOf(member)}</span></td><td className="border-b border-slate-300 bg-white px-4 py-2 align-top"><div className="flex justify-end gap-1"><button title="Edit staff member" onClick={() => setEditing(member)} className="rounded-md p-1.5 text-primary hover:bg-primary"><Pencil size={16} /></button>{statusOf(member) !== "archived" && <button title="Archive staff member" onClick={() => archiveStaff(member)} className="rounded-md p-1.5 text-red-600 hover:bg-red-50"><Archive size={16} /></button>}</div></td></tr>)}
             {loading && <tr><td colSpan={5} className="px-4 py-10 text-center text-slate-500">Loading staff...</td></tr>}
             {!loading && !filteredStaff.length && <tr><td colSpan={5} className="px-4 py-10 text-center text-slate-500"><Users className="mx-auto mb-2" size={20} />No staff members match the selected filters.</td></tr>}
           </tbody>

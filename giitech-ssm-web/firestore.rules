@@ -108,7 +108,7 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow read: if signedIn() && (request.auth.uid == userId || isSuperAdmin() ||
-        (isAdmin() && resource.data.get("tenantId", "") == userProfile().get("tenantId", "")));
+        ((isAdmin() || canRecordStaffAttendance()) && resource.data.get("tenantId", "") == userProfile().get("tenantId", "")));
       allow create: if isSuperAdmin() || (isAdmin() && request.resource.data.role == "staff");
       allow update: if isSuperAdmin() ||
         (isAdmin() && resource.data.get("tenantId", "") == userProfile().get("tenantId", "") && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["attendanceRecorderEnabled", "updatedAt"])) ||
@@ -123,7 +123,7 @@ service cloud.firestore {
     }
 
     match /teachers/{teacherId} {
-      allow read: if sameTenant(resource.data) && (isAdminStaff() || isTeacher() || (signedIn() && resource.data.userId == request.auth.uid));
+      allow read: if sameTenant(resource.data) && (isAdminStaff() || canRecordStaffAttendance() || isTeacher() || (signedIn() && resource.data.userId == request.auth.uid));
       allow write: if sameTenant(request.resource.data) && isAdminStaff();
     }
 
@@ -135,7 +135,7 @@ service cloud.firestore {
     match /students/{studentId} {
       allow read: if sameTenant(resource.data) && (isAdminStaff() || isTeacher() ||
         (isStudent() && resource.data.userId == request.auth.uid) || isOwnStudent(studentId) ||
-        (isParent() && resource.data.parentId == userProfile().id));
+        parentOwnsStudent(studentId) || parentLinkedStudent(studentId));
       allow write: if sameTenant(request.resource.data) && isAdminStaff();
     }
 
@@ -270,8 +270,8 @@ service cloud.firestore {
     }
 
     match /staffAttendance/{attendanceId} {
-      allow read: if sameTenant(resource.data) && (canRecordStaffAttendance() || (isStaff() && (resource.data.userId == request.auth.uid || resource.data.staffId == request.auth.uid)));
-      allow create, update: if sameTenant(request.resource.data) && (canRecordStaffAttendance() || (isStaff() && request.resource.data.userId == request.auth.uid));
+      allow read: if sameTenant(resource.data) && (canRecordStaffAttendance() || ((isStaff() || isTeacher()) && (resource.data.userId == request.auth.uid || resource.data.staffId == request.auth.uid)));
+      allow create, update: if sameTenant(request.resource.data) && (canRecordStaffAttendance() || ((isStaff() || isTeacher()) && request.resource.data.userId == request.auth.uid));
       allow delete: if sameTenant(resource.data) && isAdminStaff();
     }
 

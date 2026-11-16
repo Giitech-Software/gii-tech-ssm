@@ -17,6 +17,7 @@ import {
 } from "../../src/services/superAdminAccountService";
 
 const roles: ManagedAccountRole[] = ["student", "parent", "teacher", "staff", "admin"];
+const administratorRoles: ManagedAccountRole[] = ["parent", "teacher", "staff", "admin"];
 
 export default function SuperAdminAccountsPage() {
   const { user, role: currentRole } = useAuth();
@@ -33,6 +34,8 @@ export default function SuperAdminAccountsPage() {
   const [streamId, setStreamId] = useState("");
   const [departmentId, setDepartmentId] = useState("");
   const [subject, setSubject] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
+  const [birthPlace, setBirthPlace] = useState("");
   const [bulkRows, setBulkRows] = useState("");
   const [bulkProgress, setBulkProgress] = useState("");
   const [editing, setEditing] = useState<ManagedAccount | null>(null);
@@ -43,7 +46,11 @@ export default function SuperAdminAccountsPage() {
   const [offline, setOffline] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const availableRoles = currentRole === "admin" ? (["student"] as ManagedAccountRole[]) : roles;
+  const availableRoles = currentRole === "admin" ? administratorRoles : roles;
+
+  useEffect(() => {
+    if (currentRole === "admin" && role === "student") setRole("staff");
+  }, [currentRole, role]);
 
   const load = useCallback(async () => {
     if (!user || (currentRole !== "superadmin" && currentRole !== "admin")) return;
@@ -86,6 +93,8 @@ export default function SuperAdminAccountsPage() {
     setStreamId("");
     setDepartmentId("");
     setSubject("");
+    setDateOfBirth("");
+    setBirthPlace("");
   };
 
   const create = async () => {
@@ -106,7 +115,7 @@ export default function SuperAdminAccountsPage() {
         displayName: displayName.trim(),
         password,
         role,
-        extra: { classId, streamId, departmentId, subject: subject.trim(), phone: phone.trim() },
+        extra: { classId, streamId, departmentId, subject: subject.trim(), phone: phone.trim(), dateOfBirth: dateOfBirth.trim(), birthPlace: birthPlace.trim() },
       });
       resetForm();
       await load();
@@ -128,10 +137,10 @@ export default function SuperAdminAccountsPage() {
     setSaving(true); setError(""); setMessage("");
     try {
       for (let index = 0; index < parsed.length; index += 1) {
-        const [name, temporaryPassword, loginId] = parsed[index];
+        const [name, temporaryPassword, loginId, date, place] = parsed[index];
         if (!name || !temporaryPassword || temporaryPassword.length < 6) throw new Error(`Row ${index + 1}: name and a password of at least 6 characters are required.`);
         setBulkProgress(`Creating ${index + 1} of ${parsed.length}...`);
-        await createManagedAccount({ id: loginId || undefined, displayName: name, password: temporaryPassword, role: "student", extra: { classId, streamId, departmentId } });
+        await createManagedAccount({ id: loginId || undefined, displayName: name, password: temporaryPassword, role: "student", extra: { classId, streamId, departmentId, dateOfBirth: date || "", birthPlace: place || "" } });
       }
       setBulkRows(""); setBulkProgress(""); await load(); setMessage(`${parsed.length} student accounts imported successfully.`);
     } catch (importError) { setError(importError instanceof Error ? importError.message : "Unable to import student accounts."); setBulkProgress(""); }
@@ -195,17 +204,17 @@ export default function SuperAdminAccountsPage() {
       <View className="surface mt-5 p-5">
         <Text className="text-lg font-extrabold text-slate-900">Create login account</Text>
         <TextInput autoCapitalize="characters" className="input mt-4 text-base" onChangeText={setId} placeholder="Login ID (optional, auto-generated if blank)" placeholderTextColor="#94a3b8" value={id} />
-        <TextInput className="mt-3 rounded-2xl bg-slate-50 px-4 py-4 text-base" onChangeText={setDisplayName} placeholder="Full name" placeholderTextColor="#94a3b8" value={displayName} />
-        <TextInput className="mt-3 rounded-2xl bg-slate-50 px-4 py-4 text-base" onChangeText={setPassword} placeholder="Temporary password" placeholderTextColor="#94a3b8" secureTextEntry value={password} />
+        <TextInput className="mt-3 rounded-2xl border border-slate-300 bg-white px-4 py-4 text-base shadow-sm" onChangeText={setDisplayName} placeholder="Full name" placeholderTextColor="#94a3b8" value={displayName} />
+        <TextInput className="mt-3 rounded-2xl border border-slate-300 bg-white px-4 py-4 text-base shadow-sm" onChangeText={setPassword} placeholder="Temporary password" placeholderTextColor="#94a3b8" secureTextEntry value={password} />
         {(role === "teacher" || role === "staff") && <TextInput className="mt-3 rounded-2xl bg-slate-50 px-4 py-4 text-base" onChangeText={setPhone} placeholder="Phone number" placeholderTextColor="#94a3b8" keyboardType="phone-pad" value={phone} />}
         <Label>Role</Label><Choices options={availableRoles} selected={role} setSelected={(value) => setRole(value as ManagedAccountRole)} />
-        {role === "student" && <><Label>Department</Label><Choices options={(directory?.departments || []).map((item) => item.id)} labels={(directory?.departments || []).map((item) => item.name)} selected={departmentId} setSelected={setDepartmentId} /><Label>Class</Label><Choices options={(directory?.classes || []).map((item) => item.classId || item.id)} labels={(directory?.classes || []).map((item) => item.name)} selected={classId} setSelected={(value) => { setClassId(value); setStreamId(""); }} /><Label>Stream</Label><Choices options={(directory?.streams || []).filter((item) => !classId || item.classId === classId).map((item) => item.streamId || item.id)} labels={(directory?.streams || []).filter((item) => !classId || item.classId === classId).map((item) => item.name)} selected={streamId} setSelected={setStreamId} /></>}
+        {role === "student" && <><Label>Date of birth</Label><TextInput className="mt-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base" onChangeText={setDateOfBirth} placeholder="YYYY-MM-DD" placeholderTextColor="#94a3b8" value={dateOfBirth} /><Label>Birth place</Label><TextInput className="mt-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base" onChangeText={setBirthPlace} placeholder="Town or city of birth" placeholderTextColor="#94a3b8" value={birthPlace} /><Label>Department</Label><Choices options={(directory?.departments || []).map((item) => item.id)} labels={(directory?.departments || []).map((item) => item.name)} selected={departmentId} setSelected={setDepartmentId} /><Label>Class</Label><Choices options={(directory?.classes || []).map((item) => item.classId || item.id)} labels={(directory?.classes || []).map((item) => item.name)} selected={classId} setSelected={(value) => { setClassId(value); setStreamId(""); }} /><Label>Stream</Label><Choices options={(directory?.streams || []).filter((item) => !classId || item.classId === classId).map((item) => item.streamId || item.id)} labels={(directory?.streams || []).filter((item) => !classId || item.classId === classId).map((item) => item.name)} selected={streamId} setSelected={setStreamId} /></>}
         {(role === "teacher" || role === "staff") && <><Label>Department</Label><Choices options={(directory?.departments || []).map((item) => item.id)} labels={(directory?.departments || []).map((item) => item.name)} selected={departmentId} setSelected={setDepartmentId} />{role === "teacher" && <TextInput className="mt-3 rounded-2xl bg-slate-50 px-4 py-4 text-base" onChangeText={setSubject} placeholder="Primary subject" placeholderTextColor="#94a3b8" value={subject} />}</>}
         <Pressable className="mt-4 items-center rounded-2xl bg-primary px-4 py-4" disabled={saving || offline} onPress={create}><Text className="text-sm font-bold text-white">{saving ? "Saving..." : offline ? "Connect to create account" : "Create account"}</Text></Pressable>
       </View>
       <View className="surface mt-5 border-primary p-5">
         <Text className="text-lg font-extrabold text-slate-900">Import students in bulk</Text>
-        <Text className="mt-2 text-sm leading-5 text-slate-500">Paste one student per line using: Name, temporary password, login ID (optional). The selected class and stream above will be applied to every row.</Text>
+        <Text className="mt-2 text-sm leading-5 text-slate-500">Paste one student per line using: Name, temporary password, login ID, date of birth, birth place. The selected class, stream, and department above will be applied to every row.</Text>
         <TextInput multiline className="mt-4 min-h-32 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base text-slate-900" onChangeText={setBulkRows} placeholder="Ama Mensah, welcome1, STU001\nKojo Mensah, welcome2, STU002" placeholderTextColor="#94a3b8" textAlignVertical="top" value={bulkRows} />
         <Text className="mt-3 text-xs font-bold uppercase tracking-widest text-slate-500">Class and stream for imported students</Text>
         <Choices options={(directory?.classes || []).map((item) => item.classId || item.id)} labels={(directory?.classes || []).map((item) => item.name)} selected={classId} setSelected={(value) => { setClassId(value); setStreamId(""); }} />

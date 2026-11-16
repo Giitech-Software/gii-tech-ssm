@@ -140,7 +140,7 @@ const TeacherGradesPage: React.FC = () => {
       : "—";
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="grade-submissions-page mx-auto max-w-7xl space-y-6">
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-black tracking-tight text-dark flex items-center gap-2">
@@ -152,14 +152,14 @@ const TeacherGradesPage: React.FC = () => {
       </div>
 
       {/* Assignment Filter */}
-      <div className="surface p-5 sm:p-6">
+      <div className="grade-submissions-filter surface p-5 sm:p-6">
         <label className="block text-slate-700 font-semibold mb-2">
           Select Assignment:
         </label>
         <select
           value={selectedAssignment}
           onChange={(e) => setSelectedAssignment(e.target.value)}
-          className="border border-slate-300 rounded-lg p-2 w-full"
+          className="border-2 border-slate-400 rounded-lg p-2 w-full"
         >
           <option value="">-- Choose Assignment --</option>
           {assignments.map((a) => (
@@ -173,17 +173,17 @@ const TeacherGradesPage: React.FC = () => {
       {/* Summary Cards */}
       {selectedAssignment && (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-          <div className="surface border-primary/20 p-5">
+          <div className="grade-summary-total surface border-2 p-5">
             <BarChart3 size={24} />
             <p className="mt-2 text-sm text-slate-500">Total submissions</p>
             <h3 className="text-2xl font-black text-dark">{total}</h3>
           </div>
-          <div className="surface border-emerald-200 p-5">
+          <div className="grade-summary-graded surface border-2 p-5">
             <Star size={24} />
             <p className="mt-2 text-sm text-slate-500">Graded</p>
             <h3 className="text-2xl font-black text-dark">{graded}</h3>
           </div>
-          <div className="surface border-amber-200 p-5">
+          <div className="grade-summary-average surface border-2 p-5">
             <ClipboardCheck size={24} />
             <p className="mt-2 text-sm text-slate-500">Average grade</p>
             <h3 className="text-2xl font-black text-dark">{avgGrade}</h3>
@@ -192,7 +192,7 @@ const TeacherGradesPage: React.FC = () => {
       )}
 
       {/* Submissions Table */}
-      <div className="surface overflow-hidden">
+      <div className="grade-submissions-table surface overflow-hidden">
         <div className="p-4 border-b">
           <h2 className="text-lg font-semibold flex items-center gap-2 text-slate-800">
             <FileText className="text-blue-500" /> Student Submissions

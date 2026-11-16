@@ -100,7 +100,7 @@ export async function fetchAttendanceByStudentId(studentId: string): Promise<Stu
 export async function fetchAttendanceByStudentIds(studentIds: string[]): Promise<StudentAttendanceRecord[]> {
   const snapshots = await Promise.all(
     chunkIds(studentIds).map((ids) =>
-      getDocs(query(collection(db, "attendance"), where("studentId", "in", ids)))
+      getDocs(query(collection(db, "attendance"), where("tenantId", "==", TENANT_ID), where("studentId", "in", ids)))
     )
   );
   return snapshots
@@ -122,7 +122,7 @@ export async function fetchAttendanceByStudentIds(studentIds: string[]): Promise
 export async function fetchStudentProfilesByIds(studentIds: string[]): Promise<StudentAcademicProfile[]> {
   const snapshots = await Promise.all(
     chunkIds(studentIds).map((ids) =>
-      getDocs(query(collection(db, "students"), where(documentId(), "in", ids)))
+      getDocs(query(collection(db, "students"), where("tenantId", "==", TENANT_ID), where(documentId(), "in", ids)))
     )
   );
   return snapshots.flatMap((snapshot) =>

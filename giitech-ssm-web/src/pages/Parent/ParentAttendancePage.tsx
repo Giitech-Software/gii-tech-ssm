@@ -120,12 +120,16 @@ export default function ParentAttendancePage() {
       {/* Attendance Summary Cards */}
       {summary.length > 0 && (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-          {summary.map((s, idx) => (
+          {summary.map((s, idx) => {
+            const accents = ["#2563EB", "#7C3AED", "#059669", "#D97706", "#DB2777"];
+            const accent = accents[idx % accents.length];
+            return (
             <div
               key={idx}
-              className="surface surface-hover p-4 sm:p-5"
+              style={{ borderLeftColor: accent }}
+              className="surface surface-hover rounded-l-xl border border-l-4 border-slate-200 bg-white p-4 sm:p-5"
             >
-              <h3 className="text-lg font-semibold text-primary">
+              <h3 className="text-lg font-semibold" style={{ color: accent }}>
                 {s.name}
               </h3>
               <p className="text-slate-600 text-sm mt-1">
@@ -143,7 +147,8 @@ export default function ParentAttendancePage() {
                 Attendance: {s.percentage}%
               </p>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
