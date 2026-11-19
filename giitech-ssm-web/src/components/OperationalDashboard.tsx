@@ -41,8 +41,8 @@ const currency = new Intl.NumberFormat("en-GH", {
 function MetricCard({ icon, label, value, detail, tone = "bg-primary/10 text-primary" }: MetricCardProps) {
   const border = tone.includes("emerald") ? "#10B981" : tone.includes("amber") || tone.includes("yellow") ? "#F59E0B" : tone.includes("cyan") || tone.includes("sky") ? "#0EA5E9" : tone.includes("rose") || tone.includes("red") ? "#EF4444" : tone.includes("violet") ? "#8B5CF6" : "#2563EB";
   return (
-    <div style={{ borderLeftColor: border }} className="surface surface-hover min-w-0 rounded-l-xl border border-l-4 border-slate-200 bg-white p-4 sm:p-5">
-      <div className="flex min-w-0 items-start gap-3">
+    <div style={{ borderLeftColor: border }} className="metric-card surface surface-hover min-w-0 rounded-l-xl border border-l-4 border-slate-200 bg-white p-4 sm:p-5">
+      <div className="metric-card-content flex min-w-0 flex-col items-start gap-2">
         <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tone}`}>{icon}</span>
         <span className="min-w-0 pt-1 text-sm font-semibold leading-5 text-slate-600">{label}</span>
       </div>

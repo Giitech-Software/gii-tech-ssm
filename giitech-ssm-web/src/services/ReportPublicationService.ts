@@ -18,6 +18,14 @@ export interface PublishedStudentReport {
   id: string;
   studentId: string;
   studentName: string;
+  studentPhotoUrl?: string;
+  schoolName?: string;
+  schoolLogoUrl?: string;
+  schoolCode?: string;
+  schoolContactEmail?: string;
+  schoolPhone?: string;
+  schoolAddress?: string;
+  educationLevel?: string;
   className: string;
   academicYear: string;
   term: string;
@@ -57,6 +65,14 @@ export async function publishStudentReport(
   const report: Omit<PublishedStudentReport, "id"> = {
     studentId,
     studentName: reportCard.studentName,
+    studentPhotoUrl: reportCard.studentPhotoUrl,
+    schoolName: reportCard.schoolName,
+    schoolLogoUrl: reportCard.schoolLogoUrl,
+    schoolCode: reportCard.schoolCode,
+    schoolContactEmail: reportCard.schoolContactEmail,
+    schoolPhone: reportCard.schoolPhone,
+    schoolAddress: reportCard.schoolAddress,
+    educationLevel: reportCard.educationLevel,
     className: reportCard.className,
     academicYear,
     term,

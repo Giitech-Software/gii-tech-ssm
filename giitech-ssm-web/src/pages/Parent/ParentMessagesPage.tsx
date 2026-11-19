@@ -144,7 +144,7 @@ export default function ParentMessagesPage() {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6 lg:flex-row">
       {/* 🔹 Left: Inbox List */}
-      <Card className="w-full lg:w-1/3">
+      <Card className="parent-inbox-card w-full lg:w-1/3">
         <CardContent>
           <div><p className="eyebrow">Family portal</p><h1 className="mt-1 flex items-center gap-2 text-2xl font-black text-dark">
             <Mail className="text-primary" />
@@ -153,7 +153,7 @@ export default function ParentMessagesPage() {
           {loading ? (
             <p className="text-slate-500 text-sm">Loading chats...</p>
           ) : chatList.length === 0 ? (
-            <p className="text-slate-500 text-sm">No messages yet.</p>
+            <p className="parent-inbox-empty text-slate-500 text-sm">No messages yet.</p>
           ) : (
             <div className="space-y-2 max-h-[70vh] overflow-y-auto">
               {chatList.map((chat) => (
@@ -194,7 +194,7 @@ export default function ParentMessagesPage() {
       </Card>
 
       {/* 🔹 Right: Chat Window */}
-      <Card className="min-w-0 flex-1">
+      <Card className="parent-chat-card min-w-0 flex-1">
         <CardContent>
           {selectedTeacher ? (
             <>
@@ -239,7 +239,7 @@ export default function ParentMessagesPage() {
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
                   placeholder="Type a message..."
-                  className="flex-1 p-3 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="parent-message-input flex-1 p-3 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 />
                 <Button onClick={handleSendMessage} disabled={sending}>
                   <Send className="w-4 h-4" />
@@ -248,7 +248,7 @@ export default function ParentMessagesPage() {
               </div>
             </>
           ) : (
-            <p className="text-slate-500 text-center py-20">
+            <p className="parent-chat-empty text-slate-500 text-center py-20">
               Select a chat from the inbox to start messaging.
             </p>
           )}

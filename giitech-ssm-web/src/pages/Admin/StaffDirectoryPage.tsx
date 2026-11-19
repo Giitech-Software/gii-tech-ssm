@@ -10,6 +10,7 @@ import {
 } from "../../services/DirectoryService";
 import { useAuth } from "../../contexts/AuthContext";
 import { logActivity } from "../../utils/firestoreHelpers";
+import ProfilePhotoField from "../../components/ProfilePhotoField";
 
 const statusOf = (staff: StaffDirectoryRecord) => staff.status || "active";
 
@@ -106,6 +107,7 @@ export default function StaffDirectoryPage() {
         </table>
       </div>
       {editing && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"><div className="w-full max-w-2xl bg-white shadow-xl"><div className="flex items-center justify-between border-b px-5 py-4"><h2 className="font-semibold">Edit Staff Profile</h2><button title="Close" onClick={() => setEditing(null)} className="rounded-md p-1 hover:bg-slate-100"><X size={18} /></button></div><div className="grid gap-4 p-5 sm:grid-cols-2">
+        <ProfilePhotoField value={editing.profilePhotoUrl || editing.photoUrl} storagePath={`staff/${editing.id}/profile-photo`} onChange={(url) => setEditing({ ...editing, profilePhotoUrl: url, photoUrl: url })} />
         <Field label="Full name"><input value={editing.displayName || ""} onChange={(event) => setEditing({ ...editing, displayName: event.target.value })} className="w-full rounded-md border px-3 py-2" /></Field>
         <Field label="Phone"><input value={editing.phone || ""} onChange={(event) => setEditing({ ...editing, phone: event.target.value })} className="w-full rounded-md border px-3 py-2" /></Field>
         <Field label="SSNIT number"><input value={editing.ssnitNumber || ""} onChange={(event) => setEditing({ ...editing, ssnitNumber: event.target.value })} placeholder="e.g. C000000000000" className="w-full rounded-md border px-3 py-2" /></Field>

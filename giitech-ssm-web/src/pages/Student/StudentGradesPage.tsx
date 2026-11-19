@@ -55,7 +55,7 @@ export default function StudentGradesPage() {
       {loading ? (
         <div className="surface flex min-h-64 items-center justify-center text-sm text-slate-500">Loading your grades...</div>
       ) : grades.length === 0 ? (
-        <p className="empty-state">No grades found yet.</p>
+        <p className="student-grades-empty empty-state">No grades found yet.</p>
       ) : (
         <>
           {/* Summary + Export */}

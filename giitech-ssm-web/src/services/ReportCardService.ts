@@ -4,6 +4,15 @@ import { db } from "../firebaseConfig";
 import { calculateFinalScore, getGradingConfiguration, gradeForScore } from "./GradingConfigurationService";
 import { calculateRankings } from "./RankingService";
 import { fetchTermComments } from "./TermCommentsService";
+import { TENANT_ID } from "../config/tenant";
+
+const inferEducationLevel = (value: unknown) => {
+  const label = String(value || "").toLowerCase();
+  if (/preschool|nursery|kindergarten|\bkg\b/.test(label)) return "preschool" as const;
+  if (/primary|\bjhs\b|junior|basic/.test(label)) return "primary_jhs" as const;
+  if (/\bshs\b|senior/.test(label)) return "shs" as const;
+  return undefined;
+};
 
 export interface ReportCardFilters {
   academicYear?: string;
@@ -18,19 +27,23 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
   }
 
   const studentData = studentDoc.data();
-  const gradingConfiguration = await getGradingConfiguration();
+  const tenantSnapshot = await getDoc(doc(db, "tenants", TENANT_ID));
+  const tenantData = tenantSnapshot.data() || {};
   const classId = studentData.classId ?? null;
   let className = "Unassigned Class";
+  let classData: Record<string, unknown> = {};
   if (classId) {
     const classDoc = await getDoc(doc(db, "classes", classId));
-    if (classDoc.exists()) className = classDoc.data().name || className;
+    if (classDoc.exists()) { classData = classDoc.data(); className = String(classData.name || className); }
   }
+  const requestedLevel = inferEducationLevel(studentData.educationLevel) || inferEducationLevel(classData.educationLevel) || inferEducationLevel(className) || "shs";
+  const gradingConfiguration = await getGradingConfiguration(requestedLevel);
 
   const termName = filters.term || "All terms";
   const streamId = String(studentData.streamId || studentData.stream || "");
   const departmentId = String(studentData.departmentId || studentData.department || "");
 
-  const gradeConstraints: QueryConstraint[] = [where("studentId", "==", studentId)];
+  const gradeConstraints: QueryConstraint[] = [where("tenantId", "==", TENANT_ID), where("studentId", "==", studentId)];
   if (filters.academicYear) gradeConstraints.push(where("academicYear", "==", filters.academicYear));
   if (filters.term) gradeConstraints.push(where("term", "==", filters.term));
   const gradeQuery = query(collection(db, "grades"), ...gradeConstraints);
@@ -54,7 +67,7 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
     };
   });
 
-  const attendanceQuery = query(collection(db, "attendance"), where("studentId", "==", studentId));
+  const attendanceQuery = query(collection(db, "attendance"), where("tenantId", "==", TENANT_ID), where("studentId", "==", studentId));
   const attendanceSnapshot = await getDocs(attendanceQuery);
   const presentDays = attendanceSnapshot.docs.filter((item) => {
     const attendance = item.data();
@@ -75,8 +88,23 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
   const comments = filters.academicYear && filters.term ? await fetchTermComments(studentId, filters.academicYear, filters.term) : null;
 
   return {
+    schoolName: String(tenantData.schoolName || "ASTEM-SSM"),
+    schoolLogoUrl: String(tenantData.logoUrl || ""),
+    schoolCode: String(tenantData.schoolCode || tenantData.code || ""),
+    schoolContactEmail: String(tenantData.contactEmail || tenantData.email || ""),
+    schoolPhone: String(tenantData.phone || tenantData.contactPhone || ""),
+    schoolAddress: String(tenantData.address || tenantData.location || ""),
+    schoolHeadName: String(tenantData.headName || tenantData.headOfSchool || ""),
+    schoolHeadTitle: String(tenantData.headTitle || "Head of School"),
+    schoolSignatureUrl: String(tenantData.signatureUrl || ""),
+    educationLevel: gradingConfiguration.educationLevel || "shs",
     studentName: studentData.displayName || studentData.name || studentData.studentName || "Unknown",
+    studentId: String(studentData.studentId || studentDoc.id || ""),
+    studentEmail: studentData.email || studentData.contactEmail || "",
+    studentPhone: studentData.phone || studentData.contactPhone || "",
+    studentPhotoUrl: studentData.photoUrl || studentData.profilePhotoUrl || studentData.avatarUrl || "",
     className,
+    classTeacherName: String(classData.classTeacherName || classData.classTeacher || classData.teacherName || classData.headTeacher || ""),
     streamName: studentData.streamName || studentData.stream || streamId || "Not assigned",
     departmentName: studentData.departmentName || studentData.department || departmentId || "Not assigned",
     termName,

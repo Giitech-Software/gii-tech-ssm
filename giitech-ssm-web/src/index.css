@@ -117,11 +117,32 @@ button, input, select, textarea { font: inherit; }
     outline: 2px solid #e0f2fe;
     outline-offset: 1px;
   }
-  .space-y-5 > div.grid article {
-    border: 2px solid #7dd3fc;
+  .space-y-5 > div.flex.flex-wrap.items-end button {
+    border-width: 2px;
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 6px rgb(15 23 42 / 0.06);
+  }
+  .space-y-5 > div.grid article.surface {
+    border: 2px solid #c4b5fd !important;
     border-radius: 1rem;
     background: #ffffff;
-    box-shadow: 0 5px 14px rgb(14 165 233 / 0.08);
+    box-shadow: 0 6px 18px rgb(124 58 237 / 0.08);
+  }
+  .space-y-5 > div.grid article.surface table {
+    min-width: 420px;
+  }
+  .space-y-5 > div.grid article.surface thead {
+    background: #f5f3ff;
+  }
+  .space-y-5 > div.grid article.surface th {
+    border-bottom: 2px solid #c4b5fd;
+    color: #5b21b6;
+  }
+  .space-y-5 > div.grid > .empty-state {
+    border: 2px solid #c4b5fd;
+    border-radius: 1rem;
+    background: #f5f3ff;
+    color: #5b21b6;
   }
   .space-y-5 > p.border {
     border: 2px solid #7dd3fc;
@@ -282,7 +303,6 @@ button, input, select, textarea { font: inherit; }
   .mx-auto.max-w-7xl.space-y-6 > .grid > section.rounded-xl.border-slate-200:nth-child(2) { border: 2px solid #fde68a; }
   .mx-auto.max-w-7xl.space-y-6 > .grid > section.rounded-xl.border-slate-200 input,
   .mx-auto.max-w-7xl.space-y-6 > .grid > section.rounded-xl.border-slate-200 select { border: 2px solid #94a3b8; background: #ffffff; }
-  .mx-auto.max-w-5xl.space-y-6 > section { border: 2px solid #f9a8d4; background: #ffffff; box-shadow: 0 4px 12px rgb(15 23 42 / 0.06); }
   .mx-auto.max-w-5xl.space-y-6 > section select,
   .mx-auto.max-w-5xl.space-y-6 > section input { border: 2px solid #94a3b8; background: #ffffff; }
   .mx-auto.max-w-5xl.space-y-6 > section select:focus,
@@ -333,9 +353,12 @@ button, input, select, textarea { font: inherit; }
   .student-promotion-page input { border: 2px solid #94a3b8; background: #ffffff; }
   .student-promotion-page select:focus,
   .student-promotion-page input:focus { border-color: #0f766e; outline: 2px solid #ccfbf1; outline-offset: 1px; }
-  .student-promotion-page section table { min-width: 760px; }
+  .student-promotion-page section table { min-width: 0; }
   .student-promotion-page section table thead { background: #ccfbf1; }
   .student-promotion-page section table tbody tr { border-bottom: 2px solid #cbd5e1; }
+  @media (min-width: 768px) {
+    .student-promotion-page section table { min-width: 760px; }
+  }
   .create-user-page input,
   .create-user-page select,
   .create-user-page textarea { border-width: 2px; border-color: #94a3b8; background: #ffffff; }
@@ -347,6 +370,348 @@ button, input, select, textarea { font: inherit; }
   .create-staff-page h1 { color: #b45309; }
   .create-staff-page input:focus,
   .create-staff-page select:focus { border-color: #d97706; outline-color: #fef3c7; }
+}
+
+.parent-inbox-card {
+  border: 2px solid #0f766e !important;
+  background: #ffffff !important;
+  box-shadow: 0 6px 18px rgb(13 148 136 / 0.14) !important;
+}
+
+.parent-chat-card {
+  border: 2px solid #2563eb !important;
+  background: #ffffff !important;
+  box-shadow: 0 6px 18px rgb(37 99 235 / 0.14) !important;
+}
+
+.parent-inbox-empty,
+.parent-chat-empty {
+  border: 2px dashed #c4b5fd;
+  border-radius: 0.75rem;
+  background: #f5f3ff;
+  padding: 1rem;
+  color: #5b21b6;
+}
+
+.parent-chat-empty {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.parent-message-input {
+  border-width: 2px !important;
+  border-color: #94a3b8 !important;
+  background: #ffffff !important;
+}
+
+.student-assignment-stat:nth-child(1) { border-left: 4px solid #2563eb !important; }
+.student-assignment-stat:nth-child(2) { border-left: 4px solid #d97706 !important; }
+.student-assignment-stat:nth-child(3) { border-left: 4px solid #059669 !important; }
+
+.student-assignments-empty {
+  border: 2px dashed #fbbf24 !important;
+  border-radius: 0.9rem;
+  background: #fffbeb !important;
+  color: #334155;
+  box-shadow: 0 6px 18px rgb(217 119 6 / 0.1);
+}
+
+.mx-auto.max-w-5xl.space-y-6 > div.grid article.surface {
+  border: 2px solid #14b8a6 !important;
+  border-radius: 0.9rem;
+  background: #ffffff !important;
+  box-shadow: 0 6px 18px rgb(13 148 136 / 0.1) !important;
+}
+
+.mx-auto.max-w-5xl.space-y-6 > div.grid article.surface:nth-child(even) {
+  border-color: #60a5fa !important;
+  box-shadow: 0 6px 18px rgb(37 99 235 / 0.1) !important;
+}
+
+.student-materials-empty {
+  border: 2px dashed #5eead4 !important;
+  border-radius: 0.9rem;
+  background: #f0fdfa !important;
+  color: #334155;
+  box-shadow: 0 6px 18px rgb(13 148 136 / 0.08);
+}
+
+.student-grades-empty {
+  border: 2px solid #38bdf8 !important;
+  border-radius: 0.9rem;
+  background: #f0f9ff !important;
+  color: #334155;
+  box-shadow: 0 6px 18px rgb(14 165 233 / 0.1);
+}
+
+main.mx-auto.max-w-5xl.space-y-6 > section.space-y-3 > p:last-child {
+  border: 2px solid #64748b !important;
+  border-color: #64748b !important;
+  outline: none !important;
+  border-radius: 0.9rem !important;
+  background: #f8fafc !important;
+  box-shadow: none !important;
+}
+
+.role-dashboard-metrics-student .role-dashboard-metric-content {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.role-dashboard-metrics-student .role-dashboard-metric-content p {
+  width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.student-submission-summary > div:nth-child(1) { border-left: 4px solid #2563eb; }
+.student-submission-summary > div:nth-child(2) { border-left: 4px solid #059669; }
+.student-submission-summary > div:nth-child(3) { border-left: 4px solid #d97706; }
+
+.student-submission-table {
+  border: 2px solid #60a5fa !important;
+  border-radius: 0.9rem;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgb(37 99 235 / 0.1);
+}
+
+.student-submission-empty {
+  margin: 0.75rem;
+  border: 2px solid #93c5fd;
+  border-radius: 0.75rem;
+  background: #eff6ff;
+  color: #334155;
+}
+
+.min-h-screen.bg-slate-50.p-4.md\:p-8 .grid.sm\:grid-cols-3 > div {
+  border: 2px solid #e2e8f0 !important;
+  border-radius: 0.9rem;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.08);
+}
+
+.min-h-screen.bg-slate-50.p-4.md\:p-8 .grid.sm\:grid-cols-3 > div:nth-child(1) { border: 0 !important; border-left: 4px solid #2563eb !important; background: #eff6ff; }
+.min-h-screen.bg-slate-50.p-4.md\:p-8 .grid.sm\:grid-cols-3 > div:nth-child(2) { border: 0 !important; border-left: 4px solid #d97706 !important; background: #fffbeb; }
+.min-h-screen.bg-slate-50.p-4.md\:p-8 .grid.sm\:grid-cols-3 > div:nth-child(3) { background: #ecfdf5; }
+
+.min-h-screen.bg-slate-50.p-4.md\:p-8 section.divide-y {
+  border: 0 !important;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+}
+
+/* Library summary cards use the same individual-card treatment as Student attendance. */
+.min-h-screen.bg-slate-50.p-4.md\:p-8 .grid.sm\:grid-cols-3 > div {
+  border: 2px solid #e2e8f0 !important;
+  border-radius: 0.75rem;
+  background: #ffffff !important;
+}
+
+.min-h-screen.bg-slate-50.p-4.md\:p-8 .grid.sm\:grid-cols-3 > div:nth-child(1) {
+  border-left: 4px solid #2563eb !important;
+}
+
+.min-h-screen.bg-slate-50.p-4.md\:p-8 .grid.sm\:grid-cols-3 > div:nth-child(2) {
+  border-left: 4px solid #d97706 !important;
+}
+
+.min-h-screen.bg-slate-50.p-4.md\:p-8 .grid.sm\:grid-cols-3 > div:nth-child(3) {
+  border-left: 4px solid #059669 !important;
+}
+
+.min-h-screen.bg-slate-50.p-4.md\:p-8 > .mx-auto.max-w-5xl > section.grid.sm\:grid-cols-3 {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.min-h-screen.bg-slate-50.p-4.md\:p-8 > .mx-auto.max-w-5xl > section.grid.sm\:grid-cols-3 > div:nth-child(1) {
+  border-left: 4px solid #2563eb !important;
+}
+
+.min-h-screen.bg-slate-50.p-4.md\:p-8 > .mx-auto.max-w-5xl > section.grid.sm\:grid-cols-3 > div:nth-child(2) {
+  border-left: 4px solid #d97706 !important;
+}
+
+.min-h-screen.bg-slate-50.p-4.md\:p-8 > .mx-auto.max-w-5xl > section.grid.sm\:grid-cols-3 > div:nth-child(3) {
+  border-left: 4px solid #059669 !important;
+}
+
+.min-h-screen.bg-slate-50.p-4.md\:p-8 > .mx-auto.max-w-5xl > section.divide-y > p {
+  margin-top: 1rem;
+  border: 2px solid #93c5fd;
+  border-radius: 0.75rem;
+  background: #eff6ff;
+  color: #334155;
+  padding: 1.25rem;
+  text-align: center;
+}
+
+.min-h-screen.bg-slate-50.p-4.md\:p-8 section.grid.sm\:grid-cols-3 > div:nth-child(1),
+.min-h-screen.bg-slate-50.p-4.md\:p-8 section.grid.sm\:grid-cols-3 > div:nth-child(2),
+.min-h-screen.bg-slate-50.p-4.md\:p-8 section.grid.sm\:grid-cols-3 > div:nth-child(3) {
+  border-top: 2px solid #e2e8f0 !important;
+  border-right: 2px solid #e2e8f0 !important;
+  border-bottom: 2px solid #e2e8f0 !important;
+  border-radius: 0.75rem !important;
+  background: #ffffff !important;
+}
+
+.min-h-screen.bg-slate-50.p-4.md\:p-8 section.grid.sm\:grid-cols-3 > div:nth-child(1) { border-left: 4px solid #2563eb !important; }
+.min-h-screen.bg-slate-50.p-4.md\:p-8 section.grid.sm\:grid-cols-3 > div:nth-child(2) { border-left: 4px solid #d97706 !important; }
+.min-h-screen.bg-slate-50.p-4.md\:p-8 section.grid.sm\:grid-cols-3 > div:nth-child(3) { border-left: 4px solid #059669 !important; }
+
+@media (max-width: 640px) {
+  .metric-card-content > span:last-child {
+    width: 100%;
+    padding-top: 0.25rem;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+/* Role dashboards: keep metric labels below icons and inside each card. */
+.space-y-6 > section.grid.grid-cols-2.gap-4.md\:grid-cols-3.xl\:grid-cols-4 > div > div.flex.items-start.gap-3 {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.space-y-6 > section.grid.grid-cols-2.gap-4.md\:grid-cols-3.xl\:grid-cols-4 > div > div.flex.items-start.gap-3 > p {
+  width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  padding-top: 0.25rem;
+}
+
+.mx-auto.max-w-6xl.space-y-6 > section.grid > div:nth-child(1) {
+  border-left: 4px solid #2563eb !important;
+}
+
+.mx-auto.max-w-6xl.space-y-6 > section.grid > div:nth-child(2) {
+  border-left: 4px solid #059669 !important;
+}
+
+.mx-auto.max-w-6xl.space-y-6 > section.grid > div:nth-child(3) {
+  border-left: 4px solid #dc2626 !important;
+}
+
+/* Parent fees content: keep the three summary metrics unchanged. */
+.space-y-5 > div.grid.xl\:grid-cols-2 > section {
+  overflow: hidden;
+  border-width: 2px !important;
+  border-radius: 0.9rem;
+  background: #ffffff !important;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.08);
+}
+
+.space-y-5 > div.grid.xl\:grid-cols-2 > section:first-child {
+  border-color: #38bdf8 !important;
+}
+
+.space-y-5 > div.grid.xl\:grid-cols-2 > section:last-child {
+  border-color: #34d399 !important;
+  box-shadow: 0 6px 18px rgb(5 150 105 / 0.1);
+}
+
+.space-y-5 > div.grid.xl\:grid-cols-2 > section:last-child h2 {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.space-y-5 > div.grid.xl\:grid-cols-2 > section h2,
+.space-y-5 > section.border.bg-white h2 {
+  border-bottom-width: 2px;
+  border-color: #e2e8f0;
+  background: #f8fafc;
+}
+
+.space-y-5 > div.grid.xl\:grid-cols-2 > section > div > div,
+.space-y-5 > section.border.bg-white > div > div {
+  border-color: #e2e8f0;
+}
+
+.space-y-5 > div.grid.xl\:grid-cols-2 > section > div > p,
+.space-y-5 > section.border.bg-white > div > p {
+  margin: 0.75rem;
+  border: 2px dashed #cbd5e1;
+  border-radius: 0.75rem;
+  background: #f8fafc;
+  padding: 1rem;
+  text-align: center;
+}
+
+.space-y-5 > form:has(select option[value="mtn-momo"]) {
+  border-width: 2px !important;
+  border-color: #8b5cf6 !important;
+  border-radius: 0.9rem;
+  background: #faf5ff !important;
+  box-shadow: 0 6px 18px rgb(124 58 237 / 0.1);
+}
+
+.space-y-5 > form:has(select option[value="mtn-momo"]) input,
+.space-y-5 > form:has(select option[value="mtn-momo"]) select {
+  border-width: 2px !important;
+  border-color: #c4b5fd !important;
+  background: #ffffff !important;
+}
+
+/* Released parent reports: refine report cards and the empty state only. */
+.space-y-5 > div.grid.xl\:grid-cols-2 > article.surface {
+  border: 2px solid #60a5fa !important;
+  border-radius: 0.9rem;
+  background: #ffffff !important;
+  box-shadow: 0 6px 18px rgb(37 99 235 / 0.1) !important;
+}
+
+.space-y-5 > div.grid.xl\:grid-cols-2 > article.surface:nth-child(even) {
+  border-color: #a78bfa !important;
+  box-shadow: 0 6px 18px rgb(124 58 237 / 0.1) !important;
+}
+
+.space-y-5 > div.grid.xl\:grid-cols-2 > article.surface table {
+  overflow: hidden;
+  border: 2px solid #bfdbfe;
+  border-radius: 0.7rem;
+}
+
+.space-y-5 > div.grid.xl\:grid-cols-2 > article.surface thead {
+  background: #eff6ff;
+}
+
+.space-y-5 > div.grid.xl\:grid-cols-2 > .empty-state {
+  border: 2px dashed #c4b5fd;
+  border-radius: 0.9rem;
+  background: #faf5ff;
+  color: #334155;
+  box-shadow: 0 6px 18px rgb(124 58 237 / 0.08);
+}
+
+.space-y-5 > section.border.bg-white:last-child > div > p {
+  border: 2px dashed #93c5fd;
+  border-radius: 0.75rem;
+  background: #eff6ff;
+  color: #334155;
+  margin: 0.75rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.space-y-5 > section.border.bg-white:last-child {
+  border: 2px solid #f59e0b !important;
+  border-radius: 0.9rem;
+  background: #ffffff !important;
+  box-shadow: 0 6px 18px rgb(245 158 11 / 0.12);
+  overflow: hidden;
+}
+
+.space-y-5 > section.border.bg-white:last-child h2 {
+  border-bottom-width: 2px;
+  border-color: #fde68a;
+  background: #fffbeb;
 }
 
 @layer components {
@@ -536,6 +901,16 @@ main.mx-auto.max-w-6xl.space-y-6 > section.surface:nth-of-type(1) > div.mt-4.max
 }
 
 /* Assessment analytics: distinct summary metrics and performance panel. */
+.report-card-page .report-card-controls {
+  border: 2px solid #60a5fa;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
+.report-card-page .report-card-preview {
+  border: 2px solid #a78bfa;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
+}
+
 .assessment-analytics-page .assessment-metric {
   box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
 }

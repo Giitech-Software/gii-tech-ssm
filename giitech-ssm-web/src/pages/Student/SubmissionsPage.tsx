@@ -396,7 +396,7 @@ const SubmissionsPage: React.FC = () => {
     ) : (
       <>
         {/* 🔹 Summary cards */}
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+        <div className="student-submission-summary grid grid-cols-2 gap-4 md:grid-cols-3">
           <div className="bg-white shadow rounded-2xl p-6 border border-slate-100 flex items-center gap-4">
             <ClipboardList className="text-blue-600 w-8 h-8" />
             <div>
@@ -723,7 +723,7 @@ const SubmissionsPage: React.FC = () => {
         </div>
 
         {/* 🔹 Submissions Table */}
-        <div className="surface overflow-hidden">
+        <div className="student-submission-table surface overflow-hidden">
           <div className="p-4 border-b">
             <h2 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
               <CheckCircle className="text-green-500" /> Your Previous
@@ -736,7 +736,7 @@ const SubmissionsPage: React.FC = () => {
               Loading submissions...
             </div>
           ) : submissions.length === 0 ? (
-            <div className="p-6 text-center text-slate-500">
+            <div className="student-submission-empty p-6 text-center text-slate-500">
               No submissions yet.
             </div>
           ) : (

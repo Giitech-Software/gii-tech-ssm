@@ -12,6 +12,8 @@ export interface StudentDirectoryRecord {
   userId?: string;
   displayName: string;
   email?: string;
+  photoUrl?: string;
+  profilePhotoUrl?: string;
   classId?: string;
   streamId?: string;
   stream?: string;
@@ -35,6 +37,8 @@ export interface StaffDirectoryRecord {
   userId?: string;
   displayName: string;
   email?: string;
+  photoUrl?: string;
+  profilePhotoUrl?: string;
   departmentId?: string;
   department?: string;
   subject?: string;

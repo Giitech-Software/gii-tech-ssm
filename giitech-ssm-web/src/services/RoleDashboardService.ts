@@ -17,6 +17,7 @@ import { fetchNotificationsForUser, type WorkflowNotification } from "./Notifica
 import { getParentProfileByUserId } from "./ParentService";
 import { fetchPublishedReportsByStudentIds } from "./ReportPublicationService";
 import { fetchAssignmentsByClass, fetchAssignmentsByTeacher, type Assignment } from "./assignmentService";
+import { TENANT_ID } from "../config/tenant";
 
 export interface RoleDashboardMetric {
   label: string;
@@ -72,7 +73,7 @@ export async function fetchTeacherDashboard(userId: string): Promise<RoleDashboa
   ]);
   const submissionSnapshots = await Promise.all(
     assignments.map((assignment) =>
-      getDocs(query(collection(db, "submissions"), where("assignmentId", "==", assignment.id)))
+      getDocs(query(collection(db, "submissions"), where("tenantId", "==", TENANT_ID), where("assignmentId", "==", assignment.id)))
     )
   );
   const assignmentIds = new Set(assignments.map((assignment) => assignment.id));

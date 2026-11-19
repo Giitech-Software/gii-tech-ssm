@@ -185,7 +185,7 @@ export default function App() {
               <Route path="superadmin/ai-governance" element={<AiGovernancePage />} />
             </Route>
             <Route element={<RoleProtectedRoute allowedRoles={["admin", "superadmin"]} />}>
-              <Route path="admin/create-student" element={<Signup />} />
+              <Route path="admin/create-student" element={<Signup key="admin-create-student" />} />
               <Route path="admin/school-branding" element={<SchoolBrandingPage />} />
             </Route>
 
@@ -217,7 +217,7 @@ export default function App() {
               <Route path="admin/students" element={<StudentsDirectoryPage />} />
               <Route path="admin/staff" element={<StaffDirectoryPage />} />
               <Route path="admin/staff-payroll-print" element={<StaffPayrollPrintPage />} />
-              <Route path="admin/create-staff" element={<Signup initialRole="staff" />} />
+              <Route path="admin/create-staff" element={<Signup key="admin-create-staff" initialRole="staff" />} />
               <Route path="admin/staff-attendance" element={<StaffAttendanceReportPage />} />
               <Route path="admin/attendance" element={<Navigate to="/admin/student-attendance" replace />} />
               <Route path="admin/student-attendance" element={<AttendanceWorkspacePage section="student" />} />

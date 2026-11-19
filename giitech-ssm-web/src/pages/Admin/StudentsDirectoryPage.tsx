@@ -12,6 +12,7 @@ import {
 } from "../../services/DirectoryService";
 import { useAuth } from "../../contexts/AuthContext";
 import { logActivity } from "../../utils/firestoreHelpers";
+import ProfilePhotoField from "../../components/ProfilePhotoField";
 
 const emptyOptions = { departments: [], classes: [], streams: [] } as {
   departments: AcademicOption[];
@@ -178,6 +179,7 @@ export default function StudentsDirectoryPage() {
           <div className="w-full max-w-2xl rounded-xl bg-white shadow-xl">
             <div className="flex items-center justify-between border-b px-5 py-4"><h2 className="font-semibold">Edit Student Profile</h2><button title="Close" onClick={() => setEditing(null)} className="rounded-md p-1 hover:bg-slate-100"><X size={18} /></button></div>
             <div className="grid gap-4 p-5 sm:grid-cols-2">
+              <ProfilePhotoField value={editing.profilePhotoUrl || editing.photoUrl} storagePath={`students/${editing.id}/profile-photo`} onChange={(url) => setEditing({ ...editing, profilePhotoUrl: url, photoUrl: url })} />
               <Field label="Full name"><input value={editing.displayName || ""} onChange={(event) => setEditing({ ...editing, displayName: event.target.value })} className="w-full rounded-md border px-3 py-2" /></Field>
               <Field label="Parent ID"><input value={editing.parentId || ""} readOnly className="w-full rounded-md border bg-slate-50 px-3 py-2 text-slate-600" /></Field>
               <Field label="Class"><select value={editing.classId || ""} onChange={(event) => setEditing({ ...editing, classId: event.target.value, streamId: "" })} className="w-full rounded-md border px-3 py-2"><option value="">Unassigned</option>{options.classes.map((item) => <option key={item.id} value={item.classId || item.id}>{item.name}</option>)}</select></Field>

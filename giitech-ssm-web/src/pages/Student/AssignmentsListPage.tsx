@@ -162,7 +162,7 @@ export default function AssignmentsListPage() {
 
       {/* 🔹 Assignment Cards */}
       {assignments.length === 0 ? (
-        <div className="empty-state">
+        <div className="student-assignments-empty empty-state">
           <AlertTriangle className="mx-auto mb-3 text-yellow-500" size={40} />
           <p>No assignments found yet.</p>
         </div>
@@ -230,7 +230,7 @@ const StatCard = ({
   icon: React.ReactNode;
   color?: string;
 }) => (
-  <div className="surface flex items-center justify-between p-4 sm:p-5">
+  <div className="student-assignment-stat surface flex items-center justify-between p-4 sm:p-5">
     <div>
       <p className="text-sm text-slate-500">{label}</p>
       <h3 className={`text-2xl font-bold ${color || "text-slate-800"}`}>

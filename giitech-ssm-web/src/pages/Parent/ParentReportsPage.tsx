@@ -49,7 +49,7 @@ export default function ParentReportsPage() {
           {reports.map((report) => (
             <article key={report.id} className="surface surface-hover p-4">
               <div className="flex flex-wrap items-start justify-between gap-2 border-b pb-3">
-                <div><h2 className="font-semibold text-slate-900">{report.studentName}</h2><p className="text-xs text-slate-500">{report.studentId} | {report.className}</p></div>
+                <div className="flex items-center gap-3">{report.studentPhotoUrl ? <img src={report.studentPhotoUrl} alt={`${report.studentName} profile`} className="h-12 w-12 rounded-lg border border-slate-200 object-cover" /> : <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed border-slate-300 text-[9px] font-bold uppercase text-slate-400">Photo</div>}<div><p className="font-semibold text-slate-900">{report.studentName}</p><p className="text-xs text-slate-500">{report.studentId} | {report.className}</p><p className="text-[11px] text-slate-400">{report.schoolName || "School report"} · {report.educationLevel === "primary_jhs" ? "Primary / JHS" : report.educationLevel === "preschool" ? "Preschool" : "SHS"}</p></div></div>
                 <div className="text-right"><p className="text-sm font-medium">{report.term}</p><p className="text-xs text-slate-500">{report.academicYear}</p></div>
               </div>
               <div className="grid grid-cols-2 gap-3 py-3 text-sm">

@@ -69,7 +69,7 @@ export default function LearningMaterialsPage() {
           {item.description && <p className="mt-3 text-sm leading-6 text-slate-600">{item.description}</p>}
           <a href={item.fileUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary"><Download size={16} />Open resource</a>
         </article>)}
-        {!materials.length && <p className="empty-state md:col-span-2">No materials have been shared with your class yet.</p>}
+        {!materials.length && <p className="student-materials-empty empty-state md:col-span-2">No materials have been shared with your class yet.</p>}
       </div>}
     </div>
   );
