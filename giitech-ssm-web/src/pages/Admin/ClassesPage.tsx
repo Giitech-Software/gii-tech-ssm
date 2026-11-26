@@ -80,7 +80,7 @@ export default function ClassesPage() {
       )}
 
       {/* --- Add Class Form --- */}
-      <div className="rounded-2xl border-2 border-violet-200 bg-violet-50/30 p-4 shadow-sm grid gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
+      <div className="rounded-2xl border-[3px] border-violet-600 bg-violet-50/30 p-4 shadow-lg grid gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
         <input
           type="text"
           placeholder="Class Name"
@@ -116,7 +116,7 @@ export default function ClassesPage() {
       {loading ? (
         <p className="text-slate-500">Loading classes...</p>
       ) : (
-        <div className="table-container rounded-2xl border-2 border-violet-300 bg-white shadow-sm"><table className="min-w-[820px] w-full">
+        <div className="table-container rounded-2xl border-[3px] border-violet-600 bg-white shadow-lg"><table className="min-w-[820px] w-full">
           <thead className="bg-violet-100 text-violet-950">
             <tr>
               <th className="border-b-2 border-violet-300 p-3 text-left">Class ID</th>

@@ -132,10 +132,10 @@ export default function StudentsDirectoryPage() {
         )}
       </div>
 
-      <div className="student-directory-filters grid gap-3 rounded-2xl border-2 border-blue-200 bg-blue-50/30 p-4 shadow-sm md:grid-cols-3">
+      <div className="student-directory-filters grid gap-3 rounded-2xl border-[3px] border-teal-600 bg-teal-50/70 p-4 shadow-lg md:grid-cols-3">
         <label className="relative">
           <Search className="absolute left-3 top-2.5 text-slate-400" size={17} />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, ID, or email" className="input pl-9" />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, ID, or email" className="student-directory-search input border-2 border-slate-400 pl-9" />
         </label>
         <select value={classId} onChange={(event) => setClassId(event.target.value)} className="input">
           <option value="">All classes</option>
@@ -151,9 +151,9 @@ export default function StudentsDirectoryPage() {
         {classId && <div className="flex gap-2 sm:col-span-3"><input value={graduationYear} onChange={(event) => setGraduationYear(event.target.value)} className="input" placeholder="Graduation year" /><button disabled={saving} onClick={() => void graduateClass()} className="btn-primary whitespace-nowrap">Graduate selected class</button></div>}
       </div>
 
-      {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-lg border-2 border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
-      <div className="student-directory-table table-container overflow-x-auto rounded-2xl border-2 border-blue-300 bg-white shadow-sm">
+      <div className="student-directory-table table-container overflow-x-auto rounded-2xl border-[3px] border-blue-600 bg-white shadow-lg">
         <table className="min-w-[760px] border-separate border-spacing-0 text-left text-sm">
           <thead className="bg-slate-100 text-xs uppercase tracking-wide text-slate-600">
             <tr><th className="border-b border-slate-300 px-4 py-2.5">Student</th><th className="border-b border-slate-300 px-4 py-2.5">Placement</th><th className="border-b border-slate-300 px-4 py-2.5">Parent ID</th><th className="border-b border-slate-300 px-4 py-2.5">Status</th><th className="border-b border-slate-300 px-4 py-2.5 text-right">Actions</th></tr>
@@ -175,19 +175,19 @@ export default function StudentsDirectoryPage() {
       </div>
 
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-          <div className="w-full max-w-2xl rounded-xl bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b px-5 py-4"><h2 className="font-semibold">Edit Student Profile</h2><button title="Close" onClick={() => setEditing(null)} className="rounded-md p-1 hover:bg-slate-100"><X size={18} /></button></div>
-            <div className="grid gap-4 p-5 sm:grid-cols-2">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:p-6">
+          <div className="my-auto flex max-h-[calc(100vh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border-[3px] border-blue-600 bg-white shadow-xl sm:max-h-[calc(100vh-3rem)]">
+            <div className="flex shrink-0 items-center justify-between border-b-2 border-blue-200 px-5 py-4"><h2 className="font-semibold">Edit Student Profile</h2><button title="Close" onClick={() => setEditing(null)} className="rounded-md border border-slate-300 p-1 hover:bg-slate-100"><X size={18} /></button></div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5"><div className="grid gap-4 sm:grid-cols-2">
               <ProfilePhotoField value={editing.profilePhotoUrl || editing.photoUrl} storagePath={`students/${editing.id}/profile-photo`} onChange={(url) => setEditing({ ...editing, profilePhotoUrl: url, photoUrl: url })} />
-              <Field label="Full name"><input value={editing.displayName || ""} onChange={(event) => setEditing({ ...editing, displayName: event.target.value })} className="w-full rounded-md border px-3 py-2" /></Field>
-              <Field label="Parent ID"><input value={editing.parentId || ""} readOnly className="w-full rounded-md border bg-slate-50 px-3 py-2 text-slate-600" /></Field>
-              <Field label="Class"><select value={editing.classId || ""} onChange={(event) => setEditing({ ...editing, classId: event.target.value, streamId: "" })} className="w-full rounded-md border px-3 py-2"><option value="">Unassigned</option>{options.classes.map((item) => <option key={item.id} value={item.classId || item.id}>{item.name}</option>)}</select></Field>
-              <Field label="Stream"><select value={editing.streamId || editing.stream || ""} onChange={(event) => setEditing({ ...editing, streamId: event.target.value, stream: event.target.value })} className="w-full rounded-md border px-3 py-2"><option value="">Unassigned</option>{options.streams.filter((item) => !editing.classId || item.classId === editing.classId).map((item) => <option key={item.id} value={item.streamId || item.id}>{item.name}</option>)}</select></Field>
-              <Field label="Gender"><select value={editing.gender || ""} onChange={(event) => setEditing({ ...editing, gender: event.target.value })} className="w-full rounded-md border px-3 py-2"><option value="">Not specified</option><option value="female">Female</option><option value="male">Male</option></select></Field>
-              <Field label="Status"><select value={statusOf(editing)} onChange={(event) => setEditing({ ...editing, status: event.target.value as StudentDirectoryRecord["status"] })} className="w-full rounded-md border px-3 py-2"><option value="active">Active</option><option value="inactive">Inactive</option><option value="withdrawn">Withdrawn</option><option value="archived">Archived</option></select></Field>
-            </div>
-            <div className="flex justify-end gap-2 border-t px-5 py-4"><button onClick={() => setEditing(null)} className="rounded-md border px-4 py-2 text-sm">Cancel</button><button disabled={saving} onClick={saveStudent} className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white disabled:opacity-60">{saving ? "Saving..." : "Save Changes"}</button></div>
+              <Field label="Full name"><input value={editing.displayName || ""} onChange={(event) => setEditing({ ...editing, displayName: event.target.value })} className="w-full rounded-md border-2 border-slate-400 px-3 py-2" /></Field>
+              <Field label="Parent ID"><input value={editing.parentId || ""} readOnly className="w-full rounded-md border-2 border-slate-400 bg-slate-50 px-3 py-2 text-slate-600" /></Field>
+              <Field label="Class"><select value={editing.classId || ""} onChange={(event) => setEditing({ ...editing, classId: event.target.value, streamId: "" })} className="w-full rounded-md border-2 border-slate-400 px-3 py-2"><option value="">Unassigned</option>{options.classes.map((item) => <option key={item.id} value={item.classId || item.id}>{item.name}</option>)}</select></Field>
+              <Field label="Stream"><select value={editing.streamId || editing.stream || ""} onChange={(event) => setEditing({ ...editing, streamId: event.target.value, stream: event.target.value })} className="w-full rounded-md border-2 border-slate-400 px-3 py-2"><option value="">Unassigned</option>{options.streams.filter((item) => !editing.classId || item.classId === editing.classId).map((item) => <option key={item.id} value={item.streamId || item.id}>{item.name}</option>)}</select></Field>
+              <Field label="Gender"><select value={editing.gender || ""} onChange={(event) => setEditing({ ...editing, gender: event.target.value })} className="w-full rounded-md border-2 border-slate-400 px-3 py-2"><option value="">Not specified</option><option value="female">Female</option><option value="male">Male</option></select></Field>
+              <Field label="Status"><select value={statusOf(editing)} onChange={(event) => setEditing({ ...editing, status: event.target.value as StudentDirectoryRecord["status"] })} className="w-full rounded-md border-2 border-slate-400 px-3 py-2"><option value="active">Active</option><option value="inactive">Inactive</option><option value="withdrawn">Withdrawn</option><option value="archived">Archived</option></select></Field>
+            </div></div>
+            <div className="flex shrink-0 justify-end gap-2 border-t bg-white px-5 py-4"><button onClick={() => setEditing(null)} className="rounded-md border px-4 py-2 text-sm">Cancel</button><button disabled={saving} onClick={saveStudent} className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white disabled:opacity-60">{saving ? "Saving..." : "Save Changes"}</button></div>
           </div>
         </div>
       )}

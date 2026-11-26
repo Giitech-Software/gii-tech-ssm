@@ -152,14 +152,14 @@ const TeacherGradesPage: React.FC = () => {
       </div>
 
       {/* Assignment Filter */}
-      <div className="grade-submissions-filter surface p-5 sm:p-6">
+      <div style={{ border: "3px solid #2563eb" }} className="grade-submissions-filter surface border-solid p-5 shadow-lg sm:p-6">
         <label className="block text-slate-700 font-semibold mb-2">
           Select Assignment:
         </label>
         <select
           value={selectedAssignment}
           onChange={(e) => setSelectedAssignment(e.target.value)}
-          className="border-2 border-slate-400 rounded-lg p-2 w-full"
+          className="w-full rounded-lg border-2 border-blue-600 p-2"
         >
           <option value="">-- Choose Assignment --</option>
           {assignments.map((a) => (
@@ -192,10 +192,10 @@ const TeacherGradesPage: React.FC = () => {
       )}
 
       {/* Submissions Table */}
-      <div className="grade-submissions-table surface overflow-hidden">
+      <div style={{ border: "3px solid #2563eb" }} className="grade-submissions-table surface overflow-hidden border-solid shadow-lg">
         <div className="p-4 border-b">
           <h2 className="text-lg font-semibold flex items-center gap-2 text-slate-800">
-            <FileText className="text-blue-500" /> Student Submissions
+            <FileText className="text-blue-500" /> Submissions List
           </h2>
         </div>
 

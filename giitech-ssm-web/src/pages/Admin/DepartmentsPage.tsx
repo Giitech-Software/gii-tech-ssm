@@ -77,7 +77,7 @@ const DepartmentsPage = () => {
       <div><p className="eyebrow">Academic operations</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Manage departments</h1><p className="mt-1 text-sm text-slate-500">Maintain departments and their responsible heads.</p></div>
 
       {/* Form */}
-      <form onSubmit={handleAddOrUpdate} className="rounded-2xl border-2 border-indigo-200 bg-indigo-50/30 p-4 shadow-sm">
+      <form onSubmit={handleAddOrUpdate} className="rounded-2xl border-[3px] border-indigo-600 bg-indigo-50/30 p-4 shadow-lg">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
           <input
             type="text"
@@ -116,7 +116,7 @@ const DepartmentsPage = () => {
       </form>
 
       {/* Table */}
-      <div className="table-container rounded-2xl border-2 border-slate-300 bg-white shadow-sm"><table className="min-w-[720px]">
+      <div className="table-container rounded-2xl border-[3px] border-slate-600 bg-white shadow-lg"><table className="min-w-[720px]">
         <thead>
           <tr className="bg-slate-100 text-left">
             <th className="border-b-2 border-slate-300 bg-slate-100 p-2 text-xs uppercase tracking-wide text-slate-600">ID</th>

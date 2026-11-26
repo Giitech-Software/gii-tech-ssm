@@ -219,7 +219,7 @@ const SharedLayout = () => {
       aria-label={item.label}
       onClick={() => setMobileOpen(false)}
       className={({ isActive }) =>
-          `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${desktopCollapsed ? "md:justify-center" : ""} ${
+          `flex items-center gap-3 rounded-lg px-3 py-2.5 text-base transition ${desktopCollapsed ? "md:justify-center" : ""} ${
           isActive ? "bg-blue-600 font-semibold text-white shadow-sm" : "text-slate-300 hover:bg-slate-700 hover:text-white"
         }`
       }
@@ -239,7 +239,7 @@ const SharedLayout = () => {
     const selected = routeIsActive || openAdminGroup === key;
     return (
     <div className="space-y-1" key={key}>
-      <button type="button" title={desktopCollapsed ? `${label} - open` : undefined} aria-label={label} aria-expanded={expanded} onClick={() => { if (desktopCollapsed && items[0]) { navigate(items[0].to); return; } if (expanded) { setCollapsedAdminGroups(current => new Set(current).add(key)); setOpenAdminGroup(null); } else { setCollapsedAdminGroups(current => { const next = new Set(current); next.delete(key); return next; }); setOpenAdminGroup(key); } }} className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm font-semibold transition ${desktopCollapsed ? "md:justify-center" : ""} ${selected ? "border-blue-400/50 bg-blue-600 text-white" : "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"}`}>
+      <button type="button" title={desktopCollapsed ? `${label} - open` : undefined} aria-label={label} aria-expanded={expanded} onClick={() => { if (desktopCollapsed && items[0]) { navigate(items[0].to); return; } if (expanded) { setCollapsedAdminGroups(current => new Set(current).add(key)); setOpenAdminGroup(null); } else { setCollapsedAdminGroups(current => { const next = new Set(current); next.delete(key); return next; }); setOpenAdminGroup(key); } }} className={`sidebar-group-button flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-base font-semibold transition ${desktopCollapsed ? "md:justify-center" : ""} ${selected ? "border-blue-400/70 bg-blue-600 text-white shadow-sm" : "border-slate-500/60 bg-slate-700/60 text-slate-100 hover:border-slate-400 hover:bg-slate-600/80"}`}>
         <span className={selected ? "text-white" : "text-blue-400"}>{icon}</span><span className={`flex-1 ${desktopCollapsed ? "md:hidden" : ""}`}>{label}</span><ChevronDown className={`transition-transform ${expanded ? "rotate-180" : ""} ${desktopCollapsed ? "md:hidden" : ""}`} size={16} />
       </button>
       {expanded && <div className="ml-2 space-y-1 border-l border-slate-600 pl-2">{renderNavItems(items)}</div>}
@@ -332,7 +332,7 @@ const SharedLayout = () => {
           className="fixed inset-0 z-30 bg-slate-900/40 md:hidden"
         />
       )}
-      <header className="flex h-16 shrink-0 items-center justify-between border-b border-blue-800 bg-blue-700 px-4 text-white shadow-lg backdrop-blur sm:px-6">
+      <header className="fixed inset-x-0 top-0 z-50 flex h-16 shrink-0 items-center justify-between border-b border-blue-800 bg-blue-700 px-4 text-white shadow-lg backdrop-blur sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -345,16 +345,16 @@ const SharedLayout = () => {
             <div className="min-w-0"><p className="truncate text-sm font-semibold text-white">{roleTitles[role || ""] || "Dashboard"}</p><p className="truncate text-xs text-slate-300">{tenantName || "School workspace"} · {tenantCode || "Tenant"}</p></div>
           </div>
           <div className="flex items-center gap-3">
-            {unreadCount > 0 && <button
+            <button
               type="button"
-              title={`${unreadCount} unread communication${unreadCount === 1 ? "" : "s"}`}
-              aria-label={`${unreadCount} unread communication${unreadCount === 1 ? "" : "s"}`}
+              title={unreadCount > 0 ? `${unreadCount} unread communication${unreadCount === 1 ? "" : "s"}` : "Notifications"}
+              aria-label={unreadCount > 0 ? `${unreadCount} unread communication${unreadCount === 1 ? "" : "s"}` : "Notifications"}
               onClick={() => navigate(communicationsPath)}
-              className="relative rounded-full p-2 text-red-600 transition hover:bg-red-50"
+              className={`relative rounded-full p-2 transition hover:bg-white/20 ${unreadCount > 0 ? "animate-pulse text-yellow-300" : "text-white"}`}
             >
-              <MessageCircle size={21} className="animate-pulse" />
-              <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-red-600 px-1 text-center text-[10px] font-bold leading-5 text-white shadow-sm shadow-red-300">{unreadCount}</span>
-            </button>}
+              <Bell size={21} />
+              {unreadCount > 0 && <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-red-600 px-1 text-center text-[10px] font-bold leading-5 text-white shadow-sm shadow-red-300">{unreadCount}</span>}
+            </button>
             <div className="min-w-0 text-right">
             <p className="truncate text-sm font-medium text-white">{displayName}</p>
             <p className="truncate text-xs capitalize text-slate-300">{role || "user"}</p>
@@ -362,7 +362,7 @@ const SharedLayout = () => {
           </div>
       </header>
 
-      <div className="flex min-h-0 min-w-0 flex-1">
+      <div className="flex min-h-0 min-w-0 flex-1 pt-16">
         <aside
           className={`fixed inset-x-0 top-16 bottom-0 z-40 w-72 border-r border-slate-700 transition-transform duration-200 md:relative md:inset-auto md:translate-x-0 ${
             mobileOpen ? "translate-x-0" : "-translate-x-full"

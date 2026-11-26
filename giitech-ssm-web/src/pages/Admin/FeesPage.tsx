@@ -149,14 +149,14 @@ const FeesPage: React.FC = () => {
             placeholder="Fee Name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="border p-2 rounded"
+            className="min-w-0 w-full rounded border p-2"
           />
           <input
             type="number"
             placeholder="Amount"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="border p-2 rounded"
+            className="min-w-0 w-full rounded border p-2"
           />
 
           <select
@@ -165,7 +165,7 @@ const FeesPage: React.FC = () => {
               setSelectedDepartment(e.target.value);
               setSelectedClass("");
             }}
-            className="border p-2 rounded"
+            className="min-w-0 w-full rounded border p-2"
           >
             <option value="">Select Department</option>
             {departments.map((dept) => (
@@ -178,7 +178,7 @@ const FeesPage: React.FC = () => {
           <select
             value={selectedClass}
             onChange={(e) => setSelectedClass(e.target.value)}
-            className="border p-2 rounded"
+            className="min-w-0 w-full rounded border p-2"
           >
             <option value="">Select Class</option>
             {filteredClasses.map((cls) => (
@@ -191,7 +191,7 @@ const FeesPage: React.FC = () => {
           <select
             value={selectedStream}
             onChange={(e) => setSelectedStream(e.target.value)}
-            className="border p-2 rounded col-span-2 md:col-span-1"
+            className="min-w-0 w-full rounded border p-2 sm:col-span-2 xl:col-span-1"
           >
             <option value="none">– (No Stream)</option>
             {streams.map((str) => (

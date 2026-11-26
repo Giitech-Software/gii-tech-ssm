@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import { AlertTriangle, ArrowRight, Bell, BookOpen, CalendarCheck, ClipboardCheck, GraduationCap, RefreshCw, Users } from "lucide-react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { AlertTriangle, ArrowRight, Bell, BookOpen, CalendarCheck, ClipboardCheck, GraduationCap, MessageCircle, RefreshCw, Sparkles, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import {
@@ -16,12 +16,52 @@ interface RoleDashboardProps {
 const metricIcons = [GraduationCap, CalendarCheck, ClipboardCheck, BookOpen, Users];
 const metricTones = ["bg-blue-50 text-primary", "bg-emerald-50 text-emerald-700", "bg-amber-50 text-amber-700", "bg-sky-50 text-accent1", "bg-violet-50 text-violet-700"];
 const metricBorders = ["#2563EB", "#10B981", "#F59E0B", "#0EA5E9", "#8B5CF6"];
+const roleBannerLabels = { teacher: "Teaching and learning", student: "Learning progress", parent: "Family learning view" } as const;
+
+const roleBanners: Record<"teacher" | "student" | "parent", { text: string; icon: ReactNode; color: string }[]> = {
+  teacher: [
+    { text: "Plan lessons, grade work, and support every learner", icon: <BookOpen />, color: "from-indigo-950 via-blue-800 to-cyan-400" },
+    { text: "Keep attendance and assessment responsibilities on track", icon: <ClipboardCheck />, color: "from-emerald-950 via-teal-700 to-lime-400" },
+    { text: "Turn classroom insight into meaningful student progress", icon: <Sparkles />, color: "from-violet-950 via-purple-700 to-fuchsia-400" },
+    { text: "Keep feedback, submissions, and follow-up work organised", icon: <MessageCircle />, color: "from-rose-950 via-red-700 to-orange-400" },
+    { text: "Make every assessment an opportunity to improve learning", icon: <GraduationCap />, color: "from-sky-950 via-blue-700 to-indigo-400" },
+  ],
+  student: [
+    { text: "Stay organised, submit work, and own your progress", icon: <GraduationCap />, color: "from-blue-950 via-blue-700 to-sky-400" },
+    { text: "Find your learning materials and assignments in one place", icon: <BookOpen />, color: "from-cyan-950 via-cyan-700 to-teal-400" },
+    { text: "See your grades, attendance, and next steps clearly", icon: <Sparkles />, color: "from-violet-950 via-indigo-700 to-purple-400" },
+    { text: "Build strong learning habits with everything in one place", icon: <ClipboardCheck />, color: "from-emerald-950 via-green-700 to-lime-400" },
+    { text: "Stay connected to announcements and school activities", icon: <Bell />, color: "from-orange-950 via-orange-700 to-amber-300" },
+  ],
+  parent: [
+    { text: "Stay close to attendance, results, fees, and updates", icon: <Users />, color: "from-orange-950 via-orange-700 to-yellow-300" },
+    { text: "Follow your child’s learning journey with confidence", icon: <GraduationCap />, color: "from-blue-950 via-indigo-700 to-violet-400" },
+    { text: "Keep every important school conversation within reach", icon: <MessageCircle />, color: "from-rose-950 via-red-700 to-pink-400" },
+    { text: "Understand progress early and support the next step", icon: <Sparkles />, color: "from-emerald-950 via-teal-700 to-cyan-400" },
+    { text: "Manage school fees and family records with clarity", icon: <ClipboardCheck />, color: "from-amber-300 via-yellow-500 to-orange-600" },
+    { text: "Stay connected to the people guiding your child", icon: <Bell />, color: "from-violet-950 via-purple-700 to-fuchsia-400" },
+  ],
+};
 
 export default function RoleDashboard({ role }: RoleDashboardProps) {
   const { user } = useAuth();
   const [data, setData] = useState<RoleDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [activeBanner, setActiveBanner] = useState(0);
+  const [showStaticBanner, setShowStaticBanner] = useState(true);
+  const banners = roleBanners[role];
+
+  useEffect(() => {
+    const introTimer = window.setTimeout(() => setShowStaticBanner(false), 7000);
+    return () => window.clearTimeout(introTimer);
+  }, []);
+
+  useEffect(() => {
+    if (showStaticBanner) return;
+    const timer = window.setInterval(() => setActiveBanner((current) => (current + 1) % banners.length), 5000);
+    return () => window.clearInterval(timer);
+  }, [banners.length, showStaticBanner]);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -54,11 +94,19 @@ export default function RoleDashboard({ role }: RoleDashboardProps) {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4 rounded-2xl bg-primary p-7 text-white shadow-lg">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-100">Your school workspace</p>
-          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{data.name}</h1>
-          <p className="mt-2 text-sm text-blue-100">{data.context}</p>
+      <header className={`dashboard-carousel relative overflow-hidden rounded-2xl shadow-xl bg-gradient-to-br ${showStaticBanner ? "from-slate-950 via-blue-900 to-sky-500" : banners[activeBanner].color}`}>
+        <div className="dashboard-carousel-slide dashboard-carousel-role-slide" key={`${showStaticBanner}-${activeBanner}`}>
+          <div className="dashboard-carousel-orb dashboard-carousel-orb-one" aria-hidden="true" />
+          <div className="dashboard-carousel-orb dashboard-carousel-orb-two" aria-hidden="true" />
+          <div className="dashboard-carousel-glow" aria-hidden="true" />
+          <div className="dashboard-carousel-grid" aria-hidden="true" />
+          <div className="dashboard-carousel-content">
+            <div className="dashboard-carousel-icon text-yellow-300" aria-hidden="true">{showStaticBanner ? <GraduationCap /> : banners[activeBanner].icon}</div>
+            <div className="dashboard-carousel-copy">
+              <p className="dashboard-carousel-eyebrow text-xs font-bold uppercase tracking-[0.2em]">{showStaticBanner ? "ASTEM-SSM • Welcome to your school workspace" : `ASTEM-SSM • ${roleBannerLabels[role]}`}</p>
+              <h1 className="dashboard-carousel-headline mt-2 text-2xl font-black leading-tight text-white sm:text-4xl">{showStaticBanner ? "Everything your school needs, in one clear view" : banners[activeBanner].text}</h1>
+            </div>
+          </div>
         </div>
         <button title="Refresh dashboard" aria-label="Refresh dashboard" disabled={loading} onClick={() => void load()} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/30 bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-60"><RefreshCw className={loading ? "animate-spin" : ""} size={16} /></button>
       </header>

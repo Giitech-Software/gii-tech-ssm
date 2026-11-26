@@ -22,7 +22,7 @@ const prefixes: Record<AccountRole, string> = {
   teacher: "TEA",
   student: "STU",
   parent: "PAR",
-  staff: "STF",
+  staff: "NTS",
 };
 
 const profileCollections: Record<AccountRole, string> = {
@@ -96,7 +96,7 @@ async function sendPasswordResetEmail(to: string, resetLink: string) {
   return "sent";
 }
 
-export const requestPasswordReset = onCall({ region, secrets: [gmailClientId, gmailClientSecret, gmailRefreshToken] }, async (request) => {
+export const requestPasswordReset = onCall({ region }, async (request) => {
   const identifier = String(asRecord(request.data).identifier || "").trim().toLowerCase();
   if (!identifier) throw new HttpsError("invalid-argument", "Enter your school ID or email address.");
   try {
@@ -207,9 +207,16 @@ export const submitSignupRequest = onCall({ region }, async (request) => {
 // Callable functions normally handle CORS automatically. Keep it explicit so
 // browser preflight requests from local development and the deployed web app
 // are accepted after this function is deployed.
-export const fetchSignupOptions = onCall({ region, cors: true }, async () => {
+export const fetchSignupOptions = onCall({ region, cors: true }, async (request) => {
   const db = getFirestore();
-  const read = async (name: string) => (await db.collection(name).get()).docs.map((item) => ({ id: item.id, name: String(item.data().name || item.data().title || item.id), classId: String(item.data().classId || "") }));
+  const requestedSchoolCode = String(request.data?.schoolCode || "").trim();
+  const tenantId = requestedSchoolCode ? cleanTenantId(requestedSchoolCode) : TENANT_ID;
+  const read = async (name: string) => {
+    const snapshot = await db.collection(name).where("tenantId", "==", tenantId).get();
+    return snapshot.docs
+      .map((item) => ({ id: item.id, name: String(item.data().name || item.data().title || item.id), classId: String(item.data().classId || "") }))
+      .sort((left, right) => left.name.localeCompare(right.name));
+  };
   const [departments, subjects, classes, streams] = await Promise.all([read("departments"), read("subjects"), read("classes"), read("streams")]);
   return { departments, subjects, classes, streams };
 });
@@ -235,7 +242,7 @@ async function getAdminCaller(uid?: string) {
   return { role, tenantId: String(data.tenantId || TENANT_ID) };
 }
 
-export const decideSignupRequest = onCall({ region, secrets: [twilioAccountSid, twilioAuthToken, twilioSmsFrom, gmailClientId, gmailClientSecret, gmailRefreshToken] }, async (request) => {
+export const decideSignupRequest = onCall({ region }, async (request) => {
   const caller = await getAdminCaller(request.auth?.uid);
   const data = asRecord(request.data);
   const requestId = String(data.requestId || "");
@@ -262,26 +269,31 @@ export const decideSignupRequest = onCall({ region, secrets: [twilioAccountSid, 
   }
   const role = signupRole(signup.role);
   const id = cleanId(data.id) || await generateAccountId(role);
-  const email = idToEmail(id);
+  const requestedLoginEmail = idToEmail(id);
   const password = String(data.password || `Astem-${Math.random().toString(36).slice(2, 8)}!`);
   if (password.length < 6) throw new HttpsError("invalid-argument", "A temporary password with at least 6 characters is required.");
   const existingApplicant = signup.authUid ? await auth.getUser(String(signup.authUid)) : null;
-  const created = existingApplicant || await auth.createUser({ email, password, displayName: String(signup.displayName || "School member") });
-  if (existingApplicant) await auth.updateUser(existingApplicant.uid, { email, displayName: String(signup.displayName || "School member"), emailVerified: true });
+  const loginEmail = existingApplicant?.email?.trim().toLowerCase() || requestedLoginEmail;
+  const created = existingApplicant || await auth.createUser({ email: loginEmail, password, displayName: String(signup.displayName || "School member") });
+  if (existingApplicant) await auth.updateUser(existingApplicant.uid, { displayName: String(signup.displayName || "School member") });
   try {
     const extra: Record<string, unknown> = { ...asRecord(signup.extra), phone: String(signup.phone || ""), contactEmail: String(signup.email || "") };
     const batch = db.batch();
     const contactEmail = String(signup.email || "").trim().toLowerCase();
-    batch.set(db.collection("users").doc(created.uid), { uid: created.uid, id, role, email: contactEmail, loginEmail: email, contactEmail, displayName: String(signup.displayName || "School member"), createdAt: FieldValue.serverTimestamp(), status: "active", tenantId: signupTenantId, ...extra });
-    batch.set(db.collection(profileCollections[role]).doc(id), { ...profileData(role, id, created.uid, String(signup.displayName || "School member"), contactEmail, extra), email: contactEmail, loginEmail: email, phone: String(signup.phone || ""), contactEmail, tenantId: signupTenantId, createdAt: FieldValue.serverTimestamp() });
+    batch.set(db.collection("users").doc(created.uid), { uid: created.uid, id, role, email: loginEmail, loginEmail, contactEmail, displayName: String(signup.displayName || "School member"), createdAt: FieldValue.serverTimestamp(), status: "active", tenantId: signupTenantId, ...extra });
+    batch.set(db.collection(profileCollections[role]).doc(id), { ...profileData(role, id, created.uid, String(signup.displayName || "School member"), loginEmail, extra), email: loginEmail, loginEmail, phone: String(signup.phone || ""), contactEmail, tenantId: signupTenantId, createdAt: FieldValue.serverTimestamp() });
     if (role === "parent" && Array.isArray(extra.studentIds)) {
       for (const studentId of extra.studentIds.map(String)) batch.set(db.collection("students").doc(studentId), { parentId: id, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     }
     batch.update(requestRef, { status: "approved", approvedUserId: created.uid, approvedAccountId: id, decidedBy: request.auth?.uid, decidedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
     await batch.commit();
     let deliveryStatus = "no-contact"; let deliveryError = ""; let emailStatus = "not-attempted"; let emailError = ""; let smsStatus = "not-attempted"; let smsError = "";
-    try { emailStatus = `email-${await sendCredentialEmail(String(signup.email), id, password)}`; } catch (deliveryFailure) { emailStatus = "email-failed"; emailError = deliveryFailure instanceof Error ? deliveryFailure.message : "Email delivery failed."; logger.error("Credential email delivery failed", { accountId: id, recipient: String(signup.email || ""), error: emailError }); }
-    if (emailStatus !== "email-sent") { try { smsStatus = `sms-${await sendCredentialSms(String(signup.phone || ""), id, password)}`; } catch (deliveryFailure) { smsStatus = "sms-failed"; smsError = deliveryFailure instanceof Error ? deliveryFailure.message : "SMS delivery failed."; logger.error("Credential SMS delivery failed", { accountId: id, phone: String(signup.phone || "").replace(/\d(?=\d{4})/g, "*") , error: smsError }); } }
+    if (existingApplicant) {
+      emailStatus = "email-notification-not-required";
+    } else {
+      try { emailStatus = `email-${await sendCredentialEmail(String(signup.email), id, password)}`; } catch (deliveryFailure) { emailStatus = "email-failed"; emailError = deliveryFailure instanceof Error ? deliveryFailure.message : "Email delivery failed."; logger.error("Credential email delivery failed", { accountId: id, recipient: String(signup.email || ""), error: emailError }); }
+    }
+    if (!existingApplicant && emailStatus !== "email-sent") { try { smsStatus = `sms-${await sendCredentialSms(String(signup.phone || ""), id, password)}`; } catch (deliveryFailure) { smsStatus = "sms-failed"; smsError = deliveryFailure instanceof Error ? deliveryFailure.message : "SMS delivery failed."; logger.error("Credential SMS delivery failed", { accountId: id, phone: String(signup.phone || "").replace(/\d(?=\d{4})/g, "*") , error: smsError }); } }
     deliveryStatus = emailStatus === "email-sent" ? emailStatus : smsStatus === "sms-failed" && emailStatus === "email-failed" ? "email-failed-sms-failed" : smsStatus;
     deliveryError = [emailError && `Email: ${emailError}`, smsError && `SMS: ${smsError}`].filter(Boolean).join(" ");
     await requestRef.update({ deliveryStatus, emailStatus, emailError: emailError || null, smsStatus, smsError: smsError || null, deliveryError: deliveryError || null, deliveryUpdatedAt: FieldValue.serverTimestamp() });
@@ -339,7 +351,7 @@ export const createManagedUser = onCall({ region }, async (request) => {
   return { uid: created.uid, id, role, email, displayName };
 });
 
-export const createTenantWithAdmin = onCall({ region, secrets: [gmailClientId, gmailClientSecret, gmailRefreshToken] }, async (request) => {
+export const createTenantWithAdmin = onCall({ region }, async (request) => {
   await assertSuperAdmin(request.auth?.uid);
   const data = asRecord(request.data);
   const schoolName = String(data.schoolName || "").trim();
@@ -378,7 +390,7 @@ export const createTenantWithAdmin = onCall({ region, secrets: [gmailClientId, g
   return { tenantId, schoolName, adminUid: created.uid, adminId, loginEmail: idToEmail(adminId), deliveryStatus };
 });
 
-export const manageTenants = onCall({ region, secrets: [gmailClientId, gmailClientSecret, gmailRefreshToken] }, async (request) => {
+export const manageTenants = onCall({ region }, async (request) => {
   await assertSuperAdmin(request.auth?.uid);
   const data = asRecord(request.data); const action = String(data.action || "list").toLowerCase(); const db = getFirestore();
   if (action === "list") {

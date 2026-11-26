@@ -164,7 +164,7 @@ export default function Signup({ initialRole = "student" }: { initialRole?: stri
 
   return (
     <div className="flex min-h-full items-center justify-center bg-gradient-to-br from-blue-50 via-white to-sky-50 px-4 py-8">
-      <div className={`create-user-page w-full max-w-4xl rounded-2xl border-2 bg-white p-8 shadow-xl shadow-blue-900/10 ${role === "staff" ? "create-staff-page" : "border-sky-200"}`}>
+      <div className={`create-user-page w-full max-w-4xl rounded-2xl border-[3px] bg-white p-8 ${role === "staff" ? "create-staff-page" : "border-blue-600"}`}>
         <h1 className="text-2xl font-bold text-primary text-center mb-6">
           {role === "student" ? "Create Student" : role === "staff" ? "Create Staff" : "Create New User"}
         </h1>
@@ -341,7 +341,7 @@ export default function Signup({ initialRole = "student" }: { initialRole?: stri
             </div>
           )}
 
-          {role === "student" && (currentRole === "admin" || currentRole === "superadmin") && <div className="create-student-import rounded-xl border-2 border-sky-300 bg-sky-50 p-4 md:col-span-2">
+          {role === "student" && (currentRole === "admin" || currentRole === "superadmin") && <div className="create-student-import rounded-xl border-[3px] border-teal-600 bg-sky-50 p-4 md:col-span-2">
             <h2 className="font-semibold text-slate-900">Bulk student import</h2>
             <p className="mt-1 text-xs leading-5 text-slate-600">One student per line: Name, temporary password, student ID, date of birth (YYYY-MM-DD), birth place. The selected class, stream, and department above are applied to every row.</p>
             <textarea value={bulkRows} onChange={(e) => setBulkRows(e.target.value)} rows={4} placeholder="Ama Mensah, welcome1, STU001, 2016-04-12, Kumasi" className="mt-3 w-full rounded-md border border-blue-200 bg-white px-3 py-2 text-sm" />

@@ -3,6 +3,12 @@
 The app includes explicit Firestore rules, Storage rules, Firestore indexes, and
 Cloud Functions. None are published automatically by the frontend build.
 
+The baseline Functions deployment includes core account, signup, library,
+attendance, migration, workflow, and face-recognition functions. Payment,
+Twilio/SMS, WhatsApp/bulk messaging, AI, and push-notification exports remain
+in source control but are intentionally disabled from `functions/src/index.ts`
+until the project is ready for the required paid services.
+
 ## Workflow Escalation Automation
 
 The `functions` workspace publishes:

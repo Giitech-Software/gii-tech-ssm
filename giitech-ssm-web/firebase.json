@@ -13,6 +13,7 @@
     "rules": "storage.rules"
   },
   "hosting": {
+    "target": "astem",
     "public": "dist",
     "ignore": [
       "firebase.json",

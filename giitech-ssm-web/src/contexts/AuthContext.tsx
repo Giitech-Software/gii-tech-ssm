@@ -96,15 +96,29 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const login = async (id: string, password: string) => {
-    const email = idToEmail(id);
+    const identifier = id.trim();
+    const email = identifier.includes("@") ? identifier.toLowerCase() : idToEmail(identifier);
     let credentials;
     try {
       credentials = await signInWithEmailAndPassword(auth, email, password);
     } catch (error) {
+      if (!identifier.includes("@") && email.endsWith("@giitech-ssm.com")) {
+        try {
+          credentials = await signInWithEmailAndPassword(auth, `${identifier.toLowerCase()}@giitech-ssm.co`, password);
+        } catch {
+          // Continue with the canonical error message below.
+        }
+      }
+      if (credentials) {
+        // An existing legacy account authenticated successfully.
+      } else {
       const code = String((error as { code?: string })?.code || "");
       if (code === "auth/network-request-failed") throw new Error("No internet connection. Check your network and try again.");
-      if (code === "auth/invalid-credential" || code === "auth/user-not-found" || code === "auth/wrong-password") throw new Error("Incorrect school ID or password.");
+      if (code === "auth/invalid-credential" || code === "auth/user-not-found" || code === "auth/wrong-password") {
+        throw new Error(identifier.includes("@") ? "Incorrect email or password. For a new signup, use the personal email and password entered during registration." : "Incorrect School ID or password. New self-registered accounts must use their personal email.");
+      }
       throw error;
+      }
     }
     const profile = await getDoc(doc(db, "users", credentials.user.uid));
     const data = profile.data() as Record<string, any> | undefined;

@@ -4,7 +4,7 @@ const db = getFirestore();
 
 /**
  * ✅ Universal Firestore counter-based ID generator
- * Generates sequential IDs like SUP001, ADM001, TEA001, STU001, PAR001, DEPT001, CLS001, STR001, FEE001, etc.
+ * Generates sequential IDs like SUP001, ADM001, TEA001, NTS001, STU001, PAR001, DEPT001, CLS001, STR001, FEE001, etc.
  * Each prefix has its own counter document in the `counters` collection.
  */
 export async function generateId(type: string): Promise<string> {
@@ -12,6 +12,7 @@ export async function generateId(type: string): Promise<string> {
     superadmin: "SUP",
     admin: "ADM",
     teacher: "TEA",
+    staff: "NTS",
     student: "STU",
     parent: "PAR",
     department: "DEPT",

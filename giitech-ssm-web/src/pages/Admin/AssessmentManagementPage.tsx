@@ -102,7 +102,7 @@ export default function AssessmentManagementPage() {
       {message && <p className="border bg-white px-3 py-2 text-sm text-slate-700">{message}</p>}
 
       <section className="grid gap-5 xl:grid-cols-[340px_1fr]">
-        <form onSubmit={saveTerm} className="space-y-3 rounded-2xl border-2 border-sky-200 bg-sky-50/30 p-4 shadow-sm">
+        <form onSubmit={saveTerm} className="space-y-3 rounded-2xl border-[3px] border-sky-600 bg-sky-50/30 p-4 shadow-lg">
           <h2 className="flex items-center gap-2 font-semibold"><CalendarRange size={18} /> New Academic Term</h2>
           <input required value={termForm.name} onChange={(event) => setTermForm({ ...termForm, name: event.target.value })} placeholder="Term name" className="w-full rounded-md border px-3 py-2" />
           <input required value={termForm.academicYear} onChange={(event) => setTermForm({ ...termForm, academicYear: event.target.value })} placeholder="Academic year" className="w-full rounded-md border px-3 py-2" />
@@ -115,13 +115,13 @@ export default function AssessmentManagementPage() {
           </select>
           <button disabled={saving} className="flex w-full items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-white disabled:opacity-50"><Plus size={16} /> Add Term</button>
         </form>
-        <div className="overflow-x-auto border bg-white">
+        <div className="overflow-x-auto rounded-2xl border-[3px] border-sky-600 bg-white shadow-lg">
           <table className="min-w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Term</th><th className="px-4 py-3">Dates</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Action</th></tr></thead><tbody className="divide-y">{terms.map((term) => <tr key={term.id}><td className="px-4 py-3"><p className="font-medium">{term.name}</p><p className="text-xs text-slate-500">{term.academicYear}</p></td><td className="px-4 py-3">{term.startDate} to {term.endDate}</td><td className="px-4 py-3 capitalize">{term.status}</td><td className="px-4 py-3 text-right"><button title="Delete term" onClick={async () => { await deleteTerm(term.id); await loadData(); }} className="rounded-md p-2 text-red-600 hover:bg-red-50"><Trash2 size={16} /></button></td></tr>)}</tbody></table>
         </div>
       </section>
 
       <section className="grid gap-5 xl:grid-cols-[340px_1fr]">
-        <form onSubmit={saveExam} className="space-y-3 rounded-2xl border-2 border-orange-200 bg-orange-50/30 p-4 shadow-sm">
+        <form onSubmit={saveExam} className="space-y-3 rounded-2xl border-[3px] border-orange-600 bg-orange-50/30 p-4 shadow-lg">
           <h2 className="flex items-center gap-2 font-semibold"><ClipboardCheck size={18} /> New Exam Window</h2>
           <input required value={examForm.name} onChange={(event) => setExamForm({ ...examForm, name: event.target.value })} placeholder="Exam name" className="w-full rounded-md border px-3 py-2" />
           <select required value={examForm.classId} onChange={(event) => setExamForm({ ...examForm, classId: event.target.value })} className="w-full rounded-md border px-3 py-2"><option value="">Select class</option>{classes.map((item) => <option key={item.id} value={item.classId || item.id}>{item.name || item.id}</option>)}</select>
@@ -129,7 +129,7 @@ export default function AssessmentManagementPage() {
           <div className="grid grid-cols-2 gap-2"><input required type="date" value={examForm.startDate} onChange={(event) => setExamForm({ ...examForm, startDate: event.target.value })} className="rounded-md border px-3 py-2" /><input type="date" value={examForm.endDate} onChange={(event) => setExamForm({ ...examForm, endDate: event.target.value })} className="rounded-md border px-3 py-2" /></div>
           <button disabled={saving || !terms.length} className="flex w-full items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-white disabled:opacity-50"><Plus size={16} /> Add Exam</button>
         </form>
-        <div className="overflow-x-auto border bg-white">
+        <div className="overflow-x-auto rounded-2xl border-[3px] border-orange-600 bg-white shadow-lg">
           <table className="min-w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Exam</th><th className="px-4 py-3">Class</th><th className="px-4 py-3">Term</th><th className="px-4 py-3 text-right">Action</th></tr></thead><tbody className="divide-y">{exams.map((exam) => <tr key={exam.id}><td className="px-4 py-3"><p className="font-medium">{exam.name}</p><p className="text-xs text-slate-500">{exam.startDate}{exam.endDate ? ` to ${exam.endDate}` : ""}</p></td><td className="px-4 py-3">{classNames.get(exam.classId) || exam.classId}</td><td className="px-4 py-3">{exam.term}<p className="text-xs text-slate-500">{exam.academicYear}</p></td><td className="px-4 py-3 text-right"><button title="Delete exam" onClick={async () => { await deleteExamAssessment(exam.id); await loadData(); }} className="rounded-md p-2 text-red-600 hover:bg-red-50"><Trash2 size={16} /></button></td></tr>)}</tbody></table>
         </div>
       </section>

@@ -2,11 +2,17 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  BarChart3,
   Bell,
+  BookOpen,
   CalendarCheck,
+  CheckCircle2,
+  ClipboardList,
   GraduationCap,
+  MessageCircle,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
   UserCog,
   Users,
   WalletCards,
@@ -17,6 +23,7 @@ import {
 } from "../services/OperationalMetricsService";
 import { syncWorkflowEscalations } from "../services/WorkflowEscalationService";
 import { backfillAstemTenant } from "../services/TenantMigrationService";
+import { useAuth } from "../contexts/AuthContext";
 
 interface OperationalDashboardProps {
   title: string;
@@ -31,6 +38,42 @@ interface MetricCardProps {
   detail: string;
   tone?: string;
 }
+
+const dashboardBanners = [
+  { text: "Manage your entire school from one powerful dashboard", icon: <GraduationCap />, color: "from-blue-950 via-blue-700 to-cyan-400" },
+  { text: "Connect administrators, teachers, students, parents, and staff", icon: <Users />, color: "from-red-950 via-red-700 to-orange-400" },
+  { text: "Track student attendance accurately and effortlessly", icon: <CalendarCheck />, color: "from-emerald-950 via-emerald-700 to-lime-400" },
+  { text: "Create assignments, manage submissions, and monitor progress", icon: <ClipboardList />, color: "from-yellow-300 via-amber-400 to-orange-500 text-slate-950" },
+  { text: "Record grades and view academic performance in real time", icon: <BarChart3 />, color: "from-sky-950 via-sky-600 to-blue-400" },
+  { text: "Keep parents informed about their children’s learning journey", icon: <MessageCircle />, color: "from-indigo-950 via-blue-700 to-violet-400" },
+  { text: "Simplify school fees, staff finance, and student records", icon: <WalletCards />, color: "from-rose-950 via-red-700 to-pink-400" },
+  { text: "Use smart reports and analytics to make better decisions", icon: <Sparkles />, color: "from-teal-950 via-emerald-700 to-cyan-400" },
+  { text: "Communicate faster with secure school messaging and alerts", icon: <Bell />, color: "from-amber-300 via-yellow-400 to-lime-400 text-slate-950" },
+  { text: "ASTEM-SSM: smarter tools for better school management", icon: <CheckCircle2 />, color: "from-slate-950 via-blue-900 to-sky-500" },
+  { text: "Administrators: see the full picture and lead with confidence", icon: <UserCog />, color: "from-violet-950 via-purple-700 to-fuchsia-400" },
+  { text: "Teachers: plan lessons, grade work, and support every learner", icon: <ClipboardList />, color: "from-cyan-950 via-cyan-700 to-teal-400" },
+  { text: "Students: stay organised, submit work, and track your progress", icon: <BookOpen />, color: "from-blue-950 via-indigo-700 to-purple-400" },
+  { text: "Parents: stay close to attendance, results, fees, and updates", icon: <Users />, color: "from-orange-950 via-orange-600 to-yellow-300" },
+  { text: "Staff: complete daily operations with clarity and less paperwork", icon: <ShieldCheck />, color: "from-green-950 via-green-700 to-emerald-300" },
+  { text: "Use AI support to review learning patterns and make informed decisions", icon: <Sparkles />, color: "from-fuchsia-950 via-violet-800 to-cyan-400" },
+  { text: "Give teachers and administrators intelligent help when it matters", icon: <Sparkles />, color: "from-slate-950 via-indigo-800 to-purple-400" },
+];
+
+const bannerVisuals = [
+  { icon: "#FACC15", eyebrow: "#BAE6FD", headline: "#FFFFFF" }, { icon: "#FDBA74", eyebrow: "#FECDD3", headline: "#FFFFFF" }, { icon: "#FDE047", eyebrow: "#A7F3D0", headline: "#FFFFFF" }, { icon: "#172554", eyebrow: "#92400E", headline: "#172554" }, { icon: "#67E8F9", eyebrow: "#BAE6FD", headline: "#FFFFFF" },
+  { icon: "#C4B5FD", eyebrow: "#DDD6FE", headline: "#FFFFFF" }, { icon: "#FDA4AF", eyebrow: "#FECDD3", headline: "#FFFFFF" }, { icon: "#5EEAD4", eyebrow: "#99F6E4", headline: "#FFFFFF" }, { icon: "#713F12", eyebrow: "#854D0E", headline: "#172554" }, { icon: "#93C5FD", eyebrow: "#BFDBFE", headline: "#FFFFFF" },
+  { icon: "#F0ABFC", eyebrow: "#E9D5FF", headline: "#FFFFFF" }, { icon: "#99F6E4", eyebrow: "#A7F3D0", headline: "#FFFFFF" }, { icon: "#C4B5FD", eyebrow: "#DDD6FE", headline: "#FFFFFF" }, { icon: "#FED7AA", eyebrow: "#FFEDD5", headline: "#FFFFFF" }, { icon: "#86EFAC", eyebrow: "#BBF7D0", headline: "#FFFFFF" },
+  { icon: "#F0ABFC", eyebrow: "#67E8F9", headline: "#FFFFFF" }, { icon: "#A5B4FC", eyebrow: "#C4B5FD", headline: "#FFFFFF" },
+] as const;
+
+const roleBannerIndexes: Record<string, number[]> = {
+  superadmin: [1, 2, 3, 4, 6, 7, 9, 10, 15, 16],
+  admin: [1, 2, 3, 4, 6, 7, 9, 10, 15, 16],
+  teacher: [2, 3, 4, 7, 11, 15, 16],
+  student: [3, 4, 12],
+  parent: [2, 4, 5, 13],
+  staff: [1, 2, 6, 14],
+};
 
 const currency = new Intl.NumberFormat("en-GH", {
   style: "currency",
@@ -54,15 +97,39 @@ function MetricCard({ icon, label, value, detail, tone = "bg-primary/10 text-pri
 
 export default function OperationalDashboard({
   title,
-  subtitle,
   showAccountMetrics = false,
 }: OperationalDashboardProps) {
+  const { role } = useAuth();
   const [metrics, setMetrics] = useState<OperationalMetrics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [syncing, setSyncing] = useState(false);
   const [syncMessage, setSyncMessage] = useState("");
   const [migrating, setMigrating] = useState(false);
+  const [activeBanner, setActiveBanner] = useState(0);
+  const [showStaticBanner, setShowStaticBanner] = useState(false);
+
+  const roleSlides = roleBannerIndexes[role || ""] || roleBannerIndexes.admin;
+  const displayedBannerIndex = showStaticBanner ? 0 : roleSlides[activeBanner];
+
+  useEffect(() => {
+    if (!metrics) return;
+    const timer = window.setInterval(() => {
+      if (showStaticBanner) {
+        setShowStaticBanner(false);
+        setActiveBanner(0);
+      } else {
+        setActiveBanner((current) => {
+          if (current >= roleSlides.length - 1) {
+            setShowStaticBanner(true);
+            return current;
+          }
+          return current + 1;
+        });
+      }
+    }, 3500);
+    return () => window.clearInterval(timer);
+  }, [metrics, roleSlides.length, showStaticBanner]);
 
   const loadMetrics = useCallback(async () => {
     setLoading(true);
@@ -128,19 +195,18 @@ export default function OperationalDashboard({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4 rounded-2xl bg-primary p-7 text-white shadow-lg">
+      <header className="dashboard-toolbar flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-5 sm:p-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-100">ASTEM-SSM</p>
-          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{title}</h1>
-          <p className="mt-2 max-w-2xl text-sm text-teal-100">{subtitle}</p>
+          <p className="dashboard-toolbar-brand text-xs font-bold uppercase tracking-[0.24em]">ASTEM-SSM</p>
+          <h1 className="dashboard-toolbar-title mt-1 text-xl font-black sm:text-2xl">{title}</h1>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="text-xs text-teal-100">
+        <div className="dashboard-toolbar-actions flex flex-wrap items-center gap-3">
+          <span className="dashboard-toolbar-updated rounded-lg border px-3 py-2 text-sm font-bold">
             Updated {metrics.generatedAt.toLocaleTimeString()}
           </span>
           <button
             aria-label="Refresh operational metrics"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/30 bg-white/10 text-white transition hover:bg-white/20 disabled:cursor-wait disabled:opacity-60"
+            className="dashboard-toolbar-refresh dashboard-toolbar-action inline-flex h-10 w-10 items-center justify-center rounded-lg border transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60"
             disabled={loading}
             onClick={() => void loadMetrics()}
             title="Refresh operational metrics"
@@ -148,14 +214,30 @@ export default function OperationalDashboard({
           >
             <RefreshCw className={loading ? "animate-spin" : ""} size={16} />
           </button>
-          <button disabled={syncing} onClick={() => void syncEscalations()} type="button" className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white px-3 py-2 text-sm font-semibold text-teal-800 transition hover:bg-teal-50 disabled:opacity-60">
+          <button disabled={syncing} onClick={() => void syncEscalations()} type="button" className="dashboard-toolbar-sync dashboard-toolbar-action inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold transition hover:-translate-y-0.5 disabled:opacity-60">
             <Bell size={15} />
             {syncing ? "Syncing..." : "Sync alerts"}
           </button>
-          <button disabled={migrating} onClick={() => void migrateTenant()} type="button" className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/20 disabled:opacity-60">
+          <button disabled={migrating} onClick={() => void migrateTenant()} type="button" className="dashboard-toolbar-tenant dashboard-toolbar-action inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold transition hover:-translate-y-0.5 disabled:opacity-60">
             <ShieldCheck size={15} /> {migrating ? "Assigning tenant..." : "Assign tenant IDs"}
           </button>
         </div>
+        <section aria-label="ASTEM-SSM highlights" className="dashboard-carousel mt-5 w-full overflow-hidden rounded-2xl shadow-xl">
+        <div className={`dashboard-carousel-slide ${showStaticBanner ? "dashboard-carousel-static" : ""} dashboard-carousel-shape-${displayedBannerIndex % 4} bg-gradient-to-br ${dashboardBanners[displayedBannerIndex].color}`} key={`${showStaticBanner}-${displayedBannerIndex}`}>
+          <div className="dashboard-carousel-orb dashboard-carousel-orb-one" aria-hidden="true" />
+          <div className="dashboard-carousel-orb dashboard-carousel-orb-two" aria-hidden="true" />
+          <div className="dashboard-carousel-glow" aria-hidden="true" />
+          <div className="dashboard-carousel-band" aria-hidden="true" />
+          <div className="dashboard-carousel-grid" aria-hidden="true" />
+          <div className="dashboard-carousel-content">
+            <div className="dashboard-carousel-icon" style={{ color: bannerVisuals[displayedBannerIndex].icon }} aria-hidden="true">{dashboardBanners[displayedBannerIndex].icon}</div>
+          <div className="dashboard-carousel-copy">
+            <p className="dashboard-carousel-eyebrow text-xs font-bold uppercase tracking-[0.2em]" style={{ color: bannerVisuals[displayedBannerIndex].eyebrow }}>{showStaticBanner ? "ASTEM-SSM • Welcome to your school workspace" : "ASTEM-SSM • School management simplified"}</p>
+            <h2 className="dashboard-carousel-headline mt-2 text-2xl font-black leading-tight sm:text-4xl" style={{ color: bannerVisuals[displayedBannerIndex].headline }}>{showStaticBanner ? "Everything your school needs, in one clear view" : dashboardBanners[displayedBannerIndex].text}</h2>
+          </div>
+          </div>
+        </div>
+        </section>
       </header>
 
       {error && (

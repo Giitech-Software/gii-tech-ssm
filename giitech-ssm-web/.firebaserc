@@ -1,0 +1,13 @@
+{
+  "projects": {},
+  "targets": {
+    "giitech-ssm": {
+      "hosting": {
+        "astem": [
+          "astem-ssm"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

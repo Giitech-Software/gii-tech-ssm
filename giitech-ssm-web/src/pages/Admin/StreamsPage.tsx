@@ -78,7 +78,7 @@ export default function StreamPage() {
       )}
 
       {/* --- Add Stream Form --- */}
-      <div className="grid gap-3 rounded-2xl border-2 border-emerald-200 bg-emerald-50/30 p-4 shadow-sm md:grid-cols-[1fr_1fr_auto] md:items-end">
+      <div className="grid gap-3 rounded-2xl border-[3px] border-emerald-600 bg-emerald-50/30 p-4 shadow-lg md:grid-cols-[1fr_1fr_auto] md:items-end">
         <input
           type="text"
           placeholder="Stream Name"
@@ -114,7 +114,7 @@ export default function StreamPage() {
       {loading ? (
         <p className="text-slate-500">Loading streams...</p>
       ) : (
-        <div className="table-container rounded-2xl border-2 border-emerald-300 bg-white shadow-sm"><table className="min-w-[820px] w-full">
+        <div className="table-container rounded-2xl border-[3px] border-emerald-600 bg-white shadow-lg"><table className="min-w-[820px] w-full">
           <thead className="bg-emerald-100 text-emerald-950">
             <tr>
               <th className="border-b-2 border-emerald-300 p-3 text-left">Stream ID</th>

@@ -6,17 +6,13 @@ import { onSchedule } from "firebase-functions/v2/scheduler";
 import { synchronizeWorkflowEscalations } from "./escalations";
 export { createAbsenteeAlert } from "./attendanceAlerts";
 export { scheduledStudentAttendanceFinalizer } from "./attendanceFinalizer";
-export { initiateMobileMoneyPayment, mobileMoneyWebhook, reconcilePaymentIntent } from "./paymentGateway";
-export { generateAiAssessmentSuggestion } from "./aiAssessment";
-export { generateInstitutionalAiAnalysis, requestInstitutionalAiAccess, setTenantTeacherAiAccess } from "./institutionalAi";
 export { createManagedUser, createTenantWithAdmin, manageTenants, deleteManagedUser, updateManagedUserRole, submitSignupRequest, fetchSignupOptions, fetchSignupRequests, decideSignupRequest, requestPasswordReset } from "./accounts";
 export { scheduledLibraryOverdueSync } from "./library";
 export { verifyAttendanceFace, enrollAttendanceFace } from "./rekognition";
 export { backfillAstemTenant } from "./tenantMigration";
-export { processBulkMessage } from "./twilioMessaging";
-export { twilioMessageStatus } from "./twilioMessaging";
-export { fanOutBulkInAppMessage } from "./twilioMessaging";
-export { sendPushNotification } from "./pushNotifications";
+// Optional paid integrations are intentionally excluded from this deployment:
+// paymentGateway, aiAssessment, institutionalAi, twilioMessaging, and
+// pushNotifications. Their source remains available for later re-enablement.
 
 initializeApp();
 

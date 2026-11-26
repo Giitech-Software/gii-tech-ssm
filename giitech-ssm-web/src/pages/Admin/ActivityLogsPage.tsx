@@ -54,7 +54,7 @@ export default function ActivityLogsPage() {
           <h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Activity logs</h1>
           <p className="mt-1 text-sm text-slate-500">Review recent administrative and profile actions.</p>
         </div>
-        <button onClick={loadLogs} disabled={loading} className="flex items-center gap-2 rounded-xl border-2 border-indigo-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-indigo-50 disabled:opacity-60">
+        <button onClick={loadLogs} disabled={loading} className="flex items-center gap-2 rounded-xl border-2 border-indigo-600 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-indigo-50 disabled:opacity-60">
           <RefreshCw className={loading ? "animate-spin" : ""} size={16} /> Refresh
         </button>
       </div>
@@ -63,7 +63,7 @@ export default function ActivityLogsPage() {
         <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search action, user, or details" className="input border-2 border-slate-300 bg-white pl-9 shadow-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100" />
       </label>
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
-      <div className="table-container rounded-2xl border-2 border-indigo-300 bg-white shadow-sm">
+      <div className="table-container rounded-2xl border-[3px] border-indigo-600 bg-white shadow-lg">
         <table className="min-w-[760px] text-left text-sm">
           <thead className="bg-indigo-50 text-xs uppercase text-indigo-950"><tr><th className="border-b-2 border-indigo-200 px-3 py-2">Timestamp</th><th className="border-b-2 border-indigo-200 px-3 py-2">Action</th><th className="border-b-2 border-indigo-200 px-3 py-2">User</th><th className="border-b-2 border-indigo-200 px-3 py-2">Details</th></tr></thead>
           <tbody className="divide-y">
