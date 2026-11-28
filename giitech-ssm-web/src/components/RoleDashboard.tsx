@@ -119,8 +119,8 @@ export default function RoleDashboard({ role }: RoleDashboardProps) {
         <div>
           <h2 className="text-base font-semibold text-slate-950">Action queue</h2>
           <p className="mb-3 text-sm text-slate-500">The next work items that deserve attention.</p>
-          <div className="teacher-action-queue divide-y divide-indigo-100 overflow-hidden rounded-xl border-2 border-indigo-200 bg-white shadow-sm">
-            {data.queues.map((item) => <Link key={item.label} to={item.route} className="flex items-center gap-3 p-4 hover:bg-indigo-50"><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-slate-950">{item.label}</span><span className="mt-1 block text-xs text-slate-500">{item.detail}</span></span><strong className="text-sm text-indigo-700">{item.value}</strong><ArrowRight size={16} className="text-indigo-400" /></Link>)}
+          <div className="teacher-action-queue grid gap-3 rounded-xl border-[3px] border-amber-600 bg-white p-3 shadow-none md:grid-cols-3">
+            {data.queues.map((item) => <Link key={item.label} to={item.route} className="flex min-h-28 items-center gap-3 rounded-xl border-[3px] border-emerald-600 p-4 transition hover:bg-emerald-50"><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-slate-950">{item.label}</span><span className="mt-1 block text-xs text-slate-500">{item.detail}</span></span><strong className="text-sm text-indigo-700">{item.value}</strong><ArrowRight size={16} className="shrink-0 text-indigo-400" /></Link>)}
           </div>
         </div>
         <div>
@@ -128,7 +128,7 @@ export default function RoleDashboard({ role }: RoleDashboardProps) {
             <div><h2 className="text-base font-semibold text-slate-950">Notifications</h2><p className="mb-3 text-sm text-slate-500">Active workflow alerts and school notices.</p></div>
             <Link to="/notifications" title="Open notifications" className="text-slate-500 hover:text-slate-900"><Bell size={18} /></Link>
           </div>
-          <div className="teacher-dashboard-notifications divide-y divide-violet-100 overflow-hidden rounded-xl border-2 border-violet-200 bg-white shadow-sm">
+          <div className="teacher-dashboard-notifications divide-y divide-violet-100 overflow-hidden rounded-xl border-[3px] border-violet-600 bg-white shadow-sm">
             {data.notifications.slice(0, 4).map((item) => <Link key={item.id} to={item.route || "/notifications"} className="block p-4 hover:bg-slate-50"><p className="text-sm font-medium text-slate-950">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.message}</p></Link>)}
             {!data.notifications.length && <p className="p-4 text-sm text-slate-500">No active notifications.</p>}
           </div>

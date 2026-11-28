@@ -49,7 +49,7 @@ export default function StaffDashboard() {
       <div className="grid gap-4 md:grid-cols-2">
         {tools.map(({ to, title, detail, icon: Icon }, index) => {
           const attendance = index === 0;
-          return <Link key={to} to={to} className={`group rounded-2xl border-2 p-6 shadow-md transition hover:-translate-y-1 hover:shadow-xl ${attendance ? "border-blue-300 bg-blue-50 hover:border-blue-500" : "border-violet-300 bg-violet-50 hover:border-violet-500"}`}><span className={`flex h-14 w-14 items-center justify-center rounded-2xl shadow-sm ${attendance ? "bg-blue-600 text-white" : "bg-violet-600 text-white"}`}><Icon size={26} /></span><h2 className="mt-4 text-lg font-bold text-slate-900">{title}</h2><p className="mt-2 text-sm leading-6 text-slate-600">{detail}</p><span className={`mt-4 inline-block text-sm font-bold ${attendance ? "text-blue-700" : "text-violet-700"}`}>Open workspace →</span></Link>;
+          return <Link key={to} to={to} className={`group rounded-2xl border-[3px] p-6 ${attendance ? "border-blue-600 bg-blue-50" : "border-violet-600 bg-violet-50"}`}><span className={`flex h-14 w-14 items-center justify-center rounded-2xl ${attendance ? "bg-blue-600 text-white" : "bg-violet-600 text-white"}`}><Icon size={26} /></span><h2 className="mt-4 text-lg font-bold text-slate-900">{title}</h2><p className="mt-2 text-sm leading-6 text-slate-600">{detail}</p><span className={`mt-4 inline-block text-sm font-bold ${attendance ? "text-blue-700" : "text-violet-700"}`}>Open workspace →</span></Link>;
         })}
       </div>
     </div>

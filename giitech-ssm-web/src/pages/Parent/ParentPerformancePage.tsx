@@ -142,7 +142,7 @@ export default function ParentPerformancePage() {
       )}
 
       {/* Chart Section */}
-      <div className="surface p-5 sm:p-6">
+      <div className="parent-performance-chart surface rounded-xl border-[3px] border-violet-600 p-5 sm:p-6 shadow-none">
         <h2 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
           <BarChart3 className="text-primary" /> Performance Overview
         </h2>
@@ -157,14 +157,14 @@ export default function ParentPerformancePage() {
             </BarChart>
           </ResponsiveContainer>
         ) : (
-          <p className="text-slate-500 italic text-center py-10">
+          <p className="rounded-xl border-[3px] border-amber-600 bg-amber-50 p-6 text-center text-amber-900 italic">
             No grade data available to display.
           </p>
         )}
       </div>
 
       {/* Detailed Grade Table */}
-      <div className="surface p-5 sm:p-6">
+      <div className="parent-performance-records surface rounded-xl border-[3px] border-emerald-600 p-5 sm:p-6 shadow-none">
         <h2 className="text-xl font-semibold text-slate-800 mb-4">
           Detailed Grade Records
         </h2>
@@ -204,7 +204,7 @@ export default function ParentPerformancePage() {
             </table>
           </div>
         ) : (
-          <p className="text-slate-500 italic">No grade records found.</p>
+          <p className="rounded-xl border-[3px] border-blue-600 bg-blue-50 p-6 text-blue-900 italic">No grade records found.</p>
         )}
       </div>
     </div>

@@ -180,7 +180,7 @@ export default function TeacherAttendancePage() {
       </h1><p className="mt-1 text-sm text-slate-500">Review attendance, mark today’s register, and export class records.</p></div>
 
       {/* Class Selector */}
-      <div className="surface grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+      <div className="rounded-xl border-[3px] border-amber-600 bg-white p-4 shadow-none grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
         <select
           value={selectedClass}
           onChange={(e) => setSelectedClass(e.target.value)}
@@ -226,7 +226,7 @@ export default function TeacherAttendancePage() {
 
       {/* Marking UI */}
       {marking && (
-        <div className="surface p-4">
+        <div className="rounded-xl border-[3px] border-emerald-600 bg-white p-4 shadow-none">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-lg font-semibold">
               Mark Attendance for {selectedClass}
@@ -314,7 +314,7 @@ export default function TeacherAttendancePage() {
       {!marking && attendanceData.length > 0 && (
         <>
           {/* Table */}
-          <div className="table-container p-4">
+          <div className="table-container rounded-xl border-[3px] border-violet-600 bg-white p-4 shadow-none">
             <table className="min-w-full">
               <thead>
                 <tr className="bg-slate-100 text-left">
@@ -360,7 +360,7 @@ export default function TeacherAttendancePage() {
 
           {/* Charts */}
           <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="surface p-4">
+            <div className="rounded-xl border-[3px] border-blue-600 bg-white p-4 shadow-none">
               <h2 className="text-lg font-semibold mb-4">
                 Attendance Percentage by Student
               </h2>
@@ -376,7 +376,7 @@ export default function TeacherAttendancePage() {
               </ResponsiveContainer>
             </div>
 
-            <div className="surface p-4">
+            <div className="rounded-xl border-[3px] border-rose-600 bg-white p-4 shadow-none">
               <h2 className="text-lg font-semibold mb-4">
                 Class Attendance Summary
               </h2>

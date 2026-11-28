@@ -390,7 +390,7 @@ const SubmissionsPage: React.FC = () => {
 
     {/* Main conditional */}
     {studentClass === null ? (
-      <div className="bg-yellow-50 border border-yellow-300 text-yellow-700 p-4 rounded-xl">
+      <div className="student-submission-not-enrolled rounded-xl border-[3px] border-dashed border-amber-600 bg-amber-50 p-6 font-semibold text-amber-900">
         Not enrolled in any class yet.
       </div>
     ) : (
@@ -430,7 +430,7 @@ const SubmissionsPage: React.FC = () => {
 
         {/* 🔹 Assignment Details */}
         {selected && (
-          <div className="bg-white rounded-2xl shadow p-6 mb-6 border border-slate-100">
+          <div className="student-submission-detail rounded-2xl border-[3px] border-blue-600 bg-white p-6 mb-6 shadow-none">
             <h2 className="text-2xl font-semibold text-slate-800 mb-2">
               {selected.title}
             </h2>
@@ -575,7 +575,7 @@ const SubmissionsPage: React.FC = () => {
         )}
 
         {/* 🔹 Submission Section */}
-        <div className="bg-white rounded-2xl shadow p-6 mb-8 border border-slate-100">
+        <div className="student-submission-workspace rounded-2xl border-[3px] border-emerald-600 bg-white p-6 mb-8 shadow-none">
           <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
             <Upload className="text-blue-500" /> Submit Your Assignment
           </h2>
@@ -736,7 +736,7 @@ const SubmissionsPage: React.FC = () => {
               Loading submissions...
             </div>
           ) : submissions.length === 0 ? (
-            <div className="student-submission-empty p-6 text-center text-slate-500">
+            <div className="student-submission-empty p-6 text-center text-slate-700">
               No submissions yet.
             </div>
           ) : (

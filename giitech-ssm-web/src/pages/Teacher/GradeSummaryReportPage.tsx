@@ -110,7 +110,7 @@ const GradeSummaryReportPage: React.FC = () => {
       </div>
 
       {/* Controls */}
-      <div className="grade-summary-report-controls surface flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center">
+      <div className="grade-summary-report-controls rounded-xl border-[3px] border-emerald-600 bg-white p-4 shadow-none flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
           <label className="font-medium text-slate-700">Group by:</label>
           <select
@@ -148,12 +148,14 @@ const GradeSummaryReportPage: React.FC = () => {
       {/* Chart */}
       <div
         ref={chartRef}
-        className="grade-summary-report-chart surface p-5 sm:p-6"
+        className="grade-summary-report-chart rounded-xl border-[3px] border-violet-600 bg-white p-5 shadow-none sm:p-6"
       >
         {loading ? (
           <div className="text-center text-slate-500">Loading data...</div>
         ) : chartData.length === 0 ? (
-          <div className="text-center text-slate-500">No grade data available.</div>
+          <div className="rounded-xl border-[3px] border-amber-600 bg-amber-50 p-8 text-center text-base font-bold text-amber-900">
+            No grade data available.
+          </div>
         ) : (
           <ResponsiveContainer width="100%" height={400}>
             <BarChart data={chartData}>

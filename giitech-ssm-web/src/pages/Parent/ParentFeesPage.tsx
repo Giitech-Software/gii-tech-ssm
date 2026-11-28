@@ -96,4 +96,4 @@ function Summary({ icon, label, value, tone }: { icon: React.ReactNode; label: s
   }[tone];
   return <div className="surface rounded-xl border border-slate-200 border-l-4 bg-white p-4 shadow-sm transition-shadow hover:shadow-md" style={{ borderLeftColor: styles.border }}><div className="flex items-center gap-2" style={{ color: styles.icon }}><span className="flex h-9 w-9 items-center justify-center rounded-xl" style={{ backgroundColor: styles.background }}>{icon}</span><span className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</span></div><p className="mt-3 text-xl font-bold text-slate-900">{value}</p></div>;
 }
-function Empty() { return <p className="px-4 py-6 text-sm text-slate-500">No records yet.</p>; }
+function Empty() { return <p className="mx-4 my-3 rounded-lg border-[3px] border-dashed border-slate-600 bg-slate-100 px-4 py-6 text-sm font-semibold text-slate-800">No records yet.</p>; }

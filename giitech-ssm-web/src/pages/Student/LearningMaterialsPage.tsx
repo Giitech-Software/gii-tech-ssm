@@ -62,7 +62,7 @@ export default function LearningMaterialsPage() {
         {offline && <p className="mt-2 text-xs font-semibold text-amber-700">You’re viewing the last saved materials. New updates will appear when you’re connected.</p>}
       </div>
       {loading ? <LoadingState label="Loading materials" /> : <div className="grid gap-4 md:grid-cols-2">
-        {materials.map(item => <article key={item.id} className={`surface surface-hover p-5 ${bookmarks.includes(item.id) ? "border-primary" : ""}`}>
+        {materials.map(item => <article key={item.id} className={`surface border-[3px] border-emerald-600 p-5 shadow-none ${bookmarks.includes(item.id) ? "border-primary" : ""}`}>
           <div className="flex items-start justify-between"><FileText className="text-primary" size={22} /><button onClick={() => setBookmarks(toggleMaterialBookmark(item.id))} className="text-xs font-semibold text-primary">{bookmarks.includes(item.id) ? "★ Saved" : "☆ Bookmark"}</button></div>
           <h2 className="mt-4 font-bold text-slate-900">{item.title}</h2>
           <p className="mt-1 text-xs text-slate-500">{item.subject || "Resource"} · {item.fileName}</p>

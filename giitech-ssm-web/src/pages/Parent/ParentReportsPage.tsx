@@ -47,7 +47,7 @@ export default function ParentReportsPage() {
       {loading ? <LoadingState label="Loading reports..." /> : (
         <div className="grid gap-4 xl:grid-cols-2">
           {reports.map((report) => (
-            <article key={report.id} className="surface surface-hover p-4">
+            <article key={report.id} className="parent-released-report-card surface rounded-xl border-[3px] border-dashed border-violet-600 bg-white p-4 shadow-none">
               <div className="flex flex-wrap items-start justify-between gap-2 border-b pb-3">
                 <div className="flex items-center gap-3">{report.studentPhotoUrl ? <img src={report.studentPhotoUrl} alt={`${report.studentName} profile`} className="h-12 w-12 rounded-lg border border-slate-200 object-cover" /> : <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed border-slate-300 text-[9px] font-bold uppercase text-slate-400">Photo</div>}<div><p className="font-semibold text-slate-900">{report.studentName}</p><p className="text-xs text-slate-500">{report.studentId} | {report.className}</p><p className="text-[11px] text-slate-400">{report.schoolName || "School report"} · {report.educationLevel === "primary_jhs" ? "Primary / JHS" : report.educationLevel === "preschool" ? "Preschool" : "SHS"}</p></div></div>
                 <div className="text-right"><p className="text-sm font-medium">{report.term}</p><p className="text-xs text-slate-500">{report.academicYear}</p></div>
@@ -61,7 +61,7 @@ export default function ParentReportsPage() {
               </div>
             </article>
           ))}
-          {!reports.length && <p className="empty-state xl:col-span-2">No released reports are available yet.</p>}
+          {!reports.length && <p className="xl:col-span-2 rounded-xl border-[3px] border-dashed border-amber-600 bg-amber-50 p-8 text-center text-amber-900">No released reports are available yet.</p>}
         </div>
       )}
     </div>

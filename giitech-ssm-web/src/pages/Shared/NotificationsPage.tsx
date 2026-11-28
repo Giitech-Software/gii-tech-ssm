@@ -36,7 +36,7 @@ export default function NotificationsPage() {
   }, [role, user]);
 
   return (
-    <div className="space-y-5">
+    <div className="notifications-page space-y-5">
       <div><p className="eyebrow">Workspace updates</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Notifications</h1><p className="mt-1 text-sm text-slate-500">Active workflow alerts and school updates for your role.</p></div>
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       <section className="notifications-content-card surface divide-y">

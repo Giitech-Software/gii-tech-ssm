@@ -171,7 +171,7 @@ export default function AssignmentsListPage() {
           {assignments.map((a) => (
             <div
               key={a.id}
-              className="surface surface-hover p-4 sm:p-5"
+              className="student-assignment-card surface p-4 sm:p-5 shadow-none"
             >
               <div className="flex justify-between items-center mb-2">
                 <h2 className="text-lg font-semibold text-slate-800">

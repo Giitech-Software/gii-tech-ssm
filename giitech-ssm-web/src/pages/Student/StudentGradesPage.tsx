@@ -59,7 +59,7 @@ export default function StudentGradesPage() {
       ) : (
         <>
           {/* Summary + Export */}
-          <div className="surface flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
+          <div className="student-grades-summary surface flex flex-col justify-between gap-3 rounded-xl border-[3px] border-blue-600 bg-white p-4 shadow-none sm:flex-row sm:items-center">
             <h2 className="text-lg font-semibold text-slate-700">
               Overall Average:{" "}
               <span className="text-blue-600 font-bold">{averageScore}%</span>
@@ -82,7 +82,7 @@ export default function StudentGradesPage() {
           </div>
 
           {/* Table */}
-          <div className="table-container">
+          <div className="student-grades-table table-container rounded-xl border-[3px] border-violet-600 bg-white shadow-none">
             <table className="min-w-full">
               <thead className="bg-slate-100 text-slate-700">
                 <tr>

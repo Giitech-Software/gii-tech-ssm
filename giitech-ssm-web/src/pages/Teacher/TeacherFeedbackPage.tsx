@@ -91,7 +91,7 @@ const TeacherFeedbackPage: React.FC = () => {
       </div>
 
       {/* Table */}
-      <div className="surface overflow-hidden">
+      <div className="overflow-hidden rounded-xl border-[3px] border-violet-600 bg-white shadow-none">
         <div className="p-4 border-b">
           <h2 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
             <MessageSquare className="text-blue-500" /> Submissions List
@@ -101,7 +101,7 @@ const TeacherFeedbackPage: React.FC = () => {
         {loading ? (
           <div className="p-10 text-center text-sm text-slate-500">Loading submissions...</div>
         ) : submissions.length === 0 ? (
-          <div className="empty-state m-4">No submissions found.</div>
+          <div className="m-4 rounded-xl border-[3px] border-amber-600 bg-amber-50 p-8 text-center text-base font-bold text-amber-900">No submissions found.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm text-left text-slate-700">

@@ -102,14 +102,14 @@ button, input, select, textarea { font: inherit; }
     background: #ffffff;
   }
   .teacher-inbox-card {
-    border: 2px solid #8b5cf6 !important;
+    border: 3px solid #d97706 !important;
     background: #ffffff !important;
-    box-shadow: 0 6px 18px rgb(124 58 237 / 0.14) !important;
+    box-shadow: none !important;
   }
   .teacher-chat-card {
-    border: 2px solid #3b82f6 !important;
+    border: 3px solid #7c3aed !important;
     background: #ffffff !important;
-    box-shadow: 0 6px 18px rgb(37 99 235 / 0.14) !important;
+    box-shadow: none !important;
   }
   .teacher-chat-card > div > p.text-center {
     border: 2px solid #cbd5e1;
@@ -123,23 +123,23 @@ button, input, select, textarea { font: inherit; }
   }
   .teacher-inbox-empty,
   .teacher-chat-empty {
-    border: 2px solid #cbd5e1;
+    border: 3px solid #d97706 !important;
     border-radius: 0.75rem;
-    background: #f8fafc;
-    color: #475569;
+    background: #fffbeb;
+    color: #78350f;
     padding: 1rem;
   }
   .teacher-chat-empty {
-    border-color: #bfdbfe;
-    background: #eff6ff;
-    color: #1e40af;
+    border-color: #7c3aed !important;
+    background: #f5f3ff;
+    color: #5b21b6;
   }
   .notifications-content-card {
-    border: 2px solid #60a5fa !important;
+    border: 3px solid #7c3aed !important;
     border-radius: 1rem !important;
     overflow: hidden;
     background: #ffffff !important;
-    box-shadow: 0 6px 18px rgb(37 99 235 / 0.1) !important;
+    box-shadow: none !important;
   }
   .notifications-empty-state {
     border: 2px solid #bfdbfe;
@@ -435,20 +435,20 @@ button, input, select, textarea { font: inherit; }
 }
 
 .parent-inbox-card {
-  border: 2px solid #0f766e !important;
+  border: 3px solid #059669 !important;
   background: #ffffff !important;
-  box-shadow: 0 6px 18px rgb(13 148 136 / 0.14) !important;
+  box-shadow: none !important;
 }
 
 .parent-chat-card {
-  border: 2px solid #2563eb !important;
+  border: 3px solid #7c3aed !important;
   background: #ffffff !important;
-  box-shadow: 0 6px 18px rgb(37 99 235 / 0.14) !important;
+  box-shadow: none !important;
 }
 
 .parent-inbox-empty,
 .parent-chat-empty {
-  border: 2px dashed #c4b5fd;
+  border: 3px dashed #d97706;
   border-radius: 0.75rem;
   background: #f5f3ff;
   padding: 1rem;
@@ -456,7 +456,7 @@ button, input, select, textarea { font: inherit; }
 }
 
 .parent-chat-empty {
-  border-color: #93c5fd;
+  border-color: #2563eb;
   background: #eff6ff;
   color: #1d4ed8;
 }
@@ -492,7 +492,7 @@ button, input, select, textarea { font: inherit; }
 }
 
 .student-materials-empty {
-  border: 2px dashed #5eead4 !important;
+  border: 3px dashed #d97706 !important;
   border-radius: 0.9rem;
   background: #f0fdfa !important;
   color: #334155;
@@ -500,11 +500,30 @@ button, input, select, textarea { font: inherit; }
 }
 
 .student-grades-empty {
-  border: 2px solid #38bdf8 !important;
+  border: 3px dashed #d97706 !important;
   border-radius: 0.9rem;
   background: #f0f9ff !important;
   color: #334155;
   box-shadow: 0 6px 18px rgb(14 165 233 / 0.1);
+}
+
+/* Student library records: update the records workspace, not the loan metrics. */
+main:has(h1.text-3xl.font-bold.text-slate-900) section.divide-y.divide-slate-100 {
+  border: 3px solid #7c3aed !important;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: none !important;
+}
+
+main:has(h1.text-3xl.font-bold.text-slate-900) section.divide-y.divide-slate-100 > p {
+  margin: 0.75rem;
+  border: 3px dashed #d97706;
+  border-radius: 0.75rem;
+  background: #fffbeb;
+  padding: 1.5rem;
+  color: #78350f;
+  text-align: center;
+  font-weight: 600;
 }
 
 main.mx-auto.max-w-5xl.space-y-6 > section.space-y-3 > p:last-child {
@@ -533,7 +552,7 @@ main.mx-auto.max-w-5xl.space-y-6 > section.space-y-3 > p:last-child {
 .student-submission-summary > div:nth-child(3) { border-left: 4px solid #d97706; }
 
 .student-submission-table {
-  border: 2px solid #60a5fa !important;
+  border: 3px solid #7c3aed !important;
   border-radius: 0.9rem;
   background: #ffffff;
   box-shadow: 0 6px 18px rgb(37 99 235 / 0.1);
@@ -541,7 +560,7 @@ main.mx-auto.max-w-5xl.space-y-6 > section.space-y-3 > p:last-child {
 
 .student-submission-empty {
   margin: 0.75rem;
-  border: 2px solid #93c5fd;
+  border: 3px dashed #d97706;
   border-radius: 0.75rem;
   background: #eff6ff;
   color: #334155;
@@ -726,7 +745,7 @@ main.mx-auto.max-w-5xl.space-y-6 > section.space-y-3 > p:last-child {
   border: 2px solid #60a5fa !important;
   border-radius: 0.9rem;
   background: #ffffff !important;
-  box-shadow: 0 6px 18px rgb(37 99 235 / 0.1) !important;
+  box-shadow: none !important;
 }
 
 .space-y-5 > div.grid.xl\:grid-cols-2 > article.surface:nth-child(even) {
@@ -1893,4 +1912,147 @@ main.mx-auto.max-w-7xl.space-y-6 section.surface:has(h2.font-black.text-dark) > 
 @layer utilities {
   .text-slate-500 { color: #475569 !important; }
   .text-slate-600 { color: #334155 !important; }
+}
+
+/* Learning materials: keep the editor and library panels visually distinct. */
+main:has(h1.mt-1.text-3xl.font-bold.text-slate-900) > div.mx-auto.max-w-5xl.space-y-6 > form {
+  border-width: 3px;
+  border-color: #059669;
+  box-shadow: none;
+}
+
+main:has(h1.mt-1.text-3xl.font-bold.text-slate-900) > div.mx-auto.max-w-5xl.space-y-6 > section {
+  border-width: 3px;
+  border-color: #7c3aed;
+  box-shadow: none;
+}
+
+/* AI assessment safety review: make suggested-mark panels distinct and solid. */
+main:has(h1.mt-1.text-3xl.font-bold.text-slate-900) article.rounded-xl.border-slate-200 {
+  border-width: 3px;
+  border-color: #7c3aed;
+  box-shadow: none;
+}
+
+main:has(h1.mt-1.text-3xl.font-bold.text-slate-900) p.rounded-xl.border-dashed {
+  border-width: 3px;
+  border-style: solid;
+  border-color: #d97706;
+}
+
+/* Staff attendance: distinguish the check-in workspace from verification tools. */
+main.mx-auto.max-w-6xl.space-y-6 > div.grid > section:first-child {
+  border-width: 3px;
+  border-color: #059669;
+  box-shadow: none;
+}
+
+main.mx-auto.max-w-6xl.space-y-6 > div.grid > aside {
+  border-width: 3px;
+  border-color: #7c3aed;
+  box-shadow: none;
+}
+
+main.mx-auto.max-w-6xl.space-y-6 > div.grid > section:first-child a[href="/staff/face-attendance"] {
+  border-width: 3px;
+  border-color: #2563eb;
+}
+
+main.mx-auto.max-w-6xl.space-y-6 > div.grid > section:first-child a[href="/staff/attendance-inspection"] {
+  border-width: 3px;
+  border-color: #7c3aed;
+}
+
+main.mx-auto.max-w-6xl.space-y-6 > div.grid > section:first-child a[href="/staff/qr-attendance"] {
+  border-width: 3px;
+  border-color: #0891b2;
+}
+
+/* Announcements: keep the notice outline visible above legacy shared-card rules. */
+.space-y-5 > .space-y-3 > .announcement-card {
+  border: 3px solid #7c3aed !important;
+  box-shadow: none !important;
+}
+
+/* Academic calendar: keep event outlines clear and consistent. */
+.calendar-event-card,
+.calendar-empty {
+  border: 3px solid #7c3aed !important;
+  box-shadow: none !important;
+}
+
+/* Notifications: remove the inherited surface shadow from this flat container. */
+.notifications-page .notifications-content-card {
+  box-shadow: none !important;
+}
+
+.parent-performance-chart {
+  border: 3px solid #7c3aed !important;
+  box-shadow: none !important;
+}
+
+.parent-performance-records {
+  border: 3px solid #059669 !important;
+  box-shadow: none !important;
+}
+
+.parent-attendance-chart {
+  border: 3px solid #7c3aed !important;
+  box-shadow: none !important;
+}
+
+.parent-attendance-records {
+  border: 3px solid #059669 !important;
+  box-shadow: none !important;
+}
+
+.parent-released-report-card {
+  border: 3px dashed #7c3aed !important;
+  box-shadow: none !important;
+}
+
+.student-assignment-card {
+  border: 3px solid #7c3aed !important;
+  box-shadow: none !important;
+}
+
+.student-assignments-empty {
+  border: 3px dashed #d97706 !important;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+/* Parent fees: update operational panels while preserving the summary metrics. */
+main:has(h1.text-3xl.font-black.text-dark) div.grid.gap-5.xl\:grid-cols-2 > section:nth-child(1) {
+  border: 3px solid #2563eb !important;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: none !important;
+}
+
+main:has(h1.text-3xl.font-black.text-dark) div.grid.gap-5.xl\:grid-cols-2 > section:nth-child(2) {
+  border: 3px solid #7c3aed !important;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: none !important;
+}
+
+main:has(h1.text-3xl.font-black.text-dark) form.grid.gap-3.border-primary {
+  border: 3px solid #059669 !important;
+  background: #ecfdf5;
+  box-shadow: none !important;
+}
+
+main:has(h1.text-3xl.font-black.text-dark) > div.space-y-5 > section.border.bg-white:last-child {
+  border: 3px solid #d97706 !important;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: none !important;
+}
+
+/* Staff payslips: clear normal outline for approved records and empty state. */
+main.mx-auto.max-w-5xl.space-y-6:has(h1.text-3xl.font-bold.text-slate-900) article,
+main.mx-auto.max-w-5xl.space-y-6:has(h1.text-3xl.font-bold.text-slate-900) > p {
+  border: 3px solid #7c3aed !important;
+  box-shadow: none !important;
 }
