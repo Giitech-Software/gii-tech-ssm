@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { CalendarCheck, MessageCircle, ShieldCheck, Users } from "lucide-react";
+import { CalendarCheck, MessageCircle, RefreshCw, ShieldCheck, Users } from "lucide-react";
 
 const staffBanners = [
   { text: "Complete daily attendance tasks with confidence", icon: <CalendarCheck />, color: "from-blue-950 via-blue-700 to-cyan-400" },
@@ -45,6 +45,7 @@ export default function StaffDashboard() {
             </div>
           </div>
         </div>
+        <button type="button" title="Refresh dashboard" aria-label="Refresh dashboard" onClick={() => window.location.reload()} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/30 bg-white/10 text-white transition hover:bg-white/20"><RefreshCw size={16} /></button>
       </header>
       <div className="grid gap-4 md:grid-cols-2">
         {tools.map(({ to, title, detail, icon: Icon }, index) => {

@@ -201,7 +201,7 @@ export default function OperationalDashboard({
           <h1 className="dashboard-toolbar-title mt-1 text-xl font-black sm:text-2xl">{title}</h1>
         </div>
         <div className="dashboard-toolbar-actions flex flex-wrap items-center gap-3">
-          <span className="dashboard-toolbar-updated rounded-lg border px-3 py-2 text-sm font-bold">
+          <span className="dashboard-toolbar-updated min-w-[155px] whitespace-nowrap rounded-lg border px-4 py-2 text-sm font-bold">
             Updated {metrics.generatedAt.toLocaleTimeString()}
           </span>
           <button

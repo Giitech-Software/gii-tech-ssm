@@ -107,13 +107,10 @@ import SignupRequestsPage from "./pages/Admin/SignupRequestsPage";
 import CreateSchoolPage from "./pages/SuperAdmin/CreateSchoolPage";
 import SchoolManagementPage from "./pages/SuperAdmin/SchoolManagementPage";
 import SchoolBrandingPage from "./pages/Admin/SchoolBrandingPage";
+import AppLoadingScreen from "./components/AppLoadingScreen";
 
 function LoadingScreen() {
-  return (
-    <div className="flex h-screen items-center justify-center text-lg text-slate-600">
-      Loading ASTEM-SSM...
-    </div>
-  );
+  return <AppLoadingScreen />;
 }
 
 function ProtectedRoute({ children }: { children: JSX.Element }) {

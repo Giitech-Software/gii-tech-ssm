@@ -39,7 +39,6 @@ import {
   UserCog,
   UserCheck,
   UserPlus,
-  X,
 } from "lucide-react";
 import { arrayUnion, collection, onSnapshot, query, updateDoc, where, getDocs, doc } from "firebase/firestore";
 import { useAuth } from "../contexts/AuthContext";
@@ -65,7 +64,8 @@ const roleTitles: Record<string, string> = {
 const SharedLayout = () => {
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const [messageUnreadCount, setMessageUnreadCount] = useState(0);
+  const [notificationUnreadCount, setNotificationUnreadCount] = useState(0);
   const [openAdminGroup, setOpenAdminGroup] = useState<string | null>(null);
   const [collapsedAdminGroups, setCollapsedAdminGroups] = useState<Set<string>>(new Set());
   const { user, role, tenantName, tenantCode, tenantLogoUrl, logout } = useAuth();
@@ -89,11 +89,36 @@ const SharedLayout = () => {
           const message = data();
           return message.sender !== user.email && !message.readBy?.includes(user.email) && message.read !== true;
         }).length;
-        setUnreadCount(unread);
+        setMessageUnreadCount(unread);
       },
       (error) => console.warn("Unable to load unread messages:", error)
     );
   }, [user?.email]);
+
+  useEffect(() => {
+    if (!user?.uid) {
+      setNotificationUnreadCount(0);
+      return;
+    }
+
+    const notificationsQuery = query(
+      collection(db, "notifications"),
+      where("recipientUserId", "==", user.uid),
+    );
+    return onSnapshot(
+      notificationsQuery,
+      (snapshot) => {
+        const unread = snapshot.docs.filter(({ data }) => {
+          const notification = data();
+          return notification.active !== false && notification.read !== true;
+        }).length;
+        setNotificationUnreadCount(unread);
+      },
+      (error) => console.warn("Unable to load unread notifications:", error),
+    );
+  }, [user?.uid]);
+
+  const unreadCount = messageUnreadCount + notificationUnreadCount;
 
   useEffect(() => {
     if (!user?.email || !location.pathname.includes("/messages")) return;
@@ -254,21 +279,6 @@ const SharedLayout = () => {
 
   const sidebar = (
     <div className="flex h-full flex-col bg-slate-700 text-white">
-      <div className="flex h-16 items-center justify-between border-b border-slate-700 px-4">
-          <div className={`flex min-w-0 items-center gap-2 ${desktopCollapsed ? "md:hidden" : ""}`}>{tenantLogoUrl && <img src={tenantLogoUrl} alt="School logo" className="h-8 w-8 rounded-lg object-contain" />}<div>
-          <p className="truncate text-base font-black tracking-tight text-white">ASTEM-SSM</p>
-          <p className="truncate text-xs font-medium text-slate-400">{roleTitles[role || ""] || "School Manager"}</p></div></div>
-        <button
-          type="button"
-          title="Close menu"
-          onClick={() => setMobileOpen(false)}
-          className="rounded-md p-2 text-slate-300 hover:bg-slate-700 md:hidden"
-        >
-          <X size={18} />
-        </button>
-        <ShieldCheck className={`hidden text-blue-400 ${desktopCollapsed ? "md:block" : ""}`} size={22} />
-      </div>
-
       <nav className="flex-1 space-y-1 overflow-y-auto p-3">
         <NavLink
           to="/"
@@ -342,7 +352,13 @@ const SharedLayout = () => {
             >
               <Menu size={20} />
             </button>
-            <div className="min-w-0"><p className="truncate text-sm font-semibold text-white">{roleTitles[role || ""] || "Dashboard"}</p><p className="truncate text-xs text-slate-300">{tenantName || "School workspace"} · {tenantCode || "Tenant"}</p></div>
+            <div className="flex min-w-0 items-center gap-2">
+              {tenantLogoUrl && <img src={tenantLogoUrl} alt="Tenant school logo" className="h-11 w-11 shrink-0 rounded-lg bg-white object-contain p-0.5" />}
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-slate-200">{tenantName || "School workspace"} • {tenantCode || "Tenant"}</p>
+                <p className="truncate text-[11px] text-slate-300">{roleTitles[role || ""] || "Dashboard"}</p>
+              </div>
+            </div>
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -374,7 +390,7 @@ const SharedLayout = () => {
         <main className="min-w-0 flex-1 overflow-auto bg-[#eef3f8] p-4 sm:p-6 lg:p-8">
           <Outlet />
           <footer className="mt-8 border-t border-slate-200 px-2 py-5 text-center text-xs text-slate-500">
-            <p>ASTEM-SSM, all rights reserved.</p>
+            <p>{tenantName || "School workspace"}, all rights reserved.</p>
             <p className="mt-1">Powered by ASTEM Software Lab.</p>
           </footer>
         </main>

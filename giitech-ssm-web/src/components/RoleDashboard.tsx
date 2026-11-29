@@ -108,7 +108,7 @@ export default function RoleDashboard({ role }: RoleDashboardProps) {
             </div>
           </div>
         </div>
-        <button title="Refresh dashboard" aria-label="Refresh dashboard" disabled={loading} onClick={() => void load()} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/30 bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-60"><RefreshCw className={loading ? "animate-spin" : ""} size={16} /></button>
+        <button type="button" title="Refresh dashboard" aria-label="Refresh dashboard" disabled={loading} onClick={() => void load()} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/30 bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-60"><RefreshCw className={loading ? "animate-spin" : ""} size={16} /></button>
       </header>
       {emergencyAlert && <Link to={emergencyAlert.route || "/notifications"} className="flex items-start gap-3 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-950 shadow-sm transition hover:border-red-400 hover:bg-red-100"><AlertTriangle className="mt-0.5 shrink-0 text-red-600" size={22} aria-hidden="true" /><span className="min-w-0"><span className="block text-xs font-black uppercase tracking-[0.16em] text-red-700">Emergency alert</span><span className="mt-1 block text-base font-bold">{emergencyAlert.title}</span><span className="mt-1 block text-sm text-red-900">{emergencyAlert.message}</span></span><ArrowRight className="ml-auto mt-1 shrink-0 text-red-600" size={18} aria-hidden="true" /></Link>}
       {error && <p className="border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{error}</p>}
