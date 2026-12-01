@@ -96,7 +96,8 @@ service cloud.firestore {
     }
 
     function audienceMatchesUser() {
-      return resource.data.audience == "all" || resource.data.audience == userProfile().role;
+      return resource.data.audience == "all" || resource.data.audience == userProfile().role ||
+        "all" in resource.data.get("audiences", []) || userProfile().role in resource.data.get("audiences", []);
     }
 
     match /tenants/{tenantId} {
@@ -368,6 +369,15 @@ service cloud.firestore {
             parentOwnsStudent(resource.data.get("target", "")) ||
             parentLinkedStudent(resource.data.get("target", ""))));
       allow write: if isAdminStaff();
+      allow update: if signedIn() &&
+        (resource.data.target == "all" ||
+          resource.data.get("recipientUserId", "") == request.auth.uid ||
+          userProfile().role in resource.data.get("recipientRoles", []) ||
+          isOwnStudent(resource.data.get("target", "")) ||
+          parentOwnsStudent(resource.data.get("target", "")) ||
+          parentLinkedStudent(resource.data.get("target", ""))) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(["readBy"]) &&
+        request.resource.data.readBy.hasAll([request.auth.uid]);
     }
 
     match /messages/{messageId} {

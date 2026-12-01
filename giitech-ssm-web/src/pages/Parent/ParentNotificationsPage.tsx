@@ -159,7 +159,7 @@ export default function ParentNotificationsPage() {
                         />
                       ) : null}
                     </h2>
-                    <p className="text-slate-600 mt-1">{n.message}</p>
+                    <p className="mt-1 break-words text-slate-800 font-medium leading-6">{n.message}</p>
                     <p className="text-xs text-slate-400 mt-1">
                       {formatDate(n.createdAt)}
                     </p>

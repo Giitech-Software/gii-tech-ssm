@@ -1,6 +1,6 @@
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { defineSecret } from "firebase-functions/params";
-import { onDocumentCreated } from "firebase-functions/v2/firestore";
+import { onDocumentCreated, onDocumentDeleted } from "firebase-functions/v2/firestore";
 import { onRequest as onHttpRequest } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions";
 
@@ -94,4 +94,14 @@ export const fanOutBulkInAppMessage = onDocumentCreated({ document: "bulkMessage
   });
   await batch.commit();
   await snapshot.ref.update({ inAppStatus: "sent", inAppRecipientCount: userIds.length, updatedAt: FieldValue.serverTimestamp() });
+});
+
+export const removeBulkInAppNotifications = onDocumentDeleted({ document: "bulkMessages/{messageId}", region: "africa-south1" }, async (event) => {
+  const messageId = event.params.messageId;
+  const firestore = getFirestore();
+  const snapshot = await firestore.collection("notifications").where("sourceBulkMessageId", "==", messageId).get();
+  if (snapshot.empty) return;
+  const batch = firestore.batch();
+  snapshot.docs.forEach((item) => batch.delete(item.ref));
+  await batch.commit();
 });

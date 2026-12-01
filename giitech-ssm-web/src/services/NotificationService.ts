@@ -16,14 +16,17 @@ export interface WorkflowNotification {
   workflow?: string;
   active?: boolean;
   read?: boolean;
+  readBy?: string[];
   createdAt?: Timestamp | string;
   updatedAt?: Timestamp | string;
+  sourceAnnouncementId?: string;
 }
 
 interface NotificationAudience {
   userId: string;
   role: string;
   studentIds?: string[];
+  unreadOnly?: boolean;
 }
 
 const chunks = (values: string[], size = 10) =>
@@ -42,6 +45,7 @@ export async function fetchNotificationsForUser({
   userId,
   role,
   studentIds = [],
+  unreadOnly = false,
 }: NotificationAudience): Promise<WorkflowNotification[]> {
   const targetValues = [...new Set(["all", ...studentIds].filter(Boolean))];
   const notificationCollection = collection(db, "notifications");
@@ -52,11 +56,59 @@ export async function fetchNotificationsForUser({
       getDocs(query(notificationCollection, where("tenantId", "==", TENANT_ID), where("target", "in", targets))),
     ),
   ]);
+  const announcementAudiences = role === "admin" || role === "superadmin" ? ["all", "admin"] : ["all", role];
+  const announcementIds = new Set<string>();
+  const announcementsById = new Map<string, Record<string, unknown>>();
+  try {
+    const announcementSnapshot = await getDocs(query(
+      collection(db, "schoolAnnouncements"),
+      where("tenantId", "==", TENANT_ID),
+      where("published", "==", true),
+      where("audience", "in", announcementAudiences),
+    ));
+    announcementSnapshot.docs.forEach((item) => { announcementIds.add(item.id); announcementsById.set(item.id, item.data()); });
+  } catch (error) {
+    console.warn("Unable to verify legacy announcement links:", error);
+  }
+  try {
+    const audienceAnnouncementSnapshot = await getDocs(query(
+      collection(db, "schoolAnnouncements"),
+      where("tenantId", "==", TENANT_ID),
+      where("published", "==", true),
+      where("audiences", "array-contains-any", ["all", role]),
+    ));
+    audienceAnnouncementSnapshot.docs.forEach((item) => { announcementIds.add(item.id); announcementsById.set(item.id, item.data()); });
+  } catch (error) {
+    console.warn("Unable to verify multi-audience announcement links:", error);
+  }
+  let locallyRead = new Set<string>();
+  try {
+    if (unreadOnly) locallyRead = new Set<string>(JSON.parse(localStorage.getItem(`giitech:notifications-read:${userId}`) || "[]"));
+  } catch {
+    locallyRead = new Set<string>();
+  }
   const notifications = new Map<string, WorkflowNotification>();
   snapshots.forEach((snapshot) => {
     snapshot.docs.forEach((item) => {
-      const notification = { id: item.id, ...item.data() } as WorkflowNotification;
-      if (notification.active !== false) notifications.set(notification.id, notification);
+      const rawNotification = item.data() as Record<string, unknown>;
+      const linkedAnnouncement = rawNotification.sourceAnnouncementId
+        ? announcementsById.get(String(rawNotification.sourceAnnouncementId))
+        : undefined;
+      const notification = {
+        id: item.id,
+        ...rawNotification,
+        ...(linkedAnnouncement ? {
+          title: linkedAnnouncement.title,
+          message: linkedAnnouncement.message,
+          category: linkedAnnouncement.category,
+        } : {}),
+      } as WorkflowNotification;
+      const alreadyRead = notification.read === true || (Array.isArray(notification.readBy) && notification.readBy.includes(userId));
+      const persistentAlert = notification.category === "alert";
+      const linkedAnnouncementExists = !notification.sourceAnnouncementId || announcementIds.size === 0 || announcementIds.has(String(notification.sourceAnnouncementId));
+      if (notification.active !== false && (!unreadOnly || (persistentAlert || (!alreadyRead && !locallyRead.has(notification.id)))) && linkedAnnouncementExists) {
+        notifications.set(notification.id, notification);
+      }
     });
   });
   return [...notifications.values()].sort(

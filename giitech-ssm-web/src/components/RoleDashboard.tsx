@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { AlertTriangle, ArrowRight, Bell, BookOpen, CalendarCheck, ClipboardCheck, GraduationCap, MessageCircle, RefreshCw, Sparkles, Users } from "lucide-react";
+import { AlertTriangle, ArrowRight, Bell, BookOpen, CalendarCheck, ClipboardCheck, GraduationCap, MessageCircle, RefreshCw, Sparkles, Users, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import {
@@ -23,7 +23,7 @@ const roleBanners: Record<"teacher" | "student" | "parent", { text: string; icon
     { text: "Plan lessons, grade work, and support every learner", icon: <BookOpen />, color: "from-indigo-950 via-blue-800 to-cyan-400" },
     { text: "Keep attendance and assessment responsibilities on track", icon: <ClipboardCheck />, color: "from-emerald-950 via-teal-700 to-lime-400" },
     { text: "Turn classroom insight into meaningful student progress", icon: <Sparkles />, color: "from-violet-950 via-purple-700 to-fuchsia-400" },
-    { text: "Keep feedback, submissions, and follow-up work organised", icon: <MessageCircle />, color: "from-rose-950 via-red-700 to-orange-400" },
+    { text: "Keep feedback, submissions, and follow-up work organised", icon: <MessageCircle />, color: "from-red-950 via-[#7c2d12] to-amber-500" },
     { text: "Make every assessment an opportunity to improve learning", icon: <GraduationCap />, color: "from-sky-950 via-blue-700 to-indigo-400" },
   ],
   student: [
@@ -36,7 +36,7 @@ const roleBanners: Record<"teacher" | "student" | "parent", { text: string; icon
   parent: [
     { text: "Stay close to attendance, results, fees, and updates", icon: <Users />, color: "from-orange-950 via-orange-700 to-yellow-300" },
     { text: "Follow your child’s learning journey with confidence", icon: <GraduationCap />, color: "from-blue-950 via-indigo-700 to-violet-400" },
-    { text: "Keep every important school conversation within reach", icon: <MessageCircle />, color: "from-rose-950 via-red-700 to-pink-400" },
+    { text: "Keep every important school conversation within reach", icon: <MessageCircle />, color: "from-red-950 via-[#7c2d12] to-amber-500" },
     { text: "Understand progress early and support the next step", icon: <Sparkles />, color: "from-emerald-950 via-teal-700 to-cyan-400" },
     { text: "Manage school fees and family records with clarity", icon: <ClipboardCheck />, color: "from-amber-300 via-yellow-500 to-orange-600" },
     { text: "Stay connected to the people guiding your child", icon: <Bell />, color: "from-violet-950 via-purple-700 to-fuchsia-400" },
@@ -50,6 +50,7 @@ export default function RoleDashboard({ role }: RoleDashboardProps) {
   const [error, setError] = useState("");
   const [activeBanner, setActiveBanner] = useState(0);
   const [showStaticBanner, setShowStaticBanner] = useState(true);
+  const [dismissedAlertId, setDismissedAlertId] = useState<string | null>(null);
   const banners = roleBanners[role];
 
   useEffect(() => {
@@ -90,7 +91,7 @@ export default function RoleDashboard({ role }: RoleDashboardProps) {
 
   if (!data && loading) return <div className="surface flex min-h-64 items-center justify-center text-sm text-slate-500"><RefreshCw className="mr-2 animate-spin text-accent1" size={17} />Loading dashboard...</div>;
   if (!data) return <p className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">{error}</p>;
-  const emergencyAlert = data.notifications.find((item) => item.category === "alert");
+  const emergencyAlert = data.notifications.find((item) => item.category === "alert" && item.id !== dismissedAlertId);
 
   return (
     <div className="space-y-6">
@@ -110,7 +111,7 @@ export default function RoleDashboard({ role }: RoleDashboardProps) {
         </div>
         <button type="button" title="Refresh dashboard" aria-label="Refresh dashboard" disabled={loading} onClick={() => void load()} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/30 bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-60"><RefreshCw className={loading ? "animate-spin" : ""} size={16} /></button>
       </header>
-      {emergencyAlert && <Link to={emergencyAlert.route || "/notifications"} className="flex items-start gap-3 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-950 shadow-sm transition hover:border-red-400 hover:bg-red-100"><AlertTriangle className="mt-0.5 shrink-0 text-red-600" size={22} aria-hidden="true" /><span className="min-w-0"><span className="block text-xs font-black uppercase tracking-[0.16em] text-red-700">Emergency alert</span><span className="mt-1 block text-base font-bold">{emergencyAlert.title}</span><span className="mt-1 block text-sm text-red-900">{emergencyAlert.message}</span></span><ArrowRight className="ml-auto mt-1 shrink-0 text-red-600" size={18} aria-hidden="true" /></Link>}
+      {emergencyAlert && <div className="flex items-start gap-3 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-950 shadow-sm"><AlertTriangle className="dashboard-emergency-alert-icon mt-0.5 shrink-0 text-red-600" size={22} aria-hidden="true" /><span className="min-w-0 flex-1"><span className="block text-xs font-black uppercase tracking-[0.16em] text-red-700">Emergency alert</span><span className="mt-1 block text-base font-bold">{emergencyAlert.title}</span><span className="mt-1 block text-sm text-red-900">{emergencyAlert.message}</span></span><button type="button" title="Dismiss alert" aria-label="Dismiss alert" onClick={() => setDismissedAlertId(emergencyAlert.id)} className="ml-auto shrink-0 rounded-full p-1 text-red-600 transition hover:bg-red-200 hover:text-red-900"><X size={19} /></button></div>}
       {error && <p className="border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{error}</p>}
       <section className={`role-dashboard-metrics role-dashboard-metrics-${role} grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5`}>
         {data.metrics.map((metric, index) => { const Icon = metricIcons[index % metricIcons.length]; return <div key={metric.label} style={{ borderLeftColor: metricBorders[index % metricBorders.length] }} className="surface surface-hover min-w-0 rounded-l-xl border border-l-4 border-slate-200 bg-white p-4 sm:p-5"><div className="role-dashboard-metric-content flex items-start gap-3"><span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${metricTones[index % metricTones.length]}`}><Icon size={19} /></span><p className="pt-1 text-xs font-bold uppercase leading-5 tracking-[0.12em] text-slate-500">{metric.label}</p></div><p className="mt-4 text-2xl font-black tracking-tight text-dark">{metric.value}</p><p className="mt-1 text-xs leading-5 text-slate-500">{metric.detail}</p></div>; })}

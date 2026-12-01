@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import {
   collection,
   addDoc,
+  getDocs,
   query,
   where,
   orderBy,
@@ -10,6 +11,8 @@ import {
 } from "firebase/firestore";
 import { db, auth } from "../../firebaseConfig";
 import { Send, Mail } from "lucide-react";
+import { useAuth } from "../../contexts/AuthContext";
+import { TENANT_ID } from "../../config/tenant";
 
 /* 🔹 Message Type */
 interface ChatMessage {
@@ -21,6 +24,8 @@ interface ChatMessage {
   read?: boolean;
   readBy?: string[];
 }
+
+interface MessageContact { email: string; displayName: string; role: string; }
 
 /* 🔹 Reusable Local UI */
 const Button = ({ onClick, children, variant = "primary", disabled }: any) => (
@@ -46,14 +51,25 @@ const Card = ({ children, className = "" }: any) => (
 const CardContent = ({ children }: any) => <div className="p-5">{children}</div>;
 
 export default function TeacherMessagesPage() {
+  const { role } = useAuth();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [chatList, setChatList] = useState<any[]>([]);
   const [selectedChat, setSelectedChat] = useState<string | null>(null);
   const [newMessage, setNewMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [contacts, setContacts] = useState<MessageContact[]>([]);
+  const [newRecipient, setNewRecipient] = useState("");
 
   const currentUser = auth.currentUser;
+
+  useEffect(() => {
+    if (!currentUser) return;
+    const allowedRoles = role === "staff" ? ["admin", "superadmin"] : role === "admin" || role === "superadmin" ? ["staff", "teacher", "parent", "student"] : ["parent", "admin"];
+    void getDocs(query(collection(db, "users"), where("tenantId", "==", TENANT_ID))).then((snapshot) => {
+      setContacts(snapshot.docs.map((item) => item.data() as Record<string, unknown>).filter((item) => typeof item.email === "string" && item.email !== currentUser.email && allowedRoles.includes(String(item.role))).map((item) => ({ email: String(item.email), displayName: String(item.displayName || item.email), role: String(item.role) })));
+    }).catch(() => setContacts([]));
+  }, [currentUser, role]);
 
   /* 🔹 Live listener for all messages involving the teacher */
   useEffect(() => {
@@ -109,6 +125,13 @@ export default function TeacherMessagesPage() {
     if (chat) setMessages(chat.messages);
   };
 
+  const startConversation = () => {
+    if (!newRecipient) return;
+    setSelectedChat(newRecipient);
+    setMessages([]);
+    setNewRecipient("");
+  };
+
   /* 🔹 Send message to selected parent */
   const handleSendMessage = async () => {
     if (!newMessage.trim() || !selectedChat || !currentUser) return;
@@ -135,10 +158,11 @@ export default function TeacherMessagesPage() {
       {/* 🔹 Left: Chat List */}
       <Card className="teacher-inbox-card w-full rounded-xl border-[3px] border-amber-600 bg-white shadow-none lg:w-1/3">
         <CardContent>
-          <div><p className="eyebrow">Teaching portal</p><h1 className="mt-1 flex items-center gap-2 text-2xl font-black text-dark">
+          <div><p className="eyebrow">{role === "admin" || role === "superadmin" ? "Administration portal" : role === "staff" ? "Operations portal" : "Teaching portal"}</p><h1 className="mt-1 flex items-center gap-2 text-2xl font-black text-dark">
             <Mail className="text-primary" />
             Inbox
-          </h1><p className="mb-4 mt-1 text-sm text-slate-500">Communicate directly with parents and guardians.</p></div>
+          </h1><p className="mb-4 mt-1 text-sm text-slate-500">{role === "admin" || role === "superadmin" ? "Communicate directly with staff, teachers, parents, and school teams." : role === "staff" ? "Communicate directly with administrators and school teams." : "Communicate directly with parents and guardians."}</p></div>
+          {contacts.length > 0 && <div className="mb-4 flex gap-2"><select value={newRecipient} onChange={(event) => setNewRecipient(event.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option value="">Start a new conversation</option>{contacts.map((contact) => <option key={contact.email} value={contact.email}>{contact.displayName} · {contact.role}</option>)}</select><button type="button" disabled={!newRecipient} onClick={startConversation} className="rounded-lg bg-primary px-3 py-2 text-sm font-bold text-white disabled:opacity-50">Open</button></div>}
           {loading ? (
             <p className="text-slate-500 text-sm">Loading chats...</p>
           ) : chatList.length === 0 ? (

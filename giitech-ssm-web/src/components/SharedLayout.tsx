@@ -43,6 +43,7 @@ import {
 import { arrayUnion, collection, onSnapshot, query, updateDoc, where, getDocs, doc } from "firebase/firestore";
 import { useAuth } from "../contexts/AuthContext";
 import { db } from "../firebaseConfig";
+import { TENANT_ID } from "../config/tenant";
 
 type NavItem = {
   to: string;
@@ -61,11 +62,20 @@ const roleTitles: Record<string, string> = {
   staff: "Non-Teaching Staff",
 };
 
+const normalizeEmail = (value: unknown) => String(value || "").trim().toLowerCase();
+const notificationReadKey = (userId: string) => `giitech:notifications-read:${userId}`;
+const locallyReadNotifications = (userId: string) => {
+  try { return new Set<string>(JSON.parse(localStorage.getItem(notificationReadKey(userId)) || "[]")); }
+  catch { return new Set<string>(); }
+};
+
 const SharedLayout = () => {
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [messageUnreadCount, setMessageUnreadCount] = useState(0);
   const [notificationUnreadCount, setNotificationUnreadCount] = useState(0);
+  const [localReadNotificationIds, setLocalReadNotificationIds] = useState<Set<string>>(new Set());
+  const [liveAnnouncementIds, setLiveAnnouncementIds] = useState<Set<string>>(new Set());
   const [openAdminGroup, setOpenAdminGroup] = useState<string | null>(null);
   const [collapsedAdminGroups, setCollapsedAdminGroups] = useState<Set<string>>(new Set());
   const { user, role, tenantName, tenantCode, tenantLogoUrl, logout } = useAuth();
@@ -73,6 +83,14 @@ const SharedLayout = () => {
   const navigate = useNavigate();
 
   useEffect(() => setMobileOpen(false), [location.pathname]);
+
+  useEffect(() => {
+    if (!user?.uid) return;
+    const refresh = () => setLocalReadNotificationIds(locallyReadNotifications(user.uid));
+    refresh();
+    window.addEventListener("giitech:notifications-read", refresh);
+    return () => window.removeEventListener("giitech:notifications-read", refresh);
+  }, [user?.uid]);
 
   useEffect(() => {
     if (!user?.email) return;
@@ -87,7 +105,12 @@ const SharedLayout = () => {
       (snapshot) => {
         const unread = snapshot.docs.filter(({ data }) => {
           const message = data();
-          return message.sender !== user.email && !message.readBy?.includes(user.email) && message.read !== true;
+          const currentEmail = normalizeEmail(user.email);
+          const senderEmail = normalizeEmail(message.sender);
+          const readBy = Array.isArray(message.readBy)
+            ? message.readBy.map(normalizeEmail)
+            : [];
+          return senderEmail !== currentEmail && !readBy.includes(currentEmail) && message.read !== true;
         }).length;
         setMessageUnreadCount(unread);
       },
@@ -96,29 +119,59 @@ const SharedLayout = () => {
   }, [user?.email]);
 
   useEffect(() => {
+    if (!user?.uid || !role) return;
+    const announcementAudiences = role === "admin" || role === "superadmin" ? ["all", "admin"] : ["all", role];
+    const legacyQuery = query(
+        collection(db, "schoolAnnouncements"),
+        where("tenantId", "==", TENANT_ID),
+        where("published", "==", true),
+        where("audience", "in", announcementAudiences),
+      );
+    const audiencesQuery = query(collection(db, "schoolAnnouncements"), where("tenantId", "==", TENANT_ID), where("published", "==", true), where("audiences", "array-contains-any", ["all", role]));
+    const ids = new Set<string>();
+    const unsubscribeLegacy = onSnapshot(legacyQuery, (snapshot) => { snapshot.docs.forEach((item) => ids.add(item.id)); setLiveAnnouncementIds(new Set(ids)); },
+      (error) => console.warn("Unable to track active announcements:", error),
+    );
+    const unsubscribeAudiences = onSnapshot(audiencesQuery, (snapshot) => { snapshot.docs.forEach((item) => ids.add(item.id)); setLiveAnnouncementIds(new Set(ids)); },
+      (error) => console.warn("Unable to track multi-audience announcements:", error),
+    );
+    return () => { unsubscribeLegacy(); unsubscribeAudiences(); };
+  }, [role, user?.uid]);
+
+  useEffect(() => {
     if (!user?.uid) {
       setNotificationUnreadCount(0);
       return;
     }
 
-    const notificationsQuery = query(
-      collection(db, "notifications"),
-      where("recipientUserId", "==", user.uid),
-    );
-    return onSnapshot(
+    const notificationQueries = [
+      query(collection(db, "notifications"), where("tenantId", "==", TENANT_ID), where("recipientUserId", "==", user.uid)),
+      query(collection(db, "notifications"), where("tenantId", "==", TENANT_ID), where("recipientRoles", "array-contains", role || "")),
+      query(collection(db, "notifications"), where("tenantId", "==", TENANT_ID), where("target", "==", "all")),
+    ];
+    const records = new Map<string, Record<string, unknown>>();
+    const updateCount = () => setNotificationUnreadCount([...records.values()].filter((notification) => {
+      const readBy = Array.isArray(notification.readBy) ? notification.readBy.map(normalizeEmail) : [];
+      const linkedAnnouncementExists = !notification.sourceAnnouncementId || liveAnnouncementIds.has(String(notification.sourceAnnouncementId));
+      return linkedAnnouncementExists && notification.active !== false && notification.read !== true && !readBy.includes(normalizeEmail(user.email)) && !localReadNotificationIds.has(String(notification.id || ""));
+    }).length);
+    const unsubscribers = notificationQueries.map((notificationsQuery) => onSnapshot(
       notificationsQuery,
       (snapshot) => {
-        const unread = snapshot.docs.filter(({ data }) => {
-          const notification = data();
-          return notification.active !== false && notification.read !== true;
-        }).length;
-        setNotificationUnreadCount(unread);
+        snapshot.docChanges().forEach((change) => {
+          if (change.type === "removed") records.delete(change.doc.id);
+          else records.set(change.doc.id, { id: change.doc.id, ...change.doc.data() });
+        });
+        updateCount();
       },
       (error) => console.warn("Unable to load unread notifications:", error),
-    );
-  }, [user?.uid]);
+    ));
+    return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
+  }, [liveAnnouncementIds, localReadNotificationIds, role, user?.uid]);
 
-  const unreadCount = messageUnreadCount + notificationUnreadCount;
+  // The header bell is the global attention indicator. Sidebar badges remain
+  // separated by channel, while the bell surfaces all unread incoming items.
+  const unreadCount = notificationUnreadCount + messageUnreadCount;
 
   useEffect(() => {
     if (!user?.email || !location.pathname.includes("/messages")) return;
@@ -126,7 +179,9 @@ const SharedLayout = () => {
       const snapshot = await getDocs(query(collection(db, "messages"), where("participants", "array-contains", user.email)));
       await Promise.all(snapshot.docs.filter((item) => {
         const data = item.data();
-        return data.sender !== user.email && !data.readBy?.includes(user.email) && data.read !== true;
+        const currentEmail = normalizeEmail(user.email);
+        const readBy = Array.isArray(data.readBy) ? data.readBy.map(normalizeEmail) : [];
+        return normalizeEmail(data.sender) !== currentEmail && !readBy.includes(currentEmail) && data.read !== true;
       }).map((item) => updateDoc(doc(db, "messages", item.id), { read: true, readBy: arrayUnion(user.email) })));
     };
     void markViewed().catch((error) => console.warn("Unable to mark messages as read:", error));
@@ -204,7 +259,8 @@ const SharedLayout = () => {
     { to: "/my-attendance", label: "My Attendance", icon: <UserCheck size={18} />, roles: ["superadmin", "admin", "teacher", "staff"] },
     { to: "/teacher/learner-progress", label: "Learner Progress", icon: <FileText size={18} />, roles: ["teacher"] },
     { to: "/teacher/feedback", label: "Feedback", icon: <Send size={18} />, roles: ["teacher"] },
-    { to: "/teacher/messages", label: "Messages", icon: <MessageCircle size={18} />, roles: ["teacher"], badge: unreadCount },
+    { to: "/teacher/messages", label: "Messages", icon: <MessageCircle size={18} />, roles: ["teacher"], badge: messageUnreadCount },
+    { to: "/admin/messages", label: "Messages", icon: <MessageCircle size={18} />, roles: ["admin", "superadmin"], badge: messageUnreadCount },
     { to: "/student/assignments", label: "Assignments", icon: <FileText size={18} />, roles: ["student"] },
     { to: "/student/materials", label: "Learning Materials", icon: <BookOpen size={18} />, roles: ["student"] },
     { to: "/student/submissions", label: "Submissions", icon: <UploadCloud size={18} />, roles: ["student"] },
@@ -214,11 +270,11 @@ const SharedLayout = () => {
     { to: "/parent/performance", label: "Performance", icon: <BarChart3 size={18} />, roles: ["parent"] },
     { to: "/parent/attendance", label: "Attendance", icon: <Calendar size={18} />, roles: ["parent"] },
     { to: "/parent/reports", label: "Reports", icon: <FileText size={18} />, roles: ["parent"] },
-    { to: "/notifications", label: "Notifications", icon: <Bell size={18} />, roles: ["superadmin", "admin", "teacher", "student", "parent", "staff"], badge: unreadCount },
+    { to: "/notifications", label: "Notifications", icon: <Bell size={18} />, roles: ["superadmin", "admin", "teacher", "student", "parent", "staff"], badge: notificationUnreadCount },
     { to: "/notification-preferences", label: "Delivery Preferences", icon: <Bell size={18} />, roles: ["superadmin", "admin", "teacher", "student", "parent", "staff"] },
-    { to: "/parent/messages", label: "Messages", icon: <MessageCircle size={18} />, roles: ["parent"], badge: unreadCount },
+    { to: "/parent/messages", label: "Messages", icon: <MessageCircle size={18} />, roles: ["parent"], badge: messageUnreadCount },
     { to: "/parent/fees", label: "Fees", icon: <DollarSign size={18} />, roles: ["parent"] },
-    { to: "/staff/messages", label: "Communication", icon: <MessageCircle size={18} />, roles: ["staff"], badge: unreadCount },
+    { to: "/staff/messages", label: "Communication", icon: <MessageCircle size={18} />, roles: ["staff"], badge: messageUnreadCount },
     { to: "/staff/finance", label: "My Financial Records", icon: <WalletCards size={18} />, roles: ["staff"] },
     { to: "/staff/payslips", label: "My Payslips", icon: <ReceiptText size={18} />, roles: ["staff"] },
     { to: "/announcements", label: "Announcements", icon: <Bell size={18} />, roles: ["superadmin", "admin", "teacher", "student", "parent", "staff"] },
@@ -227,13 +283,9 @@ const SharedLayout = () => {
 
   const visibleItems = navItems.filter((item) => role && item.roles.includes(role));
   const displayName = user?.displayName || user?.email || "User";
-  const communicationsPath = role === "parent"
-    ? "/parent/messages"
-    : role === "teacher"
-      ? "/teacher/messages"
-      : role === "staff"
-        ? "/staff/messages"
-        : "/notifications";
+  // The header bell is the global notification entry point for every role.
+  // Role-specific conversations remain available from the Messages sidebar item.
+  const communicationsPath = "/notifications";
 
   const renderNavItems = (items: NavItem[]) => items.map((item) => (
     <NavLink
@@ -366,10 +418,13 @@ const SharedLayout = () => {
               title={unreadCount > 0 ? `${unreadCount} unread communication${unreadCount === 1 ? "" : "s"}` : "Notifications"}
               aria-label={unreadCount > 0 ? `${unreadCount} unread communication${unreadCount === 1 ? "" : "s"}` : "Notifications"}
               onClick={() => navigate(communicationsPath)}
-              className={`relative rounded-full p-2 transition hover:bg-white/20 ${unreadCount > 0 ? "animate-pulse text-yellow-300" : "text-white"}`}
+              className={`relative rounded-full p-2 transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/80 ${unreadCount > 0 ? "animate-pulse text-yellow-300" : "text-white"}`}
             >
               <Bell size={21} />
-              {unreadCount > 0 && <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-red-600 px-1 text-center text-[10px] font-bold leading-5 text-white shadow-sm shadow-red-300">{unreadCount}</span>}
+              {unreadCount > 0 && <>
+                <span aria-hidden="true" className="absolute right-0 top-0 h-3 w-3 animate-ping rounded-full bg-red-400 opacity-75" />
+                <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-red-600 px-1 text-center text-[10px] font-bold leading-5 text-white shadow-sm shadow-red-300">{unreadCount > 99 ? "99+" : unreadCount}</span>
+              </>}
             </button>
             <div className="min-w-0 text-right">
             <p className="truncate text-sm font-medium text-white">{displayName}</p>
@@ -389,9 +444,9 @@ const SharedLayout = () => {
 
         <main className="min-w-0 flex-1 overflow-auto bg-[#eef3f8] p-4 sm:p-6 lg:p-8">
           <Outlet />
-          <footer className="mt-8 border-t border-slate-200 px-2 py-5 text-center text-xs text-slate-500">
-            <p>{tenantName || "School workspace"}, all rights reserved.</p>
-            <p className="mt-1">Powered by ASTEM Software Lab.</p>
+          <footer className="global-app-footer mt-8">
+            <p className="global-app-footer-school">{tenantName || "School workspace"} <span aria-hidden="true">·</span> All rights reserved.</p>
+            <p className="global-app-footer-powered">Powered by <strong>ASTEM Software Lab</strong>.</p>
           </footer>
         </main>
       </div>

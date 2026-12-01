@@ -69,7 +69,7 @@ const currency = (value: number) =>
 export async function fetchTeacherDashboard(userId: string): Promise<RoleDashboardData> {
   const [assignments, notifications] = await Promise.all([
     fetchAssignmentsByTeacher(),
-    fetchNotificationsForUser({ userId, role: "teacher" }),
+    fetchNotificationsForUser({ userId, role: "teacher", unreadOnly: true }),
   ]);
   const submissionSnapshots = await Promise.all(
     assignments.map((assignment) =>
@@ -116,7 +116,7 @@ export async function fetchStudentDashboard(userId: string): Promise<RoleDashboa
     fetchGradesByStudentId(student.studentId),
     fetchAttendanceByStudentId(student.studentId),
     getDocs(query(collection(db, "submissions"), where("studentUid", "==", userId))),
-    fetchNotificationsForUser({ userId, role: "student", studentIds: [student.studentId] }),
+    fetchNotificationsForUser({ userId, role: "student", studentIds: [student.studentId], unreadOnly: true }),
   ]);
   const value = <T,>(index: number, fallback: T): T => results[index].status === "fulfilled" ? results[index].value as T : fallback;
   const assignments = value(0, [] as Awaited<ReturnType<typeof fetchAssignmentsByClass>>);
@@ -162,7 +162,7 @@ export async function fetchParentDashboard(userId: string): Promise<RoleDashboar
     fetchStudentChargesByStudentIds(studentIds),
     fetchFeePaymentsByStudentIds(studentIds),
     fetchPublishedReportsByStudentIds(studentIds),
-    fetchNotificationsForUser({ userId, role: "parent", studentIds }),
+    fetchNotificationsForUser({ userId, role: "parent", studentIds, unreadOnly: true }),
   ]);
   const value = <T,>(index: number, fallback: T): T => results[index].status === "fulfilled" ? results[index].value as T : fallback;
   const students = value(0, [] as Awaited<ReturnType<typeof fetchStudentProfilesByIds>>);

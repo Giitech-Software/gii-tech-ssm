@@ -240,6 +240,7 @@ export default function App() {
               <Route path="admin/ai-monthly-costs" element={<AiMonthlyCostReportPage />} />
               <Route path="admin/activity" element={<ActivityLogsPage />} />
               <Route path="admin/communications" element={<CommunicationsPage />} />
+              <Route path="admin/messages" element={<TeacherMessagesPage />} />
               <Route path="admin/bulk-messaging" element={<BulkMessagingPage />} />
               <Route path="admin/promotions" element={<PromotionsPage />} />
               <Route path="admin/assessments" element={<AssessmentManagementPage />} />

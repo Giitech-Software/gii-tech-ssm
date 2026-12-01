@@ -41,12 +41,12 @@ interface MetricCardProps {
 
 const dashboardBanners = [
   { text: "Manage your entire school from one powerful dashboard", icon: <GraduationCap />, color: "from-blue-950 via-blue-700 to-cyan-400" },
-  { text: "Connect administrators, teachers, students, parents, and staff", icon: <Users />, color: "from-red-950 via-red-700 to-orange-400" },
+  { text: "Connect administrators, teachers, students, parents, and staff", icon: <Users />, color: "from-indigo-950 via-blue-800 to-cyan-400" },
   { text: "Track student attendance accurately and effortlessly", icon: <CalendarCheck />, color: "from-emerald-950 via-emerald-700 to-lime-400" },
   { text: "Create assignments, manage submissions, and monitor progress", icon: <ClipboardList />, color: "from-yellow-300 via-amber-400 to-orange-500 text-slate-950" },
   { text: "Record grades and view academic performance in real time", icon: <BarChart3 />, color: "from-sky-950 via-sky-600 to-blue-400" },
   { text: "Keep parents informed about their children’s learning journey", icon: <MessageCircle />, color: "from-indigo-950 via-blue-700 to-violet-400" },
-  { text: "Simplify school fees, staff finance, and student records", icon: <WalletCards />, color: "from-rose-950 via-red-700 to-pink-400" },
+  { text: "Simplify school fees, staff finance, and student records", icon: <WalletCards />, color: "from-red-950 via-[#7c2d12] to-amber-500" },
   { text: "Use smart reports and analytics to make better decisions", icon: <Sparkles />, color: "from-teal-950 via-emerald-700 to-cyan-400" },
   { text: "Communicate faster with secure school messaging and alerts", icon: <Bell />, color: "from-amber-300 via-yellow-400 to-lime-400 text-slate-950" },
   { text: "ASTEM-SSM: smarter tools for better school management", icon: <CheckCircle2 />, color: "from-slate-950 via-blue-900 to-sky-500" },
@@ -222,7 +222,7 @@ export default function OperationalDashboard({
             <ShieldCheck size={15} /> {migrating ? "Assigning tenant..." : "Assign tenant IDs"}
           </button>
         </div>
-        <section aria-label="ASTEM-SSM highlights" className="dashboard-carousel mt-5 w-full overflow-hidden rounded-2xl shadow-xl">
+        <section aria-label="ASTEM-SSM highlights" className="dashboard-carousel dashboard-carousel-operational mt-5 w-full overflow-hidden rounded-2xl shadow-xl">
         <div className={`dashboard-carousel-slide ${showStaticBanner ? "dashboard-carousel-static" : ""} dashboard-carousel-shape-${displayedBannerIndex % 4} bg-gradient-to-br ${dashboardBanners[displayedBannerIndex].color}`} key={`${showStaticBanner}-${displayedBannerIndex}`}>
           <div className="dashboard-carousel-orb dashboard-carousel-orb-one" aria-hidden="true" />
           <div className="dashboard-carousel-orb dashboard-carousel-orb-two" aria-hidden="true" />

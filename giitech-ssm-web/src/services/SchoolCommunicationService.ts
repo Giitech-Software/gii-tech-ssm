@@ -11,8 +11,9 @@ import {
   where,
 } from "firebase/firestore";
 import { db } from "../firebaseConfig";
+import { TENANT_ID } from "../config/tenant";
 
-export type Audience = "all" | "admin" | "teacher" | "student" | "parent";
+export type Audience = "all" | "admin" | "teacher" | "student" | "parent" | "staff";
 export type AnnouncementCategory = "announcement" | "alert" | "info";
 export type CalendarEventType = "academic" | "exam" | "holiday" | "meeting" | "activity";
 
@@ -21,6 +22,7 @@ export interface SchoolAnnouncement {
   title: string;
   message: string;
   audience: Audience;
+  audiences?: Audience[];
   category: AnnouncementCategory;
   published: boolean;
   createdBy?: string;
@@ -53,28 +55,69 @@ const byCreatedAt = <T extends { createdAt?: Timestamp | string }>(left: T, righ
 export async function fetchAnnouncements(role?: string, includeDrafts = false): Promise<SchoolAnnouncement[]> {
   const announcements = collection(db, "schoolAnnouncements");
   const announcementQuery = includeDrafts
-    ? announcements
+    ? query(announcements, where("tenantId", "==", TENANT_ID))
     : role
-      ? query(announcements, where("published", "==", true), where("audience", "in", ["all", role]))
-      : query(announcements, where("published", "==", true));
+      ? query(announcements, where("tenantId", "==", TENANT_ID), where("published", "==", true), where("audience", "in", ["all", role]))
+      : query(announcements, where("tenantId", "==", TENANT_ID), where("published", "==", true));
   const snapshot = await getDocs(announcementQuery);
-  return snapshot.docs
-    .map((item) => ({ id: item.id, ...item.data() }) as SchoolAnnouncement)
+  const audienceSnapshot = role && !includeDrafts
+    ? await getDocs(query(announcements, where("tenantId", "==", TENANT_ID), where("published", "==", true), where("audiences", "array-contains-any", ["all", role])))
+    : null;
+  const records = new Map<string, SchoolAnnouncement>();
+  [...snapshot.docs, ...(audienceSnapshot?.docs || [])].forEach((item) => records.set(item.id, { id: item.id, ...item.data() } as SchoolAnnouncement));
+  return [...records.values()]
     .filter((item) => includeDrafts || item.published)
-    .filter((item) => !role || item.audience === "all" || item.audience === role)
+    .filter((item) => !role || (item.audiences || [item.audience]).includes("all") || (item.audiences || [item.audience]).includes(role as Audience))
     .sort(byCreatedAt);
 }
 
 export async function createAnnouncement(data: NewAnnouncement) {
-  return addDoc(collection(db, "schoolAnnouncements"), { ...data, createdAt: serverTimestamp() });
+  const createdAt = serverTimestamp();
+  const audiences = data.audiences?.length ? data.audiences : [data.audience];
+  const announcement = await addDoc(collection(db, "schoolAnnouncements"), { ...data, audience: audiences[0], audiences, tenantId: TENANT_ID, createdAt });
+  if (data.published) {
+    await addDoc(collection(db, "notifications"), {
+      tenantId: TENANT_ID,
+      title: data.title.trim(),
+      message: data.message.trim(),
+      category: data.category,
+      recipientRoles: audiences.includes("all") ? ["superadmin", "admin", "teacher", "student", "parent", "staff"] : audiences,
+      route: "/notifications",
+      active: true,
+      read: false,
+      sourceAnnouncementId: announcement.id,
+      createdAt,
+      ...(audiences.includes("all") ? { target: "all" } : {}),
+    });
+  }
+  return announcement;
 }
 
 export async function updateAnnouncement(id: string, data: Partial<NewAnnouncement>) {
   await updateDoc(doc(db, "schoolAnnouncements", id), { ...data, updatedAt: serverTimestamp() });
+  const linkedNotifications = await getDocs(query(
+    collection(db, "notifications"),
+    where("tenantId", "==", TENANT_ID),
+    where("sourceAnnouncementId", "==", id),
+  ));
+  const notificationUpdates: Record<string, unknown> = {};
+  if (typeof data.title === "string") notificationUpdates.title = data.title.trim();
+  if (typeof data.message === "string") notificationUpdates.message = data.message.trim();
+  if (typeof data.category === "string") notificationUpdates.category = data.category;
+  if (typeof data.published === "boolean") notificationUpdates.active = data.published;
+  if (data.audiences?.length || data.audience) {
+    const audiences = data.audiences?.length ? data.audiences : [data.audience as Audience];
+    notificationUpdates.recipientRoles = audiences.includes("all") ? ["superadmin", "admin", "teacher", "student", "parent", "staff"] : audiences;
+  }
+  if (Object.keys(notificationUpdates).length) {
+    await Promise.all(linkedNotifications.docs.map((item) => updateDoc(item.ref, { ...notificationUpdates, updatedAt: serverTimestamp() })));
+  }
 }
 
 export async function deleteAnnouncement(id: string) {
   await deleteDoc(doc(db, "schoolAnnouncements", id));
+  const linkedNotifications = await getDocs(query(collection(db, "notifications"), where("sourceAnnouncementId", "==", id)));
+  await Promise.all(linkedNotifications.docs.map((item) => deleteDoc(item.ref)));
 }
 
 export async function fetchCalendarEvents(role?: string): Promise<CalendarEvent[]> {
