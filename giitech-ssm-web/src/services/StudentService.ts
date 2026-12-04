@@ -20,7 +20,16 @@ const STUDENTS_COLLECTION = "students";
  */
 export const fetchStudents = async () => {
   const snapshot = await getDocs(query(collection(db, STUDENTS_COLLECTION), where("tenantId", "==", TENANT_ID)));
-  return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+  const records = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+  if (records.length) return records;
+
+  // Some older accounts were provisioned in users before their directory
+  // profile was created. Keep the report useful by falling back to the same
+  // tenant-scoped user records.
+  const usersSnapshot = await getDocs(query(collection(db, "users"), where("tenantId", "==", TENANT_ID)));
+  return usersSnapshot.docs
+    .map((item) => ({ id: item.id, ...item.data() }))
+    .filter((item: any) => String(item.role || "").toLowerCase() === "student");
 };
 
 /**

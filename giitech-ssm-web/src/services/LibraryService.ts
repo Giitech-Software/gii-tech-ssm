@@ -45,6 +45,10 @@ export async function addLibraryBook(input: Omit<LibraryBook, "id" | "availableC
   });
 }
 
+export async function updateLibraryBook(book: LibraryBook, input: Omit<LibraryBook, "id" | "availableCopies" | "active">) {
+  await updateDoc(doc(db, "libraryBooks", book.id), { ...input, updatedAt: serverTimestamp() });
+}
+
 export async function fetchLibraryLoans(): Promise<LibraryLoan[]> {
   const snapshot = await getDocs(query(collection(db, "libraryLoans"), where("tenantId", "==", TENANT_ID)));
   const today = new Date().toISOString().slice(0, 10);

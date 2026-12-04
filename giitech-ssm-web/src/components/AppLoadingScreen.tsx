@@ -6,6 +6,7 @@ export default function AppLoadingScreen() {
       <div className="app-loading-ribbon app-loading-ribbon-three" aria-hidden="true" />
       <div className="app-loading-ribbon app-loading-ribbon-four" aria-hidden="true" />
       <section className="app-loading-content">
+        <img className="app-loading-logo" src="/web-app-manifest-512x512.png" alt="ASTEM SSM logo" />
         <p className="app-loading-welcome">Welcome to</p>
         <h1 className="app-loading-title">The Smart</h1>
         <h2 className="app-loading-title app-loading-title-accent">School Manager</h2>

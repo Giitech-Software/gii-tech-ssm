@@ -34,8 +34,11 @@ export const exportToPDF = (data: any[], filename: string) => {
     head: [headers],
     body: tableData,
     startY: 20,
-    styles: { fontSize: 9 },
-    headStyles: { fillColor: [66, 66, 66] },
+    styles: { fontSize: 9, cellPadding: 3, textColor: [31, 41, 55] },
+    headStyles: { fillColor: [30, 78, 216], textColor: [255, 255, 255], fontStyle: "bold" },
+    alternateRowStyles: { fillColor: [239, 246, 255] },
+    tableLineColor: [191, 219, 254],
+    tableLineWidth: 0.2,
   });
 
   doc.save(`${filename}.pdf`);

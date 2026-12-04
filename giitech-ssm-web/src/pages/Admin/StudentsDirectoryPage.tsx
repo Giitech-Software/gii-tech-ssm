@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Archive, Pencil, Search, UserPlus, Users, X, UserMinus } from "lucide-react";
+import { Archive, Download, FileText, Pencil, Search, UserPlus, Users, X, UserMinus } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
   fetchAcademicOptions,
@@ -13,6 +13,7 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { logActivity } from "../../utils/firestoreHelpers";
 import ProfilePhotoField from "../../components/ProfilePhotoField";
+import { exportToCSV, exportToPDF } from "./reports/utils/reportExports";
 
 const emptyOptions = { departments: [], classes: [], streams: [] } as {
   departments: AcademicOption[];
@@ -59,15 +60,17 @@ export default function StudentsDirectoryPage() {
 
   const filteredStudents = useMemo(() => {
     const term = query.trim().toLowerCase();
+    const selectedClass = options.classes.find((item) => (item.classId || item.id) === classId);
+    const selectedClassIds = new Set([classId, selectedClass?.id || "", selectedClass?.classId || ""]);
     return students.filter((student) => {
       const matchesTerm =
         !term ||
         student.displayName?.toLowerCase().includes(term) ||
         student.studentId?.toLowerCase().includes(term) ||
         student.email?.toLowerCase().includes(term);
-      return matchesTerm && (!classId || student.classId === classId) && (!status || statusOf(student) === status);
+      return matchesTerm && (!classId || selectedClassIds.has(student.classId || "")) && (!status || statusOf(student) === status);
     });
-  }, [classId, query, status, students]);
+  }, [classId, options.classes, query, status, students]);
 
   const saveStudent = async () => {
     if (!editing) return;
@@ -84,6 +87,15 @@ export default function StudentsDirectoryPage() {
       setSaving(false);
     }
   };
+
+  const exportRows = filteredStudents.map((student) => ({
+    Name: student.displayName || "",
+    StudentID: student.studentId || student.id,
+    Email: student.email || "",
+    Class: student.classId || "",
+    Stream: student.stream || student.streamId || "",
+    Status: statusOf(student),
+  }));
 
   const archiveStudent = async (student: StudentDirectoryRecord) => {
     const reason = window.prompt(`Why is ${student.displayName} withdrawing?`, "");
@@ -125,11 +137,11 @@ export default function StudentsDirectoryPage() {
           <p className="eyebrow">Academic operations</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Student directory</h1>
           <p className="mt-1 text-sm text-slate-500">Maintain enrollment profiles and academic placement.</p>
         </div>
-        {(role === "superadmin" || role === "admin") && (
-          <Link to={role === "admin" ? "/admin/create-student" : "/superadmin/create-user"} className="btn-primary">
-            <UserPlus size={17} /> Add Student
-          </Link>
-        )}
+        <div className="flex flex-wrap gap-2">
+          <button disabled={!exportRows.length} onClick={() => exportToCSV(exportRows, "Students_List")} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-3.5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:from-emerald-700 hover:to-teal-600 disabled:cursor-not-allowed disabled:opacity-50"><Download size={16} /> CSV</button>
+          <button disabled={!exportRows.length} onClick={() => exportToPDF(exportRows, "Students_List")} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 to-indigo-500 px-3.5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:from-blue-800 hover:to-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"><FileText size={16} /> PDF</button>
+          {(role === "superadmin" || role === "admin") && <Link to={role === "admin" ? "/admin/create-student" : "/superadmin/create-user"} className="btn-primary"><UserPlus size={17} /> Add Student</Link>}
+        </div>
       </div>
 
       <div className="student-directory-filters grid gap-3 rounded-2xl border-[3px] border-teal-600 bg-teal-50/70 p-4 shadow-lg md:grid-cols-3">

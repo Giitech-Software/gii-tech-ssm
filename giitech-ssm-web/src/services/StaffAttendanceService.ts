@@ -21,9 +21,9 @@ export type StaffAttendanceRecord = {
   recordedBy?: string;
   recordedFor?: string;
 };
-export type StaffAttendanceSettings = { startTime: string; closingTime: string; graceMinutes: number; staffQrEnabled: boolean; staffBiometricEnabled: boolean; verificationMode: "biometric" | "qr" | "facial" | "both" | "disabled" };
+export type StaffAttendanceSettings = { startTime: string; closingTime: string; graceMinutes: number; staffQrEnabled: boolean; staffBiometricEnabled: boolean; verificationMode: "biometric" | "qr" | "facial" | "both" | "disabled"; staffIdCheckEnabled: boolean; wifiBssidCheckEnabled: boolean; allowedWifiBssids: string[] };
 
-export async function getStaffAttendanceSettings(): Promise<StaffAttendanceSettings> { const snapshot = await getDoc(doc(db, "staffAttendanceSettings", "default")); return ({ startTime: "08:00", closingTime: "16:00", graceMinutes: 15, staffQrEnabled: false, staffBiometricEnabled: true, verificationMode: "biometric", ...(snapshot.data() || {}) }) as StaffAttendanceSettings; }
+export async function getStaffAttendanceSettings(): Promise<StaffAttendanceSettings> { const snapshot = await getDoc(doc(db, "staffAttendanceSettings", "default")); return ({ startTime: "08:00", closingTime: "16:00", graceMinutes: 15, staffQrEnabled: false, staffBiometricEnabled: true, verificationMode: "biometric", staffIdCheckEnabled: true, wifiBssidCheckEnabled: false, allowedWifiBssids: [], ...(snapshot.data() || {}) }) as StaffAttendanceSettings; }
 export async function saveStaffAttendanceSettings(settings: StaffAttendanceSettings) { await setDoc(doc(db, "staffAttendanceSettings", "default"), { ...settings, updatedAt: serverTimestamp() }, { merge: true }); }
 
 export async function getStaffAttendance(staffId: string, userId = getAuth().currentUser?.uid || "") {

@@ -2,17 +2,27 @@ import { useEffect, useState } from "react";
 import { createUserWithEmailAndPassword, sendEmailVerification } from "firebase/auth";
 import { fetchSignupOptions, submitSignupRequest, type SignupOptions, type SignupRole } from "../services/SignupRequestService";
 import { auth } from "../firebaseConfig";
+import { useAuth } from "../contexts/AuthContext";
 
 const emptyForm = { schoolCode: "", name: "", phone: "", email: "", password: "", students: "", department: "", classId: "", stream: "", subject: "", dateOfBirth: "", birthPlace: "" };
 const roleLabels: Record<SignupRole, string> = { parent: "Parent / guardian", student: "Student", teacher: "Teacher", staff: "Non-teaching staff" };
 
-export default function SignupPage() {
-  const [role, setRole] = useState<SignupRole>("parent");
+export default function SignupPage({ initialRole }: { initialRole?: SignupRole } = {}) {
+  const { signup, tenantCode } = useAuth();
+  const bulkStudentMode = initialRole === "student";
+  const [role, setRole] = useState<SignupRole>(initialRole || "parent");
   const [form, setForm] = useState(emptyForm);
+  const [bulkNames, setBulkNames] = useState("");
+  const [bulkResults, setBulkResults] = useState<{ name: string; id: string; password: string }[]>([]);
+  const [bulkSaving, setBulkSaving] = useState(false);
   const [options, setOptions] = useState<SignupOptions>({ departments: [], subjects: [], classes: [], streams: [] });
   const [optionsUnavailable, setOptionsUnavailable] = useState(false);
   const [loadingOptions, setLoadingOptions] = useState(false);
   const [message, setMessage] = useState(""); const [error, setError] = useState(""); const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (bulkStudentMode && tenantCode) setForm(current => ({ ...current, schoolCode: tenantCode }));
+  }, [bulkStudentMode, tenantCode]);
 
   useEffect(() => {
     const schoolCode = form.schoolCode.trim();
@@ -64,6 +74,28 @@ export default function SignupPage() {
   const text = (key: keyof typeof emptyForm, placeholder: string, required = false) => <input className={fieldClass} required={required} placeholder={placeholder} value={form[key]} onChange={event => set(key, event.target.value)} />;
   const select = (key: keyof typeof emptyForm, label: string, items: { id: string; name: string }[]) => <select className={fieldClass} value={form[key]} onChange={event => set(key, event.target.value)}><option value="">{label}</option>{items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>;
   const placementUnavailable = optionsUnavailable && (role === "student" || role === "teacher" || role === "staff");
+
+  const importStudents = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const names = bulkNames.split(/\r?\n/).map(value => value.replace(/^\s*\d+[.)-]\s*/, "").trim()).filter(Boolean);
+    if (!names.length) return setError("Paste at least one student name, one per line.");
+    if (names.length > 100) return setError("Import up to 100 students at a time.");
+    setBulkSaving(true); setError(""); setMessage(""); setBulkResults([]);
+    const results: { name: string; id: string; password: string }[] = [];
+    try {
+      for (const name of names) {
+        const password = "Welcome123";
+        const id = await signup("", password, "student", name, { departmentId: form.department, classId: form.classId, streamId: form.stream });
+        results.push({ name, id, password });
+        setBulkResults([...results]);
+      }
+      setBulkNames(""); setMessage(`${results.length} student account${results.length === 1 ? "" : "s"} created. Save or print the credentials below.`);
+    } catch (value) {
+      setError(value instanceof Error ? `${results.length} created before the import stopped: ${value.message}` : "Unable to complete the student import.");
+    } finally { setBulkSaving(false); }
+  };
+
+  if (bulkStudentMode) return <main className="mx-auto min-h-screen max-w-5xl bg-slate-100 px-4 py-8 sm:px-6"><form onSubmit={importStudents} className="rounded-2xl border-[4px] border-blue-600 bg-white p-6 shadow-xl sm:p-9"><p className="eyebrow">School administration</p><h1 className="mt-2 text-3xl font-black text-dark">Import students in bulk</h1><p className="mt-3 text-sm leading-6 text-slate-600">Paste one name per line. Numbered lists are supported. Each student receives a generated school ID and temporary password.</p>{message && <p className="mt-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-700">{message}</p>}{error && <p className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}<div className="mt-6 grid gap-4 md:grid-cols-2"><label className="text-sm font-semibold text-slate-700">School code<input value={form.schoolCode} readOnly className="input mt-1 w-full rounded-xl border-[3px] border-slate-300 bg-slate-50 px-3 py-2.5" /></label><label className="text-sm font-semibold text-slate-700">Department<select value={form.department} onChange={event => set("department", event.target.value)} className="input mt-1 w-full rounded-xl border-[3px] border-slate-500 bg-white px-3 py-2.5"><option value="">No department assignment</option>{options.departments.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label><label className="text-sm font-semibold text-slate-700">Class<select value={form.classId} onChange={event => { set("classId", event.target.value); set("stream", ""); }} className="input mt-1 w-full rounded-xl border-[3px] border-slate-500 bg-white px-3 py-2.5"><option value="">No class assignment</option>{options.classes.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label><label className="text-sm font-semibold text-slate-700">Stream<select value={form.stream} onChange={event => set("stream", event.target.value)} disabled={!form.classId} className="input mt-1 w-full rounded-xl border-[3px] border-slate-500 bg-white px-3 py-2.5 disabled:bg-slate-100"><option value="">No stream assignment</option>{options.streams.filter(item => item.classId === form.classId).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select><span className="mt-1 block text-xs font-normal text-slate-500">Select a class first to see its streams.</span></label></div><label className="mt-5 block text-sm font-semibold text-slate-700">Student names<textarea required rows={12} value={bulkNames} onChange={event => setBulkNames(event.target.value)} placeholder={'1. Kwame Osei-Bonsu\n2. Abena Serwaa Mensah\n3. Nii Lantey Vanderpuye'} className="mt-1 w-full rounded-xl border-[3px] border-slate-500 px-3 py-3 font-normal outline-none focus:border-primary" /><span className="mt-1 block text-xs font-normal text-slate-500">{bulkNames.split(/\r?\n/).filter(value => value.trim()).length} names detected · maximum 100 per import</span></label><button disabled={bulkSaving || loadingOptions} className="mt-5 w-full rounded-xl bg-primary px-4 py-3 font-bold text-white disabled:opacity-50">{bulkSaving ? "Creating student accounts..." : "Create student accounts"}</button>{bulkResults.length > 0 && <section className="mt-8 overflow-hidden rounded-xl border border-slate-200"><div className="border-b bg-slate-50 px-4 py-3 font-bold">Generated credentials</div><div className="overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="border-b bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-2">Name</th><th className="px-4 py-2">Student ID</th><th className="px-4 py-2">Temporary password</th></tr></thead><tbody>{bulkResults.map(row => <tr key={row.id} className="border-b last:border-0"><td className="px-4 py-2">{row.name}</td><td className="px-4 py-2 font-semibold">{row.id}</td><td className="px-4 py-2 font-mono">{row.password}</td></tr>)}</tbody></table></div></section>}</form></main>;
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-100 px-4 py-8 sm:px-6 sm:py-12">

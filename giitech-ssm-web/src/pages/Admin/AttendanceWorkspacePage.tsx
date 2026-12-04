@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 const groups = [
   { title: "Student attendance", detail: "Capture student attendance using a manual register or student identity QR check-in/out.", tools: [["Manual attendance register", "Select a class and record present, late, or absent status for each student.", "/admin/take-attendance", CalendarCheck2], ["Student QR check-in/out", "Scan a student identity card or enter the student ID to record attendance once for today.", "/admin/qr-attendance", QrCode]] },
-  { title: "Staff attendance", detail: "Review staff self-service check-in and check-out activity.", tools: [["Staff attendance oversight", "Review staff check-ins, check-outs, verification methods, and early departures.", "/admin/staff-attendance", Users]] },
+  { title: "Staff attendance", detail: "Review staff self-service check-in and check-out activity.", tools: [["Staff attendance records", "Review staff check-ins, check-outs, verification methods, and early departures.", "/admin/staff-attendance", Users]] },
   { title: "Attendance administration", detail: "Manage identity setup, policies, and reporting when needed.", tools: [["Identity cards and enrollment", "Manage student/staff QR cards and face enrollment.", "/admin/face-enrollment", ScanFace], ["Attendance analytics", "Review attendance rates, trends, and summaries.", "/admin/attendance-analytics", BarChart3], ["Attendance policy", "Configure staff attendance times and verification requirements.", "/admin/staff-attendance-settings", Settings2]] },
 ] as const;
 

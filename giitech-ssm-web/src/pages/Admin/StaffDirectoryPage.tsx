@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Archive, Pencil, Search, UserPlus, Users, X } from "lucide-react";
+import { Archive, Download, FileText, Pencil, Search, UserPlus, Users, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
   fetchAcademicOptions,
@@ -11,6 +11,7 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { logActivity } from "../../utils/firestoreHelpers";
 import ProfilePhotoField from "../../components/ProfilePhotoField";
+import { exportToCSV, exportToPDF } from "./reports/utils/reportExports";
 
 const statusOf = (staff: StaffDirectoryRecord) => staff.status || "active";
 
@@ -85,11 +86,24 @@ export default function StaffDirectoryPage() {
     return departments.find((item) => item.id === id)?.name || id || "-";
   };
 
+  const exportRows = filteredStaff.map((member) => ({
+    Name: member.displayName || "",
+    StaffID: member.teacherId || member.staffId || member.id,
+    Email: member.email || "",
+    Department: departmentName(member),
+    Subject: member.subject || member.subjectId || "",
+    Status: statusOf(member),
+  }));
+
   return (
     <div className="staff-directory-page space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div><p className="eyebrow">Academic operations</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Staff directory</h1><p className="mt-1 text-sm text-slate-500">Maintain teaching staff profiles and assignments.</p></div>
-        {role === "superadmin" && <Link to="/superadmin/create-user" className="btn-primary"><UserPlus size={17} /> Add Staff</Link>}
+        <div className="flex flex-wrap gap-2">
+          <button disabled={!exportRows.length} onClick={() => exportToCSV(exportRows, "Staff_List")} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-3.5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:from-emerald-700 hover:to-teal-600 disabled:cursor-not-allowed disabled:opacity-50"><Download size={16} /> CSV</button>
+          <button disabled={!exportRows.length} onClick={() => exportToPDF(exportRows, "Staff_List")} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 to-indigo-500 px-3.5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:from-blue-800 hover:to-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"><FileText size={16} /> PDF</button>
+          {(role === "superadmin" || role === "admin") && <Link to={role === "admin" ? "/admin/create-staff" : "/superadmin/create-user"} className="btn-primary"><UserPlus size={17} /> Add Staff</Link>}
+        </div>
       </div>
       <div className="staff-directory-filters grid gap-3 rounded-2xl border-[3px] border-violet-600 bg-violet-50/30 p-4 shadow-lg md:grid-cols-3">
         <label className="relative"><Search className="absolute left-3 top-3 text-slate-400" size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, ID, or email" className="input pl-9" /></label>
@@ -106,7 +120,7 @@ export default function StaffDirectoryPage() {
           </tbody>
         </table>
       </div>
-      {editing && <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:p-6"><div className="my-auto flex max-h-[calc(100vh-2rem)] w-full max-w-2xl flex-col overflow-hidden bg-white shadow-xl sm:max-h-[calc(100vh-3rem)]"><div className="flex shrink-0 items-center justify-between border-b px-5 py-4"><h2 className="font-semibold">Edit Staff Profile</h2><button title="Close" onClick={() => setEditing(null)} className="rounded-md p-1 hover:bg-slate-100"><X size={18} /></button></div><div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5"><div className="grid gap-4 sm:grid-cols-2">
+      {editing && <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-2 sm:p-6"><div className="my-auto flex h-[calc(100dvh-1rem)] max-h-[calc(100dvh-1rem)] w-full max-w-2xl flex-col overflow-hidden bg-white shadow-xl sm:h-auto sm:max-h-[calc(100vh-3rem)]"><div className="flex shrink-0 items-center justify-between border-b px-5 py-4"><h2 className="font-semibold">Edit Staff Profile</h2><button title="Close" onClick={() => setEditing(null)} className="rounded-md p-1 hover:bg-slate-100"><X size={18} /></button></div><div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5"><div className="grid gap-4 sm:grid-cols-2">
         <ProfilePhotoField value={editing.profilePhotoUrl || editing.photoUrl} storagePath={`staff/${editing.id}/profile-photo`} onChange={(url) => setEditing({ ...editing, profilePhotoUrl: url, photoUrl: url })} />
         <Field label="Full name"><input value={editing.displayName || ""} onChange={(event) => setEditing({ ...editing, displayName: event.target.value })} className="w-full rounded-md border px-3 py-2" /></Field>
         <Field label="Phone"><input value={editing.phone || ""} onChange={(event) => setEditing({ ...editing, phone: event.target.value })} className="w-full rounded-md border px-3 py-2" /></Field>
@@ -116,7 +130,7 @@ export default function StaffDirectoryPage() {
         <Field label="Status"><select value={statusOf(editing)} onChange={(event) => setEditing({ ...editing, status: event.target.value as StaffDirectoryRecord["status"] })} className="w-full rounded-md border px-3 py-2"><option value="active">Active</option><option value="inactive">Inactive</option><option value="archived">Archived</option></select></Field>
         <label className="flex items-center gap-3 rounded-lg border border-primary/20 bg-blue-50 p-3 text-sm font-semibold text-slate-700 sm:col-span-2"><input type="checkbox" checked={editing.attendanceEnabled !== false} onChange={(event) => setEditing({ ...editing, attendanceEnabled: event.target.checked })} className="h-4 w-4 accent-primary" /><span><span className="block">Allow staff attendance check-in/out</span><span className="mt-1 block text-xs font-normal text-slate-500">Controls access to personal attendance capture and verification.</span></span></label>
         <label className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-slate-700 sm:col-span-2"><input type="checkbox" checked={editing.attendanceRecorderEnabled === true} onChange={(event) => setEditing({ ...editing, attendanceRecorderEnabled: event.target.checked })} className="h-4 w-4 accent-primary" /><span><span className="block">Can record attendance for other staff</span><span className="mt-1 block text-xs font-normal text-slate-600">Allows this authorized user to check staff in or out from their device when an administrator is unavailable.</span></span></label>
-      </div></div><div className="flex shrink-0 justify-end gap-2 border-t bg-white px-5 py-4"><button onClick={() => setEditing(null)} className="rounded-md border px-4 py-2 text-sm">Cancel</button><button disabled={saving} onClick={saveStaff} className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white disabled:opacity-60">{saving ? "Saving..." : "Save Changes"}</button></div></div></div>}
+      </div></div><div className="sticky bottom-0 z-10 flex shrink-0 justify-end gap-2 border-t bg-white px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"><button onClick={() => setEditing(null)} className="rounded-md border px-4 py-2 text-sm">Cancel</button><button disabled={saving} onClick={saveStaff} className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white disabled:opacity-60">{saving ? "Saving..." : "Save Changes"}</button></div></div></div>}
     </div>
   );
 }

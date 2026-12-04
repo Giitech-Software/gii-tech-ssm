@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /reset-password
+Disallow: /signup
+Disallow: /admin
+Disallow: /superadmin
+Disallow: /teacher
+Disallow: /student
+Disallow: /parent
+Disallow: /staff
+
+Sitemap: https://astem-ssm.com/sitemap.xml

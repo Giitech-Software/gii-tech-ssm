@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../../contexts/AuthContext";
-import { collection, getDocs, query, where } from "firebase/firestore";
-import { db } from "../../firebaseConfig";
+import { collection, doc, getDocs, query, updateDoc, where } from "firebase/firestore";
+import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
+import { db, storage } from "../../firebaseConfig";
 import { TENANT_ID } from "../../config/tenant";
 import { Eye, EyeOff } from "lucide-react";
 
@@ -53,6 +54,7 @@ export default function Signup({ initialRole = "student" }: { initialRole?: stri
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
 
   // 🔄 Load dropdown data dynamically
   useEffect(() => {
@@ -61,7 +63,7 @@ export default function Signup({ initialRole = "student" }: { initialRole?: stri
         // Fetch classes
         const classSnap = await getDocs(query(collection(db, "classes"), where("tenantId", "==", TENANT_ID)));
         const classList = classSnap.docs.map((doc) => ({
-          id: doc.id,
+          id: doc.data().classId || doc.id,
           name: doc.data().name || doc.data().title || doc.id, // fallback
         }));
         setClasses(classList);
@@ -69,7 +71,7 @@ export default function Signup({ initialRole = "student" }: { initialRole?: stri
         // Fetch streams
         const streamSnap = await getDocs(query(collection(db, "streams"), where("tenantId", "==", TENANT_ID)));
         const streamList = streamSnap.docs.map((doc) => ({
-          id: doc.id,
+          id: doc.data().streamId || doc.id,
           name: doc.data().name || doc.id,
         }));
         setStreams(streamList);
@@ -95,7 +97,10 @@ export default function Signup({ initialRole = "student" }: { initialRole?: stri
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (currentRole !== "superadmin" && !(currentRole === "admin" && role !== "student")) {
+    // Tenant administrators may provision school-level accounts, while
+    // platform administration remains reserved for superadmins.
+    // Superadmins retain access to every account type available in this form.
+    if (currentRole !== "superadmin" && !(currentRole === "admin" && ["student", "staff", "teacher", "parent"].includes(role))) {
       setError("You do not have permission to create this account type.");
       return;
     }
@@ -103,6 +108,10 @@ export default function Signup({ initialRole = "student" }: { initialRole?: stri
     setError("");
     setMessage("");
     setCreatedId("");
+    if (profilePhoto && (!profilePhoto.type.startsWith("image/") || profilePhoto.size > 2 * 1024 * 1024)) {
+      setError("Choose an image smaller than 2 MB.");
+      return;
+    }
     setLoading(true);
 
     try {
@@ -122,6 +131,15 @@ export default function Signup({ initialRole = "student" }: { initialRole?: stri
       if (role === "teacher" || role === "staff") extraData.phone = phone.trim();
 
       const finalId = await signup(id.trim(), password, role, displayName.trim(), extraData);
+      if (profilePhoto) {
+        const photoRef = ref(storage, `${role === "student" ? "students" : "staff"}/${finalId}/profile-photo`);
+        await uploadBytes(photoRef, profilePhoto, { contentType: profilePhoto.type });
+        const photoUrl = await getDownloadURL(photoRef);
+        const profileCollection = role === "student" ? "students" : role === "staff" ? "staff" : role === "teacher" ? "teachers" : "parents";
+        await updateDoc(doc(db, profileCollection, finalId), { photoUrl, profilePhotoUrl: photoUrl });
+        const userSnapshot = await getDocs(query(collection(db, "users"), where("id", "==", finalId)));
+        if (!userSnapshot.empty) await updateDoc(userSnapshot.docs[0].ref, { photoUrl, profilePhotoUrl: photoUrl });
+      }
       setCreatedId(finalId);
       setMessage(`${role} account created successfully.`);
 
@@ -135,6 +153,7 @@ export default function Signup({ initialRole = "student" }: { initialRole?: stri
       setSelectedStream("");
       setSelectedSubject("");
       setSelectedDepartment("");
+      setProfilePhoto(null);
       setDateOfBirth("");
       setBirthPlace("");
     } catch (err: any) {
@@ -152,8 +171,8 @@ export default function Signup({ initialRole = "student" }: { initialRole?: stri
     try {
       for (const row of rows) {
         const [name, passwordValue, studentId, dob, place] = row.split(",").map((value) => value.trim());
-        if (!name || !passwordValue || passwordValue.length < 6) throw new Error("Each row requires name and a password of at least 6 characters.");
-        await signup(studentId || "", passwordValue, "student", name, { classId: selectedClass, stream: selectedStream, departmentId: selectedDepartment, dateOfBirth: dob || "", birthPlace: place || "" });
+        if (!name) throw new Error("Each row requires a student name.");
+        await signup(studentId || "", passwordValue || "Welcome123", "student", name, { classId: selectedClass, stream: selectedStream, departmentId: selectedDepartment, dateOfBirth: dob || "", birthPlace: place || "" });
         created += 1;
       }
       setBulkRows(""); setBulkMessage(`${created} student account${created === 1 ? "" : "s"} created successfully.`);
@@ -179,12 +198,14 @@ export default function Signup({ initialRole = "student" }: { initialRole?: stri
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="grid gap-4 md:grid-cols-2">
+        <form onSubmit={handleSubmit} autoComplete="off" className="grid gap-4 md:grid-cols-2">
           {/* ID */}
           <div>
             <label className="block text-sm font-medium text-dark mb-1">User ID</label>
             <input
               type="text"
+              autoComplete="off"
+              name="new-account-user-id"
               value={id}
               onChange={(e) => setId(e.target.value)}
               className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-blue-100"
@@ -197,6 +218,8 @@ export default function Signup({ initialRole = "student" }: { initialRole?: stri
             <label className="block text-sm font-medium text-dark mb-1">Full Name</label>
             <input
               type="text"
+              autoComplete="name"
+              name="new-account-display-name"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               required
@@ -211,6 +234,8 @@ export default function Signup({ initialRole = "student" }: { initialRole?: stri
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                name="new-account-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -227,6 +252,12 @@ export default function Signup({ initialRole = "student" }: { initialRole?: stri
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
+          </div>
+
+          <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
+            <label className="block text-sm font-medium text-dark">Profile picture <span className="font-normal text-slate-500">(optional)</span></label>
+            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setProfilePhoto(e.target.files?.[0] || null)} className="mt-2 block w-full text-sm" />
+            <p className="mt-1 text-xs text-slate-500">JPG, PNG, or WEBP up to 2 MB. It is saved after the account is created.</p>
           </div>
 
           {(role === "teacher" || role === "staff") && <div>
@@ -344,7 +375,8 @@ export default function Signup({ initialRole = "student" }: { initialRole?: stri
           {role === "student" && (currentRole === "admin" || currentRole === "superadmin") && <div className="create-student-import rounded-xl border-[3px] border-teal-600 bg-sky-50 p-4 md:col-span-2">
             <h2 className="font-semibold text-slate-900">Bulk student import</h2>
             <p className="mt-1 text-xs leading-5 text-slate-600">One student per line: Name, temporary password, student ID, date of birth (YYYY-MM-DD), birth place. The selected class, stream, and department above are applied to every row.</p>
-            <textarea value={bulkRows} onChange={(e) => setBulkRows(e.target.value)} rows={4} placeholder="Ama Mensah, welcome1, STU001, 2016-04-12, Kumasi" className="mt-3 w-full rounded-md border border-blue-200 bg-white px-3 py-2 text-sm" />
+            <textarea value={bulkRows} onChange={(e) => setBulkRows(e.target.value)} rows={4} placeholder="Ama Mensah\nKojo Mensah\nAbena Owusu" className="mt-3 w-full rounded-md border border-blue-200 bg-white px-3 py-2 text-sm" />
+            <p className="mt-2 text-xs text-slate-500">One name per line. IDs are autogenerated and every imported student receives the temporary password <strong>Welcome123</strong>.</p>
             {bulkMessage && <p className="mt-2 text-xs font-semibold text-primary">{bulkMessage}</p>}
             <button type="button" onClick={() => void importStudents()} disabled={loading} className="mt-3 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{loading ? "Importing..." : "Import students"}</button>
           </div>}

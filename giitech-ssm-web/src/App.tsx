@@ -108,6 +108,8 @@ import CreateSchoolPage from "./pages/SuperAdmin/CreateSchoolPage";
 import SchoolManagementPage from "./pages/SuperAdmin/SchoolManagementPage";
 import SchoolBrandingPage from "./pages/Admin/SchoolBrandingPage";
 import AppLoadingScreen from "./components/AppLoadingScreen";
+import PublicHome from "./pages/PublicHome";
+import Seo from "./components/Seo";
 
 function LoadingScreen() {
   return <AppLoadingScreen />;
@@ -154,8 +156,9 @@ export default function App() {
     <AuthProvider>
       <Router>
         <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/login" element={<><Seo title="Sign in | ASTEM-SSM" description="Secure sign in for ASTEM-SSM school management." path="/login" /><Login /></>} />
+          <Route path="/" element={<PublicHome />} />
+          <Route path="/reset-password" element={<><Seo title="Reset password | ASTEM-SSM" description="Reset your ASTEM-SSM account password." path="/reset-password" /><ResetPasswordPage /></>} />
           <Route path="/signup" element={<div className="relative"><Link to="/login" className="fixed left-5 top-5 z-10 rounded-xl bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow">Back to login</Link><SignupPage /></div>} />
 
           <Route
@@ -182,7 +185,8 @@ export default function App() {
               <Route path="superadmin/ai-governance" element={<AiGovernancePage />} />
             </Route>
             <Route element={<RoleProtectedRoute allowedRoles={["admin", "superadmin"]} />}>
-              <Route path="admin/create-student" element={<Signup key="admin-create-student" />} />
+              <Route path="admin/create-user" element={<Signup key="admin-create-user" />} />
+              <Route path="admin/create-student" element={<Signup key="admin-create-student" initialRole="student" />} />
               <Route path="admin/school-branding" element={<SchoolBrandingPage />} />
             </Route>
 
@@ -196,6 +200,7 @@ export default function App() {
               <Route path="staff" element={<StaffDashboard />} />
               <Route path="staff/attendance" element={<StaffAttendancePage />} />
               <Route path="staff/messages" element={<TeacherMessagesPage />} />
+              <Route path="staff/library" element={<LibraryRecordsPage />} />
               <Route path="staff/finance" element={<StaffFinanceSelfServicePage />} />
               <Route path="staff/attendance-capture" element={<StaffAttendanceDayGate><StaffAttendancePage /></StaffAttendanceDayGate>} />
               <Route path="staff/payslips" element={<StaffPayslipsPage />} />
@@ -250,6 +255,9 @@ export default function App() {
               <Route path="admin/fees" element={<FeesPage />} />
               <Route path="admin/finance" element={<FinanceLedgerPage />} />
               <Route path="admin/library" element={<LibraryPage />} />
+              <Route path="admin/library/add" element={<LibraryPage />} />
+              <Route path="admin/library/issue" element={<LibraryPage />} />
+              <Route path="admin/library/activity" element={<LibraryPage />} />
               <Route path="admin/staff-finance" element={<StaffFinancePage />} />
               <Route path="admin/staff-loan-repayments" element={<StaffLoanRepaymentsPage />} />
               <Route path="admin/staff-finance-reports" element={<StaffFinanceReportPage />} />
@@ -284,6 +292,7 @@ export default function App() {
               <Route path="teacher/qr-attendance" element={<QrAttendancePage />} />
               <Route path="teacher/feedback" element={<TeacherFeedbackPage />} />
               <Route path="teacher/messages" element={<TeacherMessagesPage />} />
+              <Route path="teacher/library" element={<LibraryRecordsPage />} />
             </Route>
 
             <Route element={<RoleProtectedRoute allowedRoles={["student"]} />}>

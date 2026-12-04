@@ -59,6 +59,28 @@ service firebase.storage {
       allow delete: if isAdminStaff() && userProfile().tenantId == tenantId;
     }
 
+    // Profile photos are scoped to the same tenant as the corresponding
+    // directory record. Only tenant administrators may upload or replace them.
+    match /students/{studentId}/profile-photo {
+      allow read: if signedIn() &&
+        userProfile().tenantId == firestore.get(/databases/(default)/documents/students/$(studentId)).data.tenantId;
+      allow create, update: if isAdminStaff() &&
+        userProfile().tenantId == firestore.get(/databases/(default)/documents/students/$(studentId)).data.tenantId &&
+        request.resource.size < 2 * 1024 * 1024 && request.resource.contentType.matches("image/.*");
+      allow delete: if isAdminStaff() &&
+        userProfile().tenantId == firestore.get(/databases/(default)/documents/students/$(studentId)).data.tenantId;
+    }
+
+    match /staff/{staffId}/profile-photo {
+      allow read: if signedIn() &&
+        userProfile().tenantId == firestore.get(/databases/(default)/documents/staff/$(staffId)).data.tenantId;
+      allow create, update: if isAdminStaff() &&
+        userProfile().tenantId == firestore.get(/databases/(default)/documents/staff/$(staffId)).data.tenantId &&
+        request.resource.size < 2 * 1024 * 1024 && request.resource.contentType.matches("image/.*");
+      allow delete: if isAdminStaff() &&
+        userProfile().tenantId == firestore.get(/databases/(default)/documents/staff/$(staffId)).data.tenantId;
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

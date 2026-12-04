@@ -226,7 +226,7 @@ export default function TeacherAttendancePage() {
 
       {/* Marking UI */}
       {marking && (
-        <div className="rounded-xl border-[3px] border-emerald-600 bg-white p-4 shadow-none">
+        <div className="teacher-attendance-marking rounded-xl border-[3px] border-emerald-600 bg-white p-4 shadow-none">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-lg font-semibold">
               Mark Attendance for {selectedClass}

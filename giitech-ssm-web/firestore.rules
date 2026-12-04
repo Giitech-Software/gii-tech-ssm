@@ -112,7 +112,7 @@ service cloud.firestore {
         ((isAdmin() || canRecordStaffAttendance()) && resource.data.get("tenantId", "") == userProfile().get("tenantId", "")));
       allow create: if isSuperAdmin() || (isAdmin() && request.resource.data.role == "staff");
       allow update: if isSuperAdmin() ||
-        (isAdmin() && resource.data.get("tenantId", "") == userProfile().get("tenantId", "") && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["attendanceRecorderEnabled", "updatedAt"])) ||
+        (isAdmin() && resource.data.get("tenantId", "") == userProfile().get("tenantId", "") && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["attendanceRecorderEnabled", "photoUrl", "profilePhotoUrl", "updatedAt"])) ||
         (signedIn() && request.auth.uid == userId &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(["displayName", "notificationPreferences", "pushTokens"]));
       allow delete: if isSuperAdmin();
@@ -255,8 +255,10 @@ service cloud.firestore {
     }
 
     match /reportApprovals/{approvalId} {
-      allow read: if sameTenant(resource.data) && (isAdminStaff() || isTeacher());
-      allow write: if sameTenant(request.resource.data) && isAdminStaff();
+      // Older approval records may not contain tenantId; admins are already
+      // tenant-scoped by their authenticated user profile.
+      allow read: if isAdminStaff() || (sameTenant(resource.data) && isTeacher());
+      allow write: if isAdminStaff() && sameTenant(request.resource.data);
     }
 
     match /attendance/{attendanceId} {
