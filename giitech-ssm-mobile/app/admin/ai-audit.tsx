@@ -68,7 +68,7 @@ export default function AdminAiAuditPage() {
           const suggestion = item.aiSuggestion!;
           const status = suggestion.status || "pending";
           return (
-            <View key={item.id} className="rounded-2xl border-2 border-violet-200 bg-white p-5 shadow-sm">
+            <View key={item.id} className="rounded-2xl border-[3px] border-violet-600 bg-white p-5 shadow-sm">
               <Text className="font-bold text-slate-900">
                 {item.assignmentName || "Assessment"}
               </Text>
@@ -91,7 +91,7 @@ export default function AdminAiAuditPage() {
           );
         })}
         {!items.length && !error && (
-          <Text className="rounded-2xl border-2 border-violet-200 bg-violet-50 p-6 text-center text-violet-800">
+          <Text className="rounded-2xl border-[3px] border-violet-600 bg-violet-50 p-6 text-center text-violet-800">
             No AI audit records found.
           </Text>
         )}

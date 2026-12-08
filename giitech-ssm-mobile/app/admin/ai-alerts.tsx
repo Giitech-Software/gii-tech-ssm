@@ -41,7 +41,7 @@ export default function AdminAiAlertsPage() {
         {items.map((item) => (
           <View
             key={item.id}
-            className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-5 shadow-sm"
+            className="rounded-2xl border-[3px] border-amber-600 bg-amber-50 p-5 shadow-sm"
           >
             <Text className="font-bold text-amber-900">
               {item.month || item.id} budget warning
@@ -56,7 +56,7 @@ export default function AdminAiAlertsPage() {
           </View>
         ))}
         {!items.length && !error && (
-          <Text className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-6 text-center text-amber-800">
+          <Text className="rounded-2xl border-[3px] border-amber-600 bg-amber-50 p-6 text-center text-amber-800">
             No budget alerts recorded.
           </Text>
         )}

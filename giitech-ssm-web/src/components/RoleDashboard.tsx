@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { AlertTriangle, ArrowRight, Bell, BookOpen, CalendarCheck, ClipboardCheck, GraduationCap, MessageCircle, RefreshCw, Sparkles, Users, X } from "lucide-react";
+import { ArrowRight, Bell, BookOpen, CalendarCheck, ClipboardCheck, GraduationCap, MessageCircle, RefreshCw, Sparkles, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import {
@@ -8,6 +8,7 @@ import {
   fetchTeacherDashboard,
   type RoleDashboardData,
 } from "../services/RoleDashboardService";
+import DashboardAlert from "./DashboardAlert";
 
 interface RoleDashboardProps {
   role: "teacher" | "student" | "parent";
@@ -50,7 +51,7 @@ export default function RoleDashboard({ role }: RoleDashboardProps) {
   const [error, setError] = useState("");
   const [activeBanner, setActiveBanner] = useState(0);
   const [showStaticBanner, setShowStaticBanner] = useState(true);
-  const [dismissedAlertId, setDismissedAlertId] = useState<string | null>(null);
+  const [alertIndex, setAlertIndex] = useState(0);
   const banners = roleBanners[role];
 
   useEffect(() => {
@@ -91,10 +92,11 @@ export default function RoleDashboard({ role }: RoleDashboardProps) {
 
   if (!data && loading) return <div className="surface flex min-h-64 items-center justify-center text-sm text-slate-500"><RefreshCw className="mr-2 animate-spin text-accent1" size={17} />Loading dashboard...</div>;
   if (!data) return <p className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">{error}</p>;
-  const emergencyAlert = data.notifications.find((item) => item.category === "alert" && item.id !== dismissedAlertId);
+  const emergencyAlerts = data.notifications.filter((item) => item.category === "alert");
+  const emergencyAlert = emergencyAlerts[alertIndex];
 
   return (
-    <div className="space-y-6">
+    <div className="relative space-y-6">
       <header className={`dashboard-carousel relative overflow-hidden rounded-2xl shadow-xl bg-gradient-to-br ${showStaticBanner ? "from-slate-950 via-blue-900 to-sky-500" : banners[activeBanner].color}`}>
         <div className="dashboard-carousel-slide dashboard-carousel-role-slide" key={`${showStaticBanner}-${activeBanner}`}>
           <div className="dashboard-carousel-orb dashboard-carousel-orb-one" aria-hidden="true" />
@@ -111,7 +113,7 @@ export default function RoleDashboard({ role }: RoleDashboardProps) {
         </div>
         <button type="button" title="Refresh dashboard" aria-label="Refresh dashboard" disabled={loading} onClick={() => void load()} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/30 bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-60"><RefreshCw className={loading ? "animate-spin" : ""} size={16} /></button>
       </header>
-      {emergencyAlert && <div className="flex items-start gap-3 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-950 shadow-sm"><AlertTriangle className="dashboard-emergency-alert-icon mt-0.5 shrink-0 text-red-600" size={22} aria-hidden="true" /><span className="min-w-0 flex-1"><span className="block text-xs font-black uppercase tracking-[0.16em] text-red-700">Emergency alert</span><span className="mt-1 block text-base font-bold">{emergencyAlert.title}</span><span className="mt-1 block text-sm text-red-900">{emergencyAlert.message}</span></span><button type="button" title="Dismiss alert" aria-label="Dismiss alert" onClick={() => setDismissedAlertId(emergencyAlert.id)} className="ml-auto shrink-0 rounded-full p-1 text-red-600 transition hover:bg-red-200 hover:text-red-900"><X size={19} /></button></div>}
+      {emergencyAlert && <DashboardAlert alert={emergencyAlert} onDismiss={() => setAlertIndex((current) => current + 1)} />}
       {error && <p className="border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{error}</p>}
       <section className={`role-dashboard-metrics role-dashboard-metrics-${role} grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5`}>
         {data.metrics.map((metric, index) => { const Icon = metricIcons[index % metricIcons.length]; return <div key={metric.label} style={{ borderLeftColor: metricBorders[index % metricBorders.length] }} className="surface surface-hover min-w-0 rounded-l-xl border border-l-4 border-slate-200 bg-white p-4 sm:p-5"><div className="role-dashboard-metric-content flex items-start gap-3"><span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${metricTones[index % metricTones.length]}`}><Icon size={19} /></span><p className="pt-1 text-xs font-bold uppercase leading-5 tracking-[0.12em] text-slate-500">{metric.label}</p></div><p className="mt-4 text-2xl font-black tracking-tight text-dark">{metric.value}</p><p className="mt-1 text-xs leading-5 text-slate-500">{metric.detail}</p></div>; })}
@@ -129,7 +131,7 @@ export default function RoleDashboard({ role }: RoleDashboardProps) {
             <div><h2 className="text-base font-semibold text-slate-950">Notifications</h2><p className="mb-3 text-sm text-slate-500">Active workflow alerts and school notices.</p></div>
             <Link to="/notifications" title="Open notifications" className="text-slate-500 hover:text-slate-900"><Bell size={18} /></Link>
           </div>
-          <div className="teacher-dashboard-notifications divide-y divide-violet-100 overflow-hidden rounded-xl border-[3px] border-violet-600 bg-white shadow-sm">
+          <div className="teacher-dashboard-notifications divide-y divide-blue-100 overflow-hidden rounded-xl border-[3px] border-blue-600 bg-white shadow-sm">
             {data.notifications.slice(0, 4).map((item) => <Link key={item.id} to={item.route || "/notifications"} className="block p-4 hover:bg-slate-50"><p className="text-sm font-medium text-slate-950">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.message}</p></Link>)}
             {!data.notifications.length && <p className="p-4 text-sm text-slate-500">No active notifications.</p>}
           </div>

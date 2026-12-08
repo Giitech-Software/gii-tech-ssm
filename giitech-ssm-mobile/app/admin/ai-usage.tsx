@@ -65,7 +65,7 @@ export default function AdminAiUsagePage() {
         {rows.map((row) => (
           <View
             key={row.id}
-            className="rounded-2xl border-2 border-violet-200 bg-white p-5 shadow-sm"
+            className="rounded-2xl border-[3px] border-violet-600 bg-white p-5 shadow-sm"
           >
             <Text className="text-lg font-bold text-slate-900">{row.id}</Text>
             <Text className="mt-2 text-sm text-slate-600">
@@ -81,7 +81,7 @@ export default function AdminAiUsagePage() {
           </View>
         ))}
         {!rows.length && !error && (
-          <Text className="rounded-2xl border-2 border-violet-200 bg-violet-50 p-6 text-center text-violet-800">
+          <Text className="rounded-2xl border-[3px] border-violet-600 bg-violet-50 p-6 text-center text-violet-800">
             No AI usage recorded yet.
           </Text>
         )}

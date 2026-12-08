@@ -105,7 +105,7 @@ export async function fetchNotificationsForUser({
       } as WorkflowNotification;
       const alreadyRead = notification.read === true || (Array.isArray(notification.readBy) && notification.readBy.includes(userId));
       const persistentAlert = notification.category === "alert";
-      const linkedAnnouncementExists = !notification.sourceAnnouncementId || announcementIds.size === 0 || announcementIds.has(String(notification.sourceAnnouncementId));
+      const linkedAnnouncementExists = !notification.sourceAnnouncementId || notification.recipientUserId === userId || announcementIds.size === 0 || announcementIds.has(String(notification.sourceAnnouncementId));
       if (notification.active !== false && (!unreadOnly || (persistentAlert || (!alreadyRead && !locallyRead.has(notification.id)))) && linkedAnnouncementExists) {
         notifications.set(notification.id, notification);
       }

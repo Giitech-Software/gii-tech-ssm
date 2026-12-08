@@ -154,7 +154,7 @@ const SharedLayout = () => {
     const records = new Map<string, Record<string, unknown>>();
     const updateCount = () => setNotificationUnreadCount([...records.values()].filter((notification) => {
       const readBy = Array.isArray(notification.readBy) ? notification.readBy.map(normalizeEmail) : [];
-      const linkedAnnouncementExists = !notification.sourceAnnouncementId || liveAnnouncementIds.has(String(notification.sourceAnnouncementId));
+      const linkedAnnouncementExists = !notification.sourceAnnouncementId || notification.recipientUserId === user.uid || liveAnnouncementIds.has(String(notification.sourceAnnouncementId));
       return linkedAnnouncementExists && notification.active !== false && notification.read !== true && !readBy.includes(normalizeEmail(user.email)) && !localReadNotificationIds.has(String(notification.id || ""));
     }).length);
     const unsubscribers = notificationQueries.map((notificationsQuery) => onSnapshot(
@@ -223,6 +223,7 @@ const SharedLayout = () => {
     { to: "/admin/promotions", label: "Student Promotion", icon: <ArrowUpRight size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/term-comments", label: "Learner Progress", icon: <FileText size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/assessments", label: "Assessment Setup", icon: <ClipboardCheck size={18} />, roles: ["superadmin", "admin"] },
+    { to: "/admin/class-subjects", label: "Subjects per Department/Class", icon: <BookOpen size={18} />, roles: ["superadmin", "admin"] },
     { to: "/teacher/assignments", label: "Classwork and Homework", icon: <ClipboardList size={18} />, roles: ["superadmin", "admin"] },
     { to: "/teacher/assessment-summary", label: "Tests and Assessment Summary", icon: <BarChart3 size={18} />, roles: ["superadmin", "admin"] },
     { to: "/teacher/exam-grades", label: "Exam/Test Score Entry", icon: <ClipboardCheck size={18} />, roles: ["superadmin", "admin"] },
@@ -359,7 +360,7 @@ const SharedLayout = () => {
         {role === "admin" || role === "superadmin" ? <>
           {renderAdminGroup("people", "People & identity", <Users size={18} />, visibleItems.filter(item => ["Students", "Create Student", "Staff", "Create Staff", "Signup Requests", "User Management", "Create User", "Family Links", "Graduated / Archive", "Graduation Archive"].includes(item.label)))}
           {role === "superadmin" && renderAdminGroup("platform", "Platform administration", <Building size={18} />, visibleItems.filter(item => ["Create School", "School Management"].includes(item.label)))}
-          {renderAdminGroup("setup", "School setup", <GraduationCap size={18} />, visibleItems.filter(item => ["Departments", "School branding", "Academic Years and Terms", "Classes", "Streams", "Grading Configuration", "Assessment Setup"].includes(item.label)))}
+          {renderAdminGroup("setup", "School setup", <GraduationCap size={18} />, visibleItems.filter(item => ["Departments", "School branding", "Academic Years and Terms", "Classes", "Streams", "Grading Configuration", "Assessment Setup", "Subjects per Department/Class"].includes(item.label)))}
           {renderAdminGroup("communications", "Communications", <Megaphone size={18} />, visibleItems.filter(item => ["Notices & announcements", "Bulk SMS / WhatsApp", "Messaging Configuration", "Activity Logs"].includes(item.label)))}
           {renderAdminGroup("learning", "Teaching & learning", <BookOpen size={18} />, visibleItems.filter(item => ["Student Promotion", "Learner Progress", "Classwork and Homework", "Tests and Assessment Summary", "Exam/Test Score Entry", "Learner Gradebook", "Student Submissions", "Assignment Grades", "Report Publishing"].includes(item.label)))}
           {renderAdminGroup("reports", "Reports & insights", <BarChart3 size={18} />, visibleItems.filter(item => ["Reports", "Institutional Analytics", "Student Rankings", "Staff Finance Reports", "SSNIT Contribution Report", "SSNIT Remittance Tracking"].includes(item.label)))}
@@ -451,7 +452,7 @@ const SharedLayout = () => {
           {sidebar}
         </aside>
 
-        <main className="min-w-0 flex-1 overflow-auto bg-[#eef3f8] p-4 sm:p-6 lg:p-8">
+        <main className={`app-main min-w-0 flex-1 overflow-auto bg-[#eef3f8] p-4 sm:p-6 lg:p-8 ${desktopCollapsed ? "app-main-expanded" : ""}`}>
           <Outlet />
           <footer className="global-app-footer mt-8">
             <p className="global-app-footer-school">{tenantName || "School workspace"} <span aria-hidden="true">·</span> All rights reserved.</p>

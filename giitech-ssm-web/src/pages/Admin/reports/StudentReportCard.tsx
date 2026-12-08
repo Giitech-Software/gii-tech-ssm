@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import { Download, Mail, MessageCircle, Printer } from "lucide-react";
 import { fetchStudents } from "../../../services/StudentService";
 import { fetchReportCardData } from "../../../services/ReportCardService";
-import { fetchAcademicOptions } from "../../../services/DirectoryService";
+import { fetchAcademicOptions, matchesAcademicOption } from "../../../services/DirectoryService";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
@@ -31,7 +31,10 @@ const StudentReportCard: React.FC = () => {
   const [studentLoadError, setStudentLoadError] = useState("");
   const [reportScope, setReportScope] = useState<"individual" | "class" | "department">("individual");
   const [scopeId, setScopeId] = useState("");
-  const [academicOptions, setAcademicOptions] = useState<{ classes: any[]; departments: any[] }>({ classes: [], departments: [] });
+  const [academicOptions, setAcademicOptions] = useState<{ classes: any[]; departments: any[]; streams: any[] }>({ classes: [], departments: [], streams: [] });
+  const [filterDepartment, setFilterDepartment] = useState("");
+  const [filterClass, setFilterClass] = useState("");
+  const [filterStream, setFilterStream] = useState("");
 
   useEffect(() => {
     const load = async () => {
@@ -49,9 +52,13 @@ const StudentReportCard: React.FC = () => {
 
   const scopedStudents = students.filter((student) => {
     if (reportScope === "individual") return student.studentId === selectedStudent || student.id === selectedStudent;
-    if (reportScope === "class") return String(student.classId || "") === scopeId;
-    return String(student.departmentId || student.department || "") === scopeId;
+    if (reportScope === "class") return matchesAcademicOption(student.classId || student.class || student.className, scopeId, academicOptions.classes);
+    return matchesAcademicOption(student.departmentId || student.department, scopeId, academicOptions.departments);
   }).filter((student) => student.status !== "archived");
+  const filteredLearners = students.filter((student) => student.status !== "archived")
+    .filter((student) => matchesAcademicOption(student.departmentId || student.department, filterDepartment, academicOptions.departments))
+    .filter((student) => matchesAcademicOption(student.classId || student.class || student.className, filterClass, academicOptions.classes))
+    .filter((student) => matchesAcademicOption(student.streamId || student.stream || student.streamName, filterStream, academicOptions.streams));
 
   const generateBatchPDF = async () => {
     if (reportScope === "individual") return generatePDF();
@@ -63,10 +70,10 @@ const StudentReportCard: React.FC = () => {
       const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       reports.forEach((data, index) => {
         if (index) doc.addPage();
-        doc.setFontSize(16); doc.text(data.schoolName || "School", 14, 18); doc.text("Student Report Card", 14, 26);
-        doc.setFontSize(9); doc.text([data.schoolAddress, data.schoolPhone, data.schoolContactEmail, data.schoolCode].filter(Boolean).join(" · "), 14, 32);
+        doc.setFillColor(11, 59, 158); doc.rect(0, 0, 210, 31, "F"); doc.setFillColor(245, 180, 0); doc.rect(0, 31, 210, 3, "F"); if (data.schoolLogoUrl) { try { doc.addImage(data.schoolLogoUrl, "PNG", 14, 4, 24, 24); } catch { /* keep batch PDF generation available */ } } doc.setTextColor(255, 255, 255); doc.setFontSize(16); doc.setFont("helvetica", "bold"); doc.text(data.schoolName || "School", 42, 18); doc.setFontSize(14); doc.text("Student Report Card", 42, 27); doc.setTextColor(16, 42, 114);
+        doc.setFontSize(9); doc.text([data.schoolAddress, data.schoolPhone, data.schoolContactEmail, data.schoolCode].filter(Boolean).join(" · "), 42, 41);
         doc.setFontSize(11); doc.text(`Name: ${data.studentName || "N/A"}`, 14, 42); doc.text(`Student ID: ${data.studentId || "N/A"}`, 14, 49); doc.text(`Class: ${data.className || "N/A"}`, 14, 56); doc.text(`${data.termName || term} · ${data.academicYear || academicYear}`, 14, 63);
-        autoTable(doc, { startY: 70, margin: { left: 14, right: 14 }, styles: { fontSize: 8, cellPadding: 2 }, headStyles: { fillColor: [30, 58, 138], textColor: 255 }, head: [["Subject", "Class", "Exam", "Final", "Grade", "Remark"]], body: (data.subjects || []).map((s: any) => [s.name || "-", s.classScore ?? "-", s.examScore ?? s.mark ?? "-", s.finalScore ?? s.mark ?? "-", s.grade || "-", s.remark || "-"]) });
+        autoTable(doc, { startY: 75, margin: { left: 14, right: 14 }, styles: { fontSize: 8, cellPadding: 2 }, headStyles: { fillColor: [30, 58, 138], textColor: 255 }, head: [["Subject", "Class", "Exam", "Final", "Grade", "Remark"]], body: (data.subjects || []).map((s: any) => [s.name || "-", s.classScore ?? "-", s.examScore ?? s.mark ?? "-", s.finalScore ?? s.mark ?? "-", s.grade || "-", s.remark || "-"]) });
         const y = ((doc as any).lastAutoTable?.finalY || 70) + 9; doc.text(`Average: ${(data.average ?? 0).toFixed(2)}%`, 14, y); doc.text(`Total marks: ${totalMarks(data)}`, 14, y + 7); doc.text(`Attendance: ${data.attendance?.present ?? 0}/${data.attendance?.total ?? 0}`, 14, y + 14);
       });
       doc.save(`${scopeId}-ReportCards-${academicYear}-${term || "all-terms"}.pdf`);
@@ -80,12 +87,15 @@ const StudentReportCard: React.FC = () => {
     try {
       const reports = (await Promise.all(scopedStudents.map((student) => fetchReportCardData(student.studentId || student.id, { academicYear, term })))).filter(Boolean) as any[];
       const printWindow = window.open("", "_blank"); if (!printWindow) return alert("Popup blocked. Please allow popups for this site.");
-      printWindow.document.write(`<html><head><title>Batch report cards</title><style>@page{size:A4 portrait;margin:12mm}body{font-family:Arial;color:#333}section{page-break-after:always}h1{margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #ccc;padding:6px;text-align:left}th{background:#eef2ff}.meta{color:#475569;font-size:12px}</style></head><body>${reports.map((data) => `<section><h1>${data.schoolName || "School"}</h1><h2>Student Report Card</h2><p class="meta">${[data.schoolAddress, data.schoolPhone, data.schoolContactEmail, data.schoolCode].filter(Boolean).join(" · ")}</p><p><strong>${data.studentName || "N/A"}</strong> · Student ID: ${data.studentId || "N/A"} · Class: ${data.className || "N/A"}</p><p>${data.termName || term} · ${data.academicYear || academicYear}</p><table><thead><tr><th>Subject</th><th>Class</th><th>Exam</th><th>Final</th><th>Grade</th><th>Remark</th></tr></thead><tbody>${(data.subjects || []).map((s: any) => `<tr><td>${s.name || "-"}</td><td>${s.classScore ?? "-"}</td><td>${s.examScore ?? s.mark ?? "-"}</td><td>${s.finalScore ?? s.mark ?? "-"}</td><td>${s.grade || "-"}</td><td>${s.remark || "-"}</td></tr>`).join("")}</tbody></table><p><strong>Average:</strong> ${(data.average ?? 0).toFixed(2)}% &nbsp; <strong>Total marks:</strong> ${totalMarks(data)} &nbsp; <strong>Attendance:</strong> ${data.attendance?.present ?? 0}/${data.attendance?.total ?? 0}</p></section>`).join("")}</body></html>`); printWindow.document.close(); printWindow.print();
+      printWindow.document.write(`<html><head><title>Batch report cards</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#102a72;background:#fff}section{page-break-after:always;min-height:277mm}.brand{display:flex;align-items:center;gap:14px;padding:12px 14px;border:3px solid #0b3b9e;border-top-width:9px;border-bottom:6px solid #f5b400;border-radius:14px;background:linear-gradient(135deg,#e0f2fe,#fff 55%,#fff7d6)}.brand-logo{width:68px;height:68px;object-fit:contain;flex:0 0 68px}.brand-copy{flex:1}.brand-copy h1{margin:0;color:#0b3b9e;font-size:24px}.brand-copy p{margin:0 0 3px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.brand-copy small{display:block;margin-top:5px;color:#475569;font-size:10px}.student-photo,.student-photo-placeholder{width:72px;height:72px;min-width:72px;max-width:72px;min-height:72px;max-height:72px;object-fit:cover;border:3px solid #0b3b9e;border-radius:10px}.student-photo-placeholder{display:flex;align-items:center;justify-content:center;border-style:dashed;font-size:9px;font-weight:700;text-align:center;text-transform:uppercase;color:#16439c}.meta-band{margin-top:10px;padding:9px 12px;border:2px solid #168df5;border-radius:10px;background:#e5f4ff;font-size:12px;font-weight:700}.meta-band span{margin-right:12px}table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;margin-top:14px;border:2px solid #0b3b9e;border-radius:10px}th,td{border-right:1px solid #b5d9f7;border-bottom:1px solid #b5d9f7;padding:6px;text-align:left;font-size:10px}th{background:#0b3b9e;color:#fff;font-size:11px;text-transform:uppercase}th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}.metrics{display:flex;gap:8px;margin-top:12px}.metric{flex:1;padding:8px;border:2px solid #168df5;border-radius:10px;background:#e5f4ff;text-align:center}.metric:nth-child(2){border-color:#f5b400;background:#fff7d6}.metric:nth-child(3){border-color:#12a979;background:#e7fff5}.metric:nth-child(4){border-color:#ef4444;background:#fff1f2}.metric strong{display:block;font-size:9px;text-transform:uppercase}.metric span{display:block;margin-top:3px;font-size:15px;font-weight:700}.progress{margin-top:12px;padding:9px 12px;border:2px solid #168df5;border-radius:10px;background:#f5fbff}.progress h3{margin:0 0 5px;font-size:15px}.progress p{margin:3px 0;font-size:10px}.remarks{margin-top:10px;font-size:11px}.signatures{display:flex;justify-content:flex-end;gap:54px;margin-top:30px}.signature{text-align:center;min-width:145px;border-top:2px solid #0b3b9e;padding-top:5px;font-weight:700;font-size:11px}.motto{margin-top:28px;padding:8px 12px;border-top:5px solid #0b3b9e;background:#0b3b9e;color:#fff;font-style:italic;font-size:14px}</style></head><body>${reports.map((data) => `<section><div class="brand">${data.schoolLogoUrl ? `<img class="brand-logo" src="${data.schoolLogoUrl}" alt="School logo" />` : `<div class="brand-logo"></div>`}<div class="brand-copy"><p>${data.schoolName || "School"}</p><h1>Student Report Card</h1><small>${educationLabel(data.educationLevel)} · ${data.termName || term} · ${data.academicYear || academicYear}<br/>${[data.schoolAddress, data.schoolPhone, data.schoolContactEmail, data.schoolCode].filter(Boolean).join(" · ")}</small></div>${data.studentPhotoUrl ? `<img class="student-photo" src="${data.studentPhotoUrl}" alt="Student photo" />` : `<div class="student-photo-placeholder">Student photo</div>`}</div><div class="meta-band"><span>Student: ${data.studentName || "N/A"}</span><span>ID: ${data.studentId || "N/A"}</span><span>Class: ${data.className || "N/A"}</span></div><table><thead><tr><th>Subject</th><th>Class</th><th>Exam</th><th>Final</th><th>Grade</th><th>Remark</th></tr></thead><tbody>${(data.subjects || []).map((s: any) => `<tr><td>${s.name || "-"}</td><td>${s.classScore ?? "-"}</td><td>${s.examScore ?? s.mark ?? "-"}</td><td>${s.finalScore ?? s.mark ?? "-"}</td><td>${s.grade || "-"}</td><td>${s.remark || "-"}</td></tr>`).join("")}</tbody></table><div class="metrics"><div class="metric"><strong>Average</strong><span>${(data.average ?? 0).toFixed(2)}%</span></div><div class="metric"><strong>Total marks</strong><span>${totalMarks(data)}</span></div><div class="metric"><strong>Attendance</strong><span>${data.attendance?.present ?? 0}/${data.attendance?.total ?? 0}</span></div><div class="metric"><strong>Class position</strong><span>${data.positions?.class ? `${data.positions.class.position}/${data.positions.class.total}` : "Not ranked"}</span></div></div><div class="progress"><h3>Learner progress handoff</h3><p><strong>Strengths:</strong> ${data.interest || "-"}</p><p><strong>Learning needs:</strong> ${data.learningNeeds || "-"}</p><p><strong>Intervention approach:</strong> ${data.interventionApproach || "-"}</p><p><strong>Next steps:</strong> ${data.nextSteps || "-"}</p></div><p class="remarks"><strong>Conduct:</strong> ${data.conduct || "-"} &nbsp; | &nbsp; <strong>Attendance remark:</strong> ${data.attendanceRemark || "-"}</p><div class="signatures"><div class="signature">Class Teacher</div><div class="signature">Head of School</div></div>${data.schoolMotto ? `<div class="motto">${data.schoolMotto}</div>` : ""}</section>`).join("")}</body></html>`); printWindow.document.close(); printWindow.print();
     } catch (error) { console.error("Error printing batch reports:", error); alert("Failed to print the selected reports."); } finally { setLoading(false); }
   };
 
-  // 🔹 Generate PDF
+  // ðŸ”¹ Generate PDF
   const generatePDF = async () => {
+    // Use the same HTML renderer as Print so Save as PDF preserves the preview design.
+    if (typeof window !== "undefined") return handlePrint();
+
     if (!selectedStudent) return alert("Please select a student first");
     setLoading(true);
     try {
@@ -98,27 +108,23 @@ const StudentReportCard: React.FC = () => {
       setReportData(data);
 
       const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-      doc.setFontSize(16);
-      doc.text("Student Report Card", 14, 20);
+      doc.setFillColor(11, 59, 158); doc.rect(0, 0, 210, 31, "F");
+      doc.setFillColor(245, 180, 0); doc.rect(0, 31, 210, 3, "F");
+      doc.setTextColor(255, 255, 255); doc.setFontSize(16); doc.setFont("helvetica", "bold"); if (data.schoolLogoUrl) { try { doc.addImage(data.schoolLogoUrl, "PNG", 14, 4, 24, 24); } catch { /* keep PDF generation available when a logo URL cannot be decoded */ } }
+      doc.setDrawColor(22, 141, 245); doc.setLineWidth(0.7); if (data.studentPhotoUrl) { try { doc.addImage(data.studentPhotoUrl, "JPEG", 172, 4, 24, 24); } catch { doc.rect(172, 4, 24, 24); } } else { doc.roundedRect(172, 4, 24, 24, 2, 2); doc.setFontSize(5); doc.setTextColor(22, 67, 148); doc.text("STUDENT PHOTO", 184, 17, { align: "center" }); }
+      doc.text(data.schoolName || "School", 42, 12); doc.setFontSize(15); doc.text("Student Report Card", 42, 23);
+      doc.setTextColor(16, 42, 114); doc.setFont("helvetica", "normal");
       doc.setFontSize(9);
-      doc.text([data.schoolAddress, data.schoolPhone, data.schoolContactEmail].filter(Boolean).join(" · ") || data.schoolCode || "", 14, 25);
+      doc.text([data.schoolAddress, data.schoolPhone, data.schoolContactEmail].filter(Boolean).join(" · ") || data.schoolCode || "", 42, 41);
+
+      doc.setFillColor(229, 244, 255); doc.setDrawColor(22, 141, 245); doc.roundedRect(14, 45, 182, 23, 3, 3, "FD");
 
       doc.setFontSize(12);
-      doc.text(`Name: ${data.studentName || "N/A"}`, 14, 30);
-      doc.text(`Student ID: ${data.studentId || "N/A"}`, 14, 38);
-      doc.text(`Class: ${data.className || "N/A"}`, 14, 46);
-      doc.text(`Stream: ${data.streamName || "N/A"}`, 14, 53);
-      doc.text(data.termName || "N/A", 14, 54);
-      doc.text(`Academic Year: ${data.academicYear || "N/A"}`, 14, 62);
-      doc.text(`Position: ${data.rank ? `${data.rank} of ${data.rankedStudents}` : "N/A"}`, 110, 30);
-      doc.text(`Total marks: ${totalMarks(data)}`, 110, 38);
-      doc.text(`Stream: ${data.positions?.stream ? `${data.positions.stream.position} of ${data.positions.stream.total}` : "N/A"}`, 110, 46);
-      if (isShsReport(data)) doc.text(`Department: ${data.positions?.department ? `${data.positions.department.position} of ${data.positions.department.total}` : "N/A"}`, 110, 54);
-      doc.text(`Education level: ${educationLabel(data.educationLevel)}`, 110, 62);
+      doc.text(`Name: ${data.studentName || "N/A"}`, 18, 53); doc.text(`Student ID: ${data.studentId || "N/A"}`, 18, 61); doc.text(`Class: ${data.className || "N/A"}`, 112, 53); doc.text(`Stream: ${data.streamName || "N/A"}`, 112, 61); doc.text(`${data.termName || "N/A"} · ${data.academicYear || "N/A"}`, 18, 67);
 
       if (Array.isArray(data.subjects) && data.subjects.length > 0) {
       autoTable(doc, {
-          startY: 71,
+          startY: 75,
           margin: { left: 14, right: 14 },
           tableWidth: "auto",
           styles: { fontSize: 8, cellPadding: 2.5, overflow: "linebreak" },
@@ -142,21 +148,16 @@ const StudentReportCard: React.FC = () => {
         ? (doc as any).lastAutoTable.finalY + 10
         : 70;
 
-      doc.text(`Average: ${(data.average ?? 0).toFixed(2)}%`, 14, yPos);
-      doc.text(`Total marks: ${totalMarks(data)}`, 14, yPos + 8);
-      doc.text(
-        `Attendance: ${data.attendance?.present ?? 0}/${
-          data.attendance?.total ?? 0
-        }`,
-        14,
-        yPos + 16
-      );
-      doc.text(`Interest: ${data.interests || "N/A"}`, 14, yPos + 24);
-      doc.text(`Conduct: ${data.conductRemark || "N/A"}`, 14, yPos + 32);
-      doc.text(`Attendance remark: ${data.attendanceRemark || "N/A"}`, 14, yPos + 40);
-      doc.text(`Next steps: ${data.nextSteps || "N/A"}`, 14, yPos + 48);
-      if (data.schoolSignatureUrl) { doc.addImage(data.schoolSignatureUrl, "PNG", 145, yPos + 28, 42, 18); }
-      doc.setFontSize(8); doc.line(14, yPos + 48, 82, yPos + 48); doc.text(data.classTeacherName || "Not assigned", 14, yPos + 54); doc.text("Class teacher", 14, yPos + 59); doc.line(118, yPos + 48, 187, yPos + 48); doc.text(data.schoolHeadName || "Authorized school official", 118, yPos + 54); doc.text(data.schoolHeadTitle || "Head of School", 118, yPos + 59);
+      doc.setFillColor(229, 244, 255); doc.setDrawColor(22, 141, 245); doc.roundedRect(14, yPos - 5, 43, 16, 2, 2, "FD"); doc.setFillColor(255, 247, 214); doc.setDrawColor(245, 180, 0); doc.roundedRect(60, yPos - 5, 43, 16, 2, 2, "FD"); doc.setFillColor(231, 255, 245); doc.setDrawColor(18, 169, 121); doc.roundedRect(106, yPos - 5, 43, 16, 2, 2, "FD"); doc.setFillColor(255, 241, 242); doc.setDrawColor(239, 68, 68); doc.roundedRect(152, yPos - 5, 44, 16, 2, 2, "FD"); doc.setTextColor(16, 42, 114); doc.setFontSize(7);
+      doc.text("AVERAGE", 17, yPos); doc.text(`${(data.average ?? 0).toFixed(2)}%`, 17, yPos + 7); doc.text("TOTAL MARKS", 63, yPos); doc.text(totalMarks(data), 63, yPos + 7); doc.text("ATTENDANCE", 109, yPos); doc.text(`${data.attendance?.present ?? 0}/${data.attendance?.total ?? 0}`, 109, yPos + 7); doc.text("CLASS POSITION", 155, yPos); doc.text(data.positions?.class ? `${data.positions.class.position}/${data.positions.class.total}` : "Not ranked", 155, yPos + 7);
+      doc.setFillColor(229, 244, 255); doc.setDrawColor(22, 141, 245); doc.roundedRect(14, yPos + 17, 182, 31, 2, 2, "FD"); doc.setTextColor(11, 59, 158); doc.setFontSize(9); doc.setFont("helvetica", "bold"); doc.text("LEARNER PROGRESS HANDOFF", 18, yPos + 24); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(16, 42, 114); doc.text(`Strengths: ${data.strengths || data.interests || "Not provided"}`, 18, yPos + 31); doc.text(`Learning needs: ${data.weaknesses || "Not provided"}`, 18, yPos + 37); doc.text(`Intervention: ${data.interventions || "Not provided"}`, 18, yPos + 43); doc.text(`Next steps: ${data.nextSteps || "Not provided"}`, 18, yPos + 49);
+      doc.text(`Conduct: ${data.conductRemark || "N/A"}`, 14, yPos + 58); doc.text(`Attendance remark: ${data.attendanceRemark || "N/A"}`, 14, yPos + 65);
+      if (data.schoolSignatureUrl) {
+        const signatureFormat = data.schoolSignatureContentType === "image/jpeg" || data.schoolSignatureContentType === "image/jpg" ? "JPEG" : "PNG";
+        doc.addImage(data.schoolSignatureUrl, signatureFormat, 145, yPos + 60, 42, 18);
+      }
+      doc.setFontSize(8); doc.line(14, yPos + 80, 82, yPos + 80); doc.text(data.classTeacherName || "Not assigned", 14, yPos + 86); doc.text("Class teacher", 14, yPos + 91); doc.line(118, yPos + 80, 187, yPos + 80); doc.text(data.schoolHeadName || "Authorized school official", 118, yPos + 86); doc.text(data.schoolHeadTitle || "Head of School", 118, yPos + 91);
+      if (data.schoolMotto) { doc.setFontSize(8); doc.setFont("helvetica", "italic"); doc.text(data.schoolMotto, doc.internal.pageSize.getWidth() / 2, doc.internal.pageSize.getHeight() - 12, { align: "center" }); doc.setFont("helvetica", "normal"); }
 
       doc.save(`${data.studentName || "student"}_ReportCard.pdf`);
     } catch (error) {
@@ -167,7 +168,7 @@ const StudentReportCard: React.FC = () => {
     }
   };
 
-  // 🔹 Print directly (HTML layout)
+  // ðŸ”¹ Print directly (HTML layout)
   const handlePrint = async () => {
     if (!selectedStudent) return alert("Please select a student first");
 
@@ -203,21 +204,21 @@ const StudentReportCard: React.FC = () => {
           <style>
             @page { size: A4 portrait; margin: 12mm; }
             * { box-sizing: border-box; }
-            body { font-family: Arial, sans-serif; width: 100%; margin: 0; color: #333; font-size: 11px; }
-            h1 { margin: 2px 0; } .brand { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 3px solid #2563eb; padding-bottom: 14px; margin-bottom: 20px; } .brand div { flex: 1; } .brand img { width: 72px; height: 72px; object-fit: contain; } .brand .student-photo { border-radius: 10px; object-fit: cover; } .brand p, .brand span, .brand small { margin: 0; color: #64748b; font-size: 12px; }
-            .meta { margin-bottom: 20px; }
+            body { font-family: Arial, sans-serif; width: 100%; margin: 0; color: #102a72; font-size: 11px; border-top: 8px solid #0b3b9e; }
+            h1 { margin: 2px 0; color: #0b3b9e; font-size: 25px; } .brand { display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 3px solid #0b3b9e; border-top: 10px solid #0b3b9e; border-bottom: 6px solid #f5b400; border-radius: 16px; background: linear-gradient(135deg,#e0f2fe 0%,#ffffff 52%,#fff7d6 100%); padding: 14px 18px; margin-bottom: 14px; } .brand > div { flex: 1; } .brand-logo { flex: 0 0 72px !important; } .brand img { width: 72px; height: 72px; object-fit: contain; } .brand .student-photo { width: 72px; height: 72px; min-width: 72px; max-width: 72px; aspect-ratio: 1 / 1; border-radius: 10px; object-fit: cover; border: 3px solid #0b3b9e; } .student-photo-placeholder { width: 72px; min-width: 72px; max-width: 72px; height: 72px; min-height: 72px; max-height: 72px; aspect-ratio: 1 / 1; flex: 0 0 72px; display: flex; align-items: center; justify-content: center; padding: 6px; border: 3px dashed #168df5; border-radius: 10px; background: #fff; color: #16439c; font-size: 9px; font-weight: 700; text-align: center; text-transform: uppercase; } .brand p, .brand span, .brand small { margin: 0; color: #16439c; font-size: 12px; } .brand p { font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+            .meta { margin-bottom: 16px; padding: 10px 14px; border: 2px solid #168df5; border-radius: 12px; background: #e5f4ff; color: #102a72; } .meta p { margin: 4px 0; }
             table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 16px; page-break-inside: auto; }
             thead { display: table-header-group; }
             tr { page-break-inside: avoid; page-break-after: auto; }
             th, td { border: 1px solid #ccc; padding: 6px; text-align: left; overflow-wrap: anywhere; }
             th:nth-child(1) { width: 24%; } th:nth-child(2), th:nth-child(3), th:nth-child(4) { width: 11%; } th:nth-child(5) { width: 10%; } th:nth-child(6) { width: 33%; }
-            th { background-color: #f3f3f3; }
-            .summary { font-size: 14px; }
-            .footer { text-align: center; margin-top: 30px; font-size: 12px; color: #555; }
+            .subject-table th, th { background-color: #0b3b9e; color: #fff; border-color: #168df5; text-transform: uppercase; letter-spacing: .03em; } .subject-table td, td { border-color: #9ccdf7; }
+            .metrics { display: flex; gap: 8px; margin: 14px 0; } .metric { flex: 1; padding: 8px; border: 2px solid #168df5; border-radius: 10px; background: #e5f4ff; } .metric:nth-child(2) { border-color: #f5b400; background: #fff7d6; } .metric:nth-child(3) { border-color: #12a979; background: #e7fff5; } .metric:nth-child(4) { border-color: #ef4444; background: #fff1f2; } .metric strong { display: block; font-size: 10px; text-transform: uppercase; } .metric span { display: block; margin-top: 3px; font-size: 16px; font-weight: 700; } .progress { margin-top: 14px; padding: 10px 12px; border: 2px solid #168df5; border-radius: 10px; background: #e5f4ff; } .progress h3 { margin: 0 0 6px; color: #0b3b9e; } .progress p { margin: 4px 0; } .summary { font-size: 12px; } .summary > p { display: inline-block; vertical-align: top; width: 23%; min-height: 38px; margin: 4px .7% 8px 0; padding: 8px; border: 2px solid #168df5; border-radius: 10px; background: #e5f4ff; } .summary > p:nth-child(2) { border-color: #f5b400; background: #fff7d6; } .summary > p:nth-child(3) { border-color: #12a979; background: #e7fff5; } .summary > p:nth-child(n+4) { width: 48%; background: #f8fbff; }
+            .footer { text-align: center; margin-top: 22px; padding: 10px; border-top: 5px solid #f5b400; background: #0b3b9e; color: #fff; font-size: 12px; } .footer strong { font-size: 14px; font-style: italic; }
           </style>
         </head>
         <body>
-          <div class="brand"><div>${data.schoolLogoUrl ? `<img src="${data.schoolLogoUrl}" alt="School logo" />` : ""}<p>${data.schoolName}</p><h1>Student Report Card</h1><span>${educationLabel(data.educationLevel)}</span><small>${[data.schoolAddress, data.schoolPhone, data.schoolContactEmail, data.schoolCode].filter(Boolean).join(" · ")}</small></div>${data.studentPhotoUrl ? `<img class="student-photo" src="${data.studentPhotoUrl}" alt="Student photo" />` : ""}</div>
+          <div class="brand"><div class="brand-logo">${data.schoolLogoUrl ? `<img src="${data.schoolLogoUrl}" alt="School logo" />` : ""}</div><div><p>${data.schoolName || "School"}</p><h1>Student Report Card</h1><span>${educationLabel(data.educationLevel)}</span><small>${[data.schoolAddress, data.schoolPhone, data.schoolContactEmail, data.schoolCode].filter(Boolean).join(" · ")}</small></div>${data.studentPhotoUrl ? `<img class="student-photo" src="${data.studentPhotoUrl}" alt="Student photo" />` : `<div class="student-photo-placeholder">Student photo</div>`}</div>
           <div class="meta">
             <p><strong>Name:</strong> ${data.studentName}</p>
             <p><strong>Student ID:</strong> ${data.studentId || "N/A"}</p>
@@ -231,15 +232,16 @@ const StudentReportCard: React.FC = () => {
             </thead>
             <tbody>${subjectsRows}</tbody>
           </table>
-          <div class="summary">
+          <div class="metrics"><div class="metric"><strong>Average</strong><span>${(data.average ?? 0).toFixed(2)}%</span></div><div class="metric"><strong>Total marks</strong><span>${totalMarks(data)}</span></div><div class="metric"><strong>Attendance</strong><span>${data.attendance?.present ?? 0}/${data.attendance?.total ?? 0}</span></div><div class="metric"><strong>Class position</strong><span>${data.positions?.class ? `${data.positions.class.position}/${data.positions.class.total}` : "Not ranked"}</span></div></div><div class="summary">
             <p><strong>Average:</strong> ${(data.average ?? 0).toFixed(2)}%</p>
             <p><strong>Total marks:</strong> ${totalMarks(data)}</p>
             <p><strong>Positions:</strong> Class ${data.positions?.class ? `${data.positions.class.position}/${data.positions.class.total}` : "-"}; Stream ${data.positions?.stream ? `${data.positions.stream.position}/${data.positions.stream.total}` : "-"}${isShsReport(data) ? `; Department ${data.positions?.department ? `${data.positions.department.position}/${data.positions.department.total}` : "-"}` : ""}</p>
-            <p><strong>Attendance:</strong> ${data.attendance?.present ?? 0}/${data.attendance?.total ?? 0}</p><div style="display:flex;gap:50px;margin-top:28px"><div style="width:220px;text-align:center;padding-top:55px"><div style="border-top:1px solid #64748b;padding-top:5px"><strong>${data.classTeacherName || "Not assigned"}</strong><br/>Class teacher</div></div><div style="width:220px;text-align:center">${data.schoolSignatureUrl ? `<img src="${data.schoolSignatureUrl}" alt="Authorized signature" style="max-width:180px;max-height:55px;object-fit:contain" />` : ""}<div style="border-top:1px solid #64748b;margin-top:4px;padding-top:5px"><strong>${data.schoolHeadName || "Authorized school official"}</strong><br/>${data.schoolHeadTitle || "Head of School"}</div></div></div>
-            <p><strong>Interest:</strong> ${data.interests || "-"}</p><p><strong>Conduct:</strong> ${data.conductRemark || "-"}</p><p><strong>Attendance remark:</strong> ${data.attendanceRemark || "-"}</p><p><strong>Next steps:</strong> ${data.nextSteps || "-"}</p>
+            <p><strong>Attendance:</strong> ${data.attendance?.present ?? 0}/${data.attendance?.total ?? 0}</p>
+            <div class="progress"><h3>Learner progress handoff</h3><p><strong>Strengths:</strong> ${data.strengths || data.interests || "Not provided"}</p><p><strong>Learning needs:</strong> ${data.weaknesses || "Not provided"}</p><p><strong>Intervention approach:</strong> ${data.interventions || "Not provided"}</p><p><strong>Next steps:</strong> ${data.nextSteps || "Not provided"}</p></div><p><strong>Conduct:</strong> ${data.conductRemark || "-"}</p><p><strong>Attendance remark:</strong> ${data.attendanceRemark || "-"}</p><p><strong>Next steps:</strong> ${data.nextSteps || "-"}</p>
+            <div style="display:flex;gap:50px;margin-top:28px"><div style="width:220px;text-align:center;padding-top:55px"><div style="border-top:1px solid #64748b;padding-top:5px"><strong>${data.classTeacherName || "Not assigned"}</strong><br/>Class teacher</div></div><div style="width:220px;text-align:center">${data.schoolSignatureUrl ? `<img src="${data.schoolSignatureUrl}" alt="Authorized signature" style="max-width:180px;max-height:55px;object-fit:contain" />` : ""}<div style="border-top:1px solid #64748b;margin-top:4px;padding-top:5px"><strong>${data.schoolHeadName || "Authorized school official"}</strong><br/>${data.schoolHeadTitle || "Head of School"}</div></div></div>
           </div>
           <div class="footer">
-            <p>Generated on ${new Date().toLocaleDateString()}</p>
+            <p>${data.schoolMotto ? `<strong>${data.schoolMotto}</strong><br/>` : ""}Generated on ${new Date().toLocaleDateString()}</p>
           </div>
         </body>
         </html>
@@ -314,6 +316,11 @@ const StudentReportCard: React.FC = () => {
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <label className="text-sm font-semibold text-slate-700">Report scope<select value={reportScope} onChange={(e) => { const value = e.target.value as typeof reportScope; setReportScope(value); setScopeId(""); setReportData(null); }} className="input mt-1"><option value="individual">Individual learner</option><option value="class">Whole class</option><option value="department">Whole department</option></select></label>
         {reportScope !== "individual" && <label className="text-sm font-semibold text-slate-700">{reportScope === "class" ? "Class" : "Department"}<select value={scopeId} onChange={(e) => setScopeId(e.target.value)} className="input mt-1"><option value="">Select {reportScope}</option>{(reportScope === "class" ? academicOptions.classes : academicOptions.departments).map((item) => <option key={item.id || item.classId || item.departmentId} value={reportScope === "class" ? (item.classId || item.id) : (item.departmentId || item.id)}>{item.name || item.className || item.departmentName || item.id}</option>)}</select></label>}
+        {reportScope === "individual" && <>
+        <label className="text-sm font-semibold text-slate-700">Department<select value={filterDepartment} onChange={(e) => { setFilterDepartment(e.target.value); setFilterClass(""); setFilterStream(""); setSelectedStudent(""); }} className="input mt-1"><option value="">All departments</option>{academicOptions.departments.map((item) => <option key={item.id || item.departmentId || item.name} value={item.departmentId || item.id || item.name}>{item.name || item.departmentName || item.department || item.departmentId || item.id}</option>)}</select></label>
+        <label className="text-sm font-semibold text-slate-700">Class<select value={filterClass} onChange={(e) => { setFilterClass(e.target.value); setFilterStream(""); setSelectedStudent(""); }} className="input mt-1"><option value="">All classes</option>{academicOptions.classes.filter((item) => !filterDepartment || students.some((student) => matchesAcademicOption(student.departmentId || student.department, filterDepartment, academicOptions.departments) && matchesAcademicOption(student.classId || student.class || student.className, item.classId || item.id || item.name, academicOptions.classes))).map((item) => <option key={item.id || item.classId || item.name} value={item.classId || item.id || item.name}>{item.name || item.className || item.class || item.classId || item.id}</option>)}</select></label>
+        <label className="text-sm font-semibold text-slate-700">Stream<select value={filterStream} onChange={(e) => { setFilterStream(e.target.value); setSelectedStudent(""); }} className="input mt-1"><option value="">All streams</option>{academicOptions.streams.filter((item) => !filterClass || matchesAcademicOption(item.classId || item.class || item.className, filterClass, academicOptions.classes)).map((item) => <option key={item.id || item.streamId || item.name} value={item.streamId || item.id || item.name}>{item.name || item.streamName || item.stream || item.streamId || item.id}</option>)}</select></label>
+        </>}
         <label className="text-sm font-semibold text-slate-700">Learner<select
           value={selectedStudent}
           onChange={(e) => { setSelectedStudent(e.target.value); setReportData(null); setContactEmail(""); setContactPhone(""); }}
@@ -321,7 +328,7 @@ const StudentReportCard: React.FC = () => {
           disabled={reportScope !== "individual"}
         >
           <option value="">Select Student</option>
-          {students.map((s) => (
+          {filteredLearners.map((s) => (
             <option key={s.studentId || s.id} value={s.studentId || s.id}>
               {s.displayName || s.name || s.studentName || s.studentId || s.id}
             </option>
@@ -398,14 +405,14 @@ const StudentReportCard: React.FC = () => {
       {/* Inline Preview */}
       {reportData && (
         <section className="report-card-preview surface overflow-hidden border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-blue-500 pb-4"><div className="flex min-w-0 items-center gap-3">{reportData.schoolLogoUrl ? <img src={reportData.schoolLogoUrl} alt={`${reportData.schoolName} logo`} className="h-14 w-14 rounded-xl border border-slate-200 bg-white object-contain p-1" /> : <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-400">LOGO</div>}<div><p className="text-xs font-bold uppercase tracking-widest text-primary">{reportData.schoolName}</p><h2 className="mt-1 text-lg font-bold text-dark">Student Report Card</h2><p className="text-xs font-semibold text-slate-500">{educationLabel(reportData.educationLevel)} · {reportData.termName} · {reportData.academicYear}</p><p className="mt-1 text-xs text-slate-500">{[reportData.schoolAddress, reportData.schoolPhone, reportData.schoolContactEmail, reportData.schoolCode].filter(Boolean).join(" · ")}</p></div></div>{reportData.studentPhotoUrl ? <img src={reportData.studentPhotoUrl} alt={`${reportData.studentName} profile`} className="h-20 w-20 rounded-xl border-2 border-slate-200 object-cover" /> : <div className="flex h-20 w-20 items-center justify-center rounded-xl border-2 border-dashed border-slate-300 text-center text-[10px] font-bold uppercase text-slate-400">Photo<br />pending</div>}</div>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-blue-500 pb-4"><div className="flex min-w-0 items-center gap-3">{reportData.schoolLogoUrl ? <img src={reportData.schoolLogoUrl} alt={`${reportData.schoolName} logo`} className="h-14 w-14 rounded-xl border border-slate-200 bg-white object-contain p-1" /> : <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-400">LOGO</div>}<div><p className="text-xs font-bold uppercase tracking-widest text-primary">{reportData.schoolName}</p><h2 className="mt-1 text-lg font-bold text-dark">Student Report Card</h2><p className="text-xs font-semibold text-slate-500">{educationLabel(reportData.educationLevel)} · {reportData.termName} · {reportData.academicYear}</p><p className="mt-1 text-xs text-slate-500">{[reportData.schoolAddress, reportData.schoolPhone, reportData.schoolContactEmail, reportData.schoolCode].filter(Boolean).join(" · ")}</p></div></div>{reportData.studentPhotoUrl ? <img src={reportData.studentPhotoUrl} alt={`${reportData.studentName} profile`} className="aspect-square h-20 w-20 shrink-0 rounded-xl border-2 border-slate-200 object-cover" /> : <div className="h-20 w-20 rounded-xl border-2 border-dashed border-slate-300 bg-white" aria-label="Student photo placeholder">Student photo</div>}</div>
           <h3 className="mt-4 text-base font-bold text-slate-900">{reportData.studentName}</h3>
           <p className="text-sm text-slate-600">
             Student ID: {reportData.studentId || "N/A"} | Class: {reportData.className} | Stream: {reportData.streamName || "N/A"}{isShsReport(reportData) ? ` | Department: ${reportData.departmentName || "N/A"}` : ""} | {reportData.termName} | Academic Year: {reportData.academicYear}
           </p>
 
-          <div className="mt-3 overflow-x-auto rounded-lg border bg-white"><table className="min-w-[680px] w-full text-sm">
-            <thead className="bg-slate-100">
+          <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200 bg-white"><table className="min-w-[680px] w-full text-sm">
+            <thead className="bg-primary text-white">
               <tr>
                 <th className="border p-2">Subject</th>
                 <th className="border p-2">Class</th><th className="border p-2">Exam</th><th className="border p-2">Final</th>
@@ -414,29 +421,21 @@ const StudentReportCard: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {reportData.subjects?.map((s: any, i: number) => (
-                <tr key={i}>
+              {reportData.subjects?.length ? reportData.subjects.map((s: any, i: number) => (
+                <tr key={i} className="border-b odd:bg-white even:bg-slate-50/70 hover:bg-blue-50/40">
                   <td className="border p-2">{s.name}</td>
                   <td className="border p-2">{s.classScore ?? "-"}</td><td className="border p-2">{s.examScore ?? s.mark}</td><td className="border p-2">{s.finalScore ?? s.mark}</td>
                   <td className="border p-2">{s.grade}</td>
                   <td className="border p-2">{s.remark}</td>
                 </tr>
-              ))}
+              )) : <tr><td colSpan={6} className="p-6 text-center text-slate-500">No subject results recorded for this report period.</td></tr>}
             </tbody>
           </table></div>
 
-          <div className="mt-3 text-sm text-slate-700">
-            <p>Average: {reportData.average?.toFixed(2)}%</p>
-            <p>Total marks: {totalMarks(reportData)}</p>
-            <p>Class position: {reportData.rank ? `${reportData.rank} of ${reportData.rankedStudents}` : "Not ranked"}</p>
-            <p>Stream position: {reportData.positions?.stream ? `${reportData.positions.stream.position} of ${reportData.positions.stream.total}` : "Not ranked"}</p>
-            {isShsReport(reportData) && <p>Department position: {reportData.positions?.department ? `${reportData.positions.department.position} of ${reportData.positions.department.total}` : "Not ranked"}</p>}
-            <p>Overall position: {reportData.positions?.overall ? `${reportData.positions.overall.position} of ${reportData.positions.overall.total}` : "Not ranked"}</p>
+          <div className="mt-5 text-sm text-slate-700">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><div className="rounded-xl border border-blue-100 bg-blue-50 p-3"><p className="text-xs font-bold uppercase tracking-wide text-slate-500">Average</p><p className="mt-1 text-xl font-black text-primary">{Number(reportData.average || 0).toFixed(2)}%</p></div><div className="rounded-xl border border-slate-200 bg-slate-50 p-3"><p className="text-xs font-bold uppercase tracking-wide text-slate-500">Total marks</p><p className="mt-1 text-lg font-black text-slate-800">{totalMarks(reportData)}</p></div><div className="rounded-xl border border-emerald-100 bg-emerald-50 p-3"><p className="text-xs font-bold uppercase tracking-wide text-slate-500">Attendance</p><p className="mt-1 text-lg font-black text-emerald-700">{reportData.attendance?.present ?? 0}/{reportData.attendance?.total ?? 0}</p></div><div className="rounded-xl border border-amber-100 bg-amber-50 p-3"><p className="text-xs font-bold uppercase tracking-wide text-slate-500">Class position</p><p className="mt-1 text-lg font-black text-amber-700">{reportData.rank ? `${reportData.rank} of ${reportData.rankedStudents}` : "Not ranked"}</p></div></div>
+            <div className="mt-4 grid gap-1 sm:grid-cols-2"><p>Stream position: {reportData.positions?.stream ? `${reportData.positions.stream.position} of ${reportData.positions.stream.total}` : "Not ranked"}</p>{isShsReport(reportData) && <p>Department position: {reportData.positions?.department ? `${reportData.positions.department.position} of ${reportData.positions.department.total}` : "Not ranked"}</p>}<p>Overall position: {reportData.positions?.overall ? `${reportData.positions.overall.position} of ${reportData.positions.overall.total}` : "Not ranked"}</p></div>
             <div className="mt-5 rounded-xl border border-blue-100 bg-blue-50 p-4"><h3 className="font-bold text-primary">Learner progress handoff</h3><p className="mt-2"><strong>Strengths:</strong> {reportData.strengths || reportData.interests || "Not provided"}</p><p className="mt-2"><strong>Learning needs:</strong> {reportData.weaknesses || "Not provided"}</p><p className="mt-2"><strong>Intervention approach:</strong> {reportData.interventions || "Not provided"}</p><p className="mt-2"><strong>Next steps:</strong> {reportData.nextSteps || "Not provided"}</p></div><p>Conduct: {reportData.conductRemark || "Not provided"}</p><p>Attendance remark: {reportData.attendanceRemark || "Not provided"}</p>
-            <p>
-              Attendance: {reportData.attendance.present}/
-              {reportData.attendance.total}
-            </p>
             <div className="mt-8 grid gap-10 border-t border-slate-200 pt-6 sm:grid-cols-2"><div className="text-center"><div className="h-14" /><div className="border-t border-slate-500 pt-2 text-xs"><strong>{reportData.classTeacherName || "Not assigned"}</strong><br />Class teacher</div></div><div className="text-center"><div className="flex h-14 items-end justify-center">{reportData.schoolSignatureUrl && <img src={reportData.schoolSignatureUrl} alt="Authorized signature" className="max-h-14 max-w-48 object-contain" />}</div><div className="border-t border-slate-500 pt-2 text-xs"><strong>{reportData.schoolHeadName || "Authorized school official"}</strong><br />{reportData.schoolHeadTitle || "Head of School"}</div></div></div>
           </div>
         </section>
@@ -446,3 +445,15 @@ const StudentReportCard: React.FC = () => {
 };
 
 export default StudentReportCard;
+
+
+
+
+
+
+
+
+
+
+
+

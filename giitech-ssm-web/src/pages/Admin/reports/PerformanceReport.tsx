@@ -5,6 +5,7 @@ import { fetchClasses } from "../../../services/ClassService";
 import { fetchExams } from "../../../services/ExamService";
 import { fetchPerformanceData } from "../../../services/PerformanceService";
 import { exportToCSV, exportToPDF } from "./utils/reportExports";
+import type { ReportColumn } from "./utils/reportExports";
 
 const PerformanceReport: React.FC = () => {
   const [classes, setClasses] = useState<any[]>([]);
@@ -28,9 +29,9 @@ const PerformanceReport: React.FC = () => {
           fetchExams(),
         ]);
         const classMap = new Map<string, any>();
-        [...(classData as any[]), ...(studentData as any[]).map((student) => ({ classId: student.classId, name: student.className || student.classId }))].forEach((item: any) => {
+        [...(classData as any[]), ...(studentData as any[]).map((student) => ({ classId: student.classId, name: student.className || student.class }))].forEach((item: any) => {
           const id = String(item.classId || item.id || "");
-          if (id) classMap.set(id, { ...item, classId: id, name: item.name || item.className || id });
+          if (id) classMap.set(id, { ...item, classId: id, name: item.name || item.className || item.class || id });
         });
         setClasses([...classMap.values()]);
         setStudents(studentData);
@@ -69,7 +70,15 @@ const PerformanceReport: React.FC = () => {
   };
 
   // Filter students to selected class only
-  const filteredStudents = students.filter((s) => String(s.classId || "") === selectedClass);
+  const selectedClassOption = classes.find((cls) => String(cls.classId || cls.id || "") === selectedClass);
+  const filteredStudents = students.filter((s) => [s.classId, s.class, s.className].filter(Boolean).map(String).includes(selectedClass) || [selectedClassOption?.classId, selectedClassOption?.id, selectedClassOption?.name, selectedClassOption?.className].filter(Boolean).map(String).includes(String(s.classId || s.class || s.className || "")));
+  const reportColumns: ReportColumn[] = [
+    { key: "studentName", label: "Student", value: (row) => row.studentName || row.name || row.displayName || row.studentId || "-" },
+    { key: "studentId", label: "Student ID", value: (row) => row.studentId || row.id || "-" },
+    { key: "subject", label: "Subject", value: (row) => row.subject || row.subjectName || "-" },
+    { key: "mark", label: "Mark", value: (row) => row.mark ?? row.score ?? "-" },
+    { key: "average", label: "Average", value: (row) => row.average ?? "-" },
+  ];
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -77,7 +86,7 @@ const PerformanceReport: React.FC = () => {
 
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       {/* Filters */}
-      <div className="surface grid gap-3 p-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="surface grid gap-4 p-5 md:grid-cols-2 xl:grid-cols-4">
         {/* Class */}
         <select
           value={selectedClass}
@@ -91,7 +100,7 @@ const PerformanceReport: React.FC = () => {
           <option value="">Select Class</option>
           {classes.map((cls) => (
             <option key={cls.classId || cls.id} value={cls.classId || cls.id}>
-              {cls.name || cls.className || cls.classId || cls.id}
+              {cls.name || cls.className || cls.class || cls.classId || cls.id}
             </option>
           ))}
         </select>
@@ -137,44 +146,31 @@ const PerformanceReport: React.FC = () => {
       {loading ? (
         <div className="surface flex min-h-40 items-center justify-center text-sm text-slate-500">Loading performance data...</div>
       ) : performance.length === 0 ? (
-        <p className="empty-state">No data found for the selected filters.</p>
+        <div className="surface border border-dashed border-slate-300 p-8 text-center"><p className="font-bold text-slate-700">No performance data found</p><p className="mt-1 text-sm text-slate-500">Select a class and exam with recorded marks, then generate the report.</p></div>
       ) : (
         <>
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-bold text-slate-700">Performance results</p><p className="text-sm text-slate-500">{performance.length} record{performance.length === 1 ? "" : "s"} · {selectedClassOption?.name || selectedClass}</p></div><div className="flex flex-wrap gap-2"><button onClick={() => exportToCSV(performance, "Performance_Report", reportColumns)} className="rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">Export CSV</button><button onClick={() => exportToPDF(performance, "Performance_Report", reportColumns, `Class: ${selectedClassOption?.name || selectedClass} · Examination performance`)} className="rounded-lg bg-red-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-red-700">Export PDF</button></div></div>
           <div className="table-container"><table className="min-w-full text-sm">
             <thead className="bg-slate-100 text-slate-700">
-              <tr>
-                <th className="p-2 border">Student</th>
-                <th className="p-2 border">Subject</th>
-                <th className="p-2 border">Mark</th>
-                <th className="p-2 border">Average</th>
+              <tr className="text-xs uppercase tracking-wide">
+                <th className="border p-3 text-left">Student</th>
+                <th className="border p-3 text-left">Subject</th>
+                <th className="border p-3 text-center">Mark</th>
+                <th className="border p-3 text-center">Average</th>
               </tr>
             </thead>
             <tbody>
               {performance.map((row, i) => (
-                <tr key={i}>
-                  <td className="p-2 border">{row.studentName}</td>
-                  <td className="p-2 border">{row.subject}</td>
-                  <td className="p-2 border text-center">{row.mark}</td>
-                  <td className="p-2 border text-center">{row.average}</td>
+                <tr key={i} className="border-b odd:bg-white even:bg-slate-50/70 hover:bg-blue-50/40">
+                  <td className="border p-3 font-semibold">{row.studentName || row.name || row.displayName || row.studentId || "-"}</td>
+                  <td className="border p-3">{row.subject || row.subjectName || "-"}</td>
+                  <td className="border p-3 text-center font-bold">{row.mark ?? row.score ?? "-"}</td>
+                  <td className="border p-3 text-center">{row.average ?? "-"}</td>
                 </tr>
               ))}
             </tbody>
           </table></div>
 
-          <div className="flex gap-2 mt-4">
-            <button
-              onClick={() => exportToCSV(performance, "Performance_Report")}
-              className="rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
-            >
-              Export CSV
-            </button>
-            <button
-              onClick={() => exportToPDF(performance, "Performance_Report")}
-              className="rounded-lg bg-red-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
-            >
-              Export PDF
-            </button>
-          </div>
         </>
       )}
     </div>

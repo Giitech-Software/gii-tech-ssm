@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { fetchClasses, addClass, deleteClass } from "../../services/ClassService";
+import { fetchClasses, fetchClassTeachers, addClass, assignClassTeacher, deleteClass } from "../../services/ClassService";
 import { getDepartments } from "../../services/departmentService";
 import { PlusCircle, Trash2, Loader2 } from "lucide-react";
 
 export default function ClassesPage() {
   const [classes, setClasses] = useState<any[]>([]);
   const [departments, setDepartments] = useState<any[]>([]);
+  const [teachers, setTeachers] = useState<any[]>([]);
   const [newClass, setNewClass] = useState({ name: "", departmentId: "" });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -14,17 +15,33 @@ export default function ClassesPage() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [deptData, classData] = await Promise.all([
+      const [deptData, classData, teacherData] = await Promise.all([
         getDepartments(),
         fetchClasses(),
+        fetchClassTeachers(),
       ]);
       setDepartments(deptData);
       setClasses(classData);
+      setTeachers(teacherData);
     } catch (err) {
       console.error("Error loading data:", err);
       setMessage("❌ Failed to load classes or departments");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleTeacherChange = async (classRecord: any, teacherId: string) => {
+    const teacher = teachers.find((item) => item.assignmentId === teacherId);
+    try {
+      await assignClassTeacher(classRecord.id, teacherId, teacher?.displayName || "");
+      setClasses((current) => current.map((item) => item.id === classRecord.id
+        ? { ...item, teacherId: teacherId || null, classTeacherId: teacherId || null, classTeacherName: teacher?.displayName || null }
+        : item));
+      setMessage("Class teacher assignment updated.");
+    } catch (err) {
+      console.error(err);
+      setMessage("Failed to update class teacher.");
     }
   };
 
@@ -122,6 +139,7 @@ export default function ClassesPage() {
               <th className="border-b-2 border-violet-300 p-3 text-left">Class ID</th>
               <th className="border-b-2 border-violet-300 p-3 text-left">Class Name</th>
               <th className="border-b-2 border-violet-300 p-3 text-left">Department</th>
+              <th className="border-b-2 border-violet-300 p-3 text-left">Class teacher</th>
               <th className="border-b-2 border-violet-300 p-3 text-left">Created</th>
               <th className="border-b-2 border-violet-300 p-3 text-left">Actions</th>
             </tr>
@@ -129,7 +147,7 @@ export default function ClassesPage() {
           <tbody>
             {classes.length === 0 ? (
               <tr>
-                <td colSpan={5} className="p-4 text-center text-slate-500">
+                <td colSpan={6} className="p-4 text-center text-slate-500">
                   No classes found.
                 </td>
               </tr>
@@ -146,6 +164,12 @@ export default function ClassesPage() {
                       {relatedDept
                         ? `${relatedDept.departmentId} — ${relatedDept.name}`
                         : cls.departmentId || "—"}
+                    </td>
+                    <td className="bg-blue-50/30 p-3">
+                      <select value={cls.teacherId || cls.classTeacherId || ""} onChange={(event) => void handleTeacherChange(cls, event.target.value)} className="w-full min-w-48 rounded-lg border border-blue-200 bg-white px-2 py-2 text-sm">
+                        <option value="">Not assigned</option>
+                        {teachers.map((teacher) => <option key={teacher.assignmentId} value={teacher.assignmentId}>{teacher.displayName}</option>)}
+                      </select>
                     </td>
                     <td className="bg-white p-3 text-slate-600">
                       {cls.createdAt?.toDate

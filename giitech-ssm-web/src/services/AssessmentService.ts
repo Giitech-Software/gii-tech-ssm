@@ -26,11 +26,16 @@ export interface ExamAssessment {
   id: string;
   name: string;
   classId: string;
+  classIds?: string[];
   termId: string;
   term: string;
   academicYear: string;
   startDate: string;
   endDate?: string;
+  departmentId?: string;
+  departmentName?: string;
+  streamId?: string;
+  streamName?: string;
 }
 
 export interface AssessmentStudent {
@@ -45,6 +50,10 @@ export interface ExamGradeEntry {
   mark: number;
   classScore?: number;
   examScore?: number;
+  project1?: number;
+  project2?: number;
+  test1?: number;
+  test2?: number;
 }
 
 export async function fetchTerms(): Promise<AcademicTerm[]> {
@@ -77,9 +86,19 @@ export async function deleteExamAssessment(id: string) {
   await deleteDoc(doc(db, "exams", id));
 }
 
-export async function fetchAssessmentStudents(classId: string): Promise<AssessmentStudent[]> {
-  const studentQuery = query(collection(db, "students"), where("classId", "==", classId));
-  const snapshot = await getDocs(studentQuery);
+export async function fetchAssessmentStudents(classId: string, streamId = ""): Promise<AssessmentStudent[]> {
+  // Read the tenant once and filter locally. This avoids composite-index
+  // failures and supports older student records that use `stream` instead of
+  // the normalized `streamId` field.
+  const [snapshot, classSnapshot] = await Promise.all([
+    getDocs(query(collection(db, "students"), where("tenantId", "==", TENANT_ID))),
+    getDocs(query(collection(db, "classes"), where("tenantId", "==", TENANT_ID))),
+  ]);
+  const selectedClass = classSnapshot.docs.find((item) => {
+    const data = item.data();
+    return [item.id, data.classId, data.name, data.className].filter(Boolean).map(String).includes(String(classId));
+  });
+  const selectedClassValues = selectedClass ? [selectedClass.id, selectedClass.data().classId, selectedClass.data().name, selectedClass.data().className].filter(Boolean).map(String) : [String(classId)];
   return snapshot.docs
     .map((item) => {
       const data = item.data();
@@ -89,12 +108,23 @@ export async function fetchAssessmentStudents(classId: string): Promise<Assessme
         displayName: data.displayName || data.studentName || data.name || "Student",
       };
     })
+    .filter((student) => {
+      const data = snapshot.docs.find((item) => item.id === student.id)?.data() || {};
+      const studentClassValues = [data.classId, data.className, data.class].filter(Boolean).map(String);
+      const classMatches = studentClassValues.some((value) => selectedClassValues.includes(value));
+      if (!classMatches) return false;
+      if (!streamId) return true;
+      const streamValues = [data.streamId, data.stream, data.streamName].filter(Boolean).map(String);
+      const selectedStream = selectedClass?.data()?.streams?.find((item: { streamId?: string; id?: string; name?: string }) => [item.streamId, item.id, item.name].filter(Boolean).map(String).includes(String(streamId)));
+      return streamValues.includes(String(streamId)) || Boolean(selectedStream && streamValues.includes(String(selectedStream.name)));
+    })
     .sort((left, right) => left.displayName.localeCompare(right.displayName));
 }
 
 export async function fetchExamGradeEntries(examId: string, subject: string) {
   const gradeQuery = query(
     collection(db, "grades"),
+    where("tenantId", "==", TENANT_ID),
     where("examId", "==", examId),
     where("subject", "==", subject)
   );
@@ -113,7 +143,7 @@ export async function saveExamGrades(
 ) {
   const cleanSubject = subject.trim();
   if (!cleanSubject) throw new Error("Subject is required.");
-  if (entries.some((entry) => !Number.isFinite(entry.mark) || entry.mark < 0 || entry.mark > 100 || (entry.classScore != null && (!Number.isFinite(entry.classScore) || entry.classScore < 0 || entry.classScore > 100)) || (entry.examScore != null && (!Number.isFinite(entry.examScore) || entry.examScore < 0 || entry.examScore > 100)))) {
+  if (entries.some((entry) => !Number.isFinite(entry.mark) || entry.mark < 0 || entry.mark > 100 || [entry.classScore, entry.examScore, entry.project1, entry.project2, entry.test1, entry.test2].some((value) => value != null && (!Number.isFinite(value) || value < 0 || value > 100)))) {
     throw new Error("Every mark must be between 0 and 100.");
   }
 
@@ -123,6 +153,7 @@ export async function saveExamGrades(
     batch.set(
       doc(db, "grades", gradeId(exam.id, cleanSubject, entry.studentId)),
       {
+        tenantId: TENANT_ID,
         assessmentType: "exam",
         examId: exam.id,
         examName: exam.name,
@@ -138,6 +169,10 @@ export async function saveExamGrades(
         score: entry.mark,
         classScore: entry.classScore,
         examScore: entry.examScore,
+        project1: entry.project1,
+        project2: entry.project2,
+        test1: entry.test1,
+        test2: entry.test2,
         finalScore: calculateFinalScore(entry.classScore, entry.examScore, gradingConfiguration),
         total: 100,
         updatedAt: serverTimestamp(),

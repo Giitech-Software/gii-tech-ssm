@@ -2,8 +2,9 @@
 import React, { useEffect, useState } from "react";
 import { fetchStudents } from "../../../services/StudentService";
 import { getDepartments } from "../../../services/departmentService";
-import { fetchAcademicOptions } from "../../../services/DirectoryService";
+import { fetchAcademicOptions, matchesAcademicOption } from "../../../services/DirectoryService";
 import { exportToCSV, exportToPDF } from "./utils/reportExports";
+import type { ReportColumn } from "./utils/reportExports";
 
 const StudentReport: React.FC = () => {
   const [students, setStudents] = useState<any[]>([]);
@@ -45,15 +46,15 @@ const StudentReport: React.FC = () => {
 
   // Apply filters and search
   useEffect(() => {
-    const valueOf = (record: any, ...keys: string[]) => keys.map((key) => record?.[key]).find((value) => value !== undefined && value !== null && String(value).trim() !== "") || "";
     const matchesOption = (record: any, selectedValue: string, options: any[], idKeys: string[]) => {
       if (!selectedValue) return true;
       const option = options.find((item) => idKeys.some((key) => String(item?.[key] || "") === selectedValue));
       const accepted = new Set([selectedValue, ...idKeys.map((key) => String(option?.[key] || "")).filter(Boolean)]);
-      return idKeys.some((key) => accepted.has(String(record?.[key] || "")));
+      if (record !== null && typeof record !== "object") return accepted.has(String(record));
+      return idKeys.some((key) => accepted.has(String(record?.[key] || ""))) || accepted.has(String(record?.className || record?.streamName || ""));
     };
     let result = students;
-    if (selectedDept) result = result.filter((s) => String(valueOf(s, "departmentId", "department")).trim() === selectedDept);
+    if (selectedDept) result = result.filter((s) => matchesOption(s.departmentId || s.department, selectedDept, departments, ["departmentId", "id", "name", "department"]));
     if (selectedClass) result = result.filter((s) => matchesOption(s, selectedClass, classes, ["classId", "id", "name", "className"]));
     if (selectedStream) result = result.filter((s) => matchesOption(s, selectedStream, streams, ["streamId", "id", "name", "stream"]));
     if (search.trim()) {
@@ -68,17 +69,41 @@ const StudentReport: React.FC = () => {
   }, [classes, streams, students, selectedDept, selectedClass, selectedStream, search]);
 
   const classId = (value: any) => String(value?.classId || value?.id || "");
-  const className = (value: any) => String(value?.name || value?.className || value?.classId || value?.id || "");
+  const className = (value: any) => String(value?.name || value?.className || value?.class || value?.classId || value?.id || "");
+  const optionMatches = (value: any, selected: string, options: any[], keys: string[]) => {
+    if (!selected) return true;
+    const option = options.find((item) => keys.some((key) => String(item?.[key] || "") === selected));
+    const accepted = new Set([selected, ...keys.map((key) => String(option?.[key] || "")).filter(Boolean)]);
+    return accepted.has(String(value || ""));
+  };
   const availableClasses = Array.from(new Map([
     ...classes.map((item) => [classId(item), item] as const),
-    ...students.filter((student) => !selectedDept || student.departmentId === selectedDept).map((student) => [String(student.classId || ""), { classId: String(student.classId || ""), name: String(student.className || student.classId || "") }] as const),
-  ].filter(([id]) => Boolean(id))).values()).filter((item) => !selectedDept || item.departmentId === selectedDept || students.some((student) => String(student.classId || student.class || "") === classId(item) && String(student.departmentId || student.department || "") === selectedDept));
+    ...students.filter((student) => !selectedDept || String(student.departmentId || student.department || "") === selectedDept).map((student) => {
+      const value = String(student.classId || student.class || student.className || "");
+      return [value, { classId: value, name: String(student.className || student.class || student.classId || "") }] as const;
+    }),
+  ].filter(([id]) => Boolean(id))).values()).filter((item) => !selectedDept || students.some((student) => matchesAcademicOption(student.departmentId || student.department, selectedDept, departments) && matchesAcademicOption(student.classId || student.class || student.className, classId(item), classes)));
 
-  const availableStreams = streams.filter((stream) => {
+  const studentStreamOptions = Array.from(new Map(students
+    .filter((student) => (!selectedDept || optionMatches(student.departmentId || student.department, selectedDept, departments, ["departmentId", "id", "name", "department"])) && (!selectedClass || optionMatches(String(student.classId || student.class || student.className || ""), selectedClass, classes, ["classId", "id", "name", "className"])))
+    .map((student) => {
+      const value = String(student.streamId || student.stream || student.streamName || "");
+      return [value, { streamId: value, name: String(student.streamName || student.stream || student.streamId || ""), classId: String(student.classId || student.class || student.className || "") }] as const;
+    }).filter(([value]) => Boolean(value)))).values();
+  const availableStreams = [...streams, ...studentStreamOptions].filter((stream, index, list) => list.findIndex((item) => String(item.streamId || item.id || item.name) === String(stream.streamId || stream.id || stream.name)) === index).filter((stream) => {
     const streamClassId = String(stream.classId || stream.class || "");
-    return (!selectedClass || streamClassId === selectedClass) && (!selectedDept || students.some((student) => String(student.classId || student.class || "") === streamClassId && String(student.departmentId || student.department || "") === selectedDept));
+    const streamClassMatches = !selectedClass || optionMatches(streamClassId, selectedClass, classes, ["classId", "id", "name", "className"]);
+    return streamClassMatches && (!selectedDept || students.some((student) => matchesAcademicOption(student.classId || student.class || student.className, streamClassId, classes) && matchesAcademicOption(student.departmentId || student.department, selectedDept, departments)));
   });
   const displayedStudents = !selectedDept && !selectedClass && !selectedStream && !search.trim() ? students : filtered;
+  const reportColumns: ReportColumn[] = [
+    { key: "studentId", label: "Student ID", value: (row) => row.studentId || row.id || "-" },
+    { key: "name", label: "Name", value: (row) => row.name || row.displayName || row.studentName || "-" },
+    { key: "gender", label: "Sex", value: (row) => row.gender || "-" },
+    { key: "department", label: "Department", value: (row) => departments.find((d) => [d.departmentId, d.id, d.name].filter(Boolean).map(String).includes(String(row.departmentId || row.department)))?.name || row.department || "-" },
+    { key: "class", label: "Class", value: (row) => className(classes.find((item) => [item.classId, item.id, item.name].filter(Boolean).map(String).includes(String(row.classId || row.class || row.className)))) || row.className || row.class || row.classId || "-" },
+    { key: "stream", label: "Stream", value: (row) => streams.find((item) => [item.streamId, item.id, item.name].filter(Boolean).map(String).includes(String(row.streamId || row.stream || row.streamName)))?.name || row.streamName || row.stream || "-" },
+  ];
 
   if (loading)
     return <div className="surface flex min-h-64 items-center justify-center text-sm text-slate-500">Loading student data...</div>;
@@ -89,7 +114,7 @@ const StudentReport: React.FC = () => {
 
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       {/* Filters */}
-      <div className="surface grid gap-3 p-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="surface grid gap-4 p-5 md:grid-cols-2 xl:grid-cols-4">
         <select
           value={selectedDept}
           onChange={(e) => setSelectedDept(e.target.value)}
@@ -97,8 +122,8 @@ const StudentReport: React.FC = () => {
         >
           <option value="">All Departments</option>
           {departments.map((d) => (
-            <option key={d.departmentId} value={d.departmentId}>
-              {d.name}
+            <option key={d.departmentId || d.id || d.name} value={d.departmentId || d.id || d.name}>
+              {d.name || d.departmentName || d.department || d.departmentId || d.id}
             </option>
           ))}
         </select>
@@ -123,8 +148,8 @@ const StudentReport: React.FC = () => {
         >
           <option value="">All Streams</option>
           {availableStreams.map((s) => (
-              <option key={s.streamId || s.id} value={s.streamId || s.id}>
-                {s.name}
+              <option key={s.streamId || s.id || s.name} value={s.streamId || s.id || s.name}>
+                {s.name || s.streamName || s.stream || s.streamId || s.id}
               </option>
             ))}
         </select>
@@ -139,26 +164,28 @@ const StudentReport: React.FC = () => {
       </div>
 
       {/* Export buttons */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-slate-500">Showing <strong className="text-slate-700">{displayedStudents.length}</strong> of {students.length} learners</p>
+        <div className="flex flex-wrap gap-2">
         <button
-          onClick={() => exportToCSV(displayedStudents, "Student_Report")}
+          onClick={() => exportToCSV(displayedStudents, "Student_Report", reportColumns)}
           className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
         >
           Export CSV
         </button>
         <button
-          onClick={() => exportToPDF(displayedStudents, "Student_Report")}
+          onClick={() => exportToPDF(displayedStudents, "Student_Report", reportColumns, "Student enrollment directory")}
           className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
         >
           Export PDF
-        </button>
+        </button></div>
       </div>
 
       {/* Table */}
       <div className="table-container">
-        <table className="min-w-full">
+        <table className="min-w-full text-sm">
           <thead className="bg-slate-100 text-slate-700">
-            <tr>
+            <tr className="text-xs uppercase tracking-wide">
               <th className="p-2 border text-left">Student ID</th>
               <th className="p-2 border text-left">Name</th>
               <th className="p-2 border text-left">Gender</th>

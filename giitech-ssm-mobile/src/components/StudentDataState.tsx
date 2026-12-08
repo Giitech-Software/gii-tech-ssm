@@ -7,7 +7,12 @@ type StudentDataStateProps = {
   onRefresh: () => void;
 };
 
-export function StudentDataState({ error, loading, offline, onRefresh }: StudentDataStateProps) {
+export function StudentDataState({
+  error,
+  loading,
+  offline,
+  onRefresh,
+}: StudentDataStateProps) {
   return (
     <View className="mt-5">
       <View className="flex-row items-center justify-between">
@@ -29,7 +34,9 @@ export function StudentDataState({ error, loading, offline, onRefresh }: Student
       {loading && (
         <View className="surface mt-4 flex-row items-center justify-center p-4">
           <ActivityIndicator size="small" color="#075985" />
-          <Text className="ml-2 text-sm font-semibold text-slate-500">Loading...</Text>
+          <Text className="ml-2 text-sm font-semibold text-slate-500">
+            Loading...
+          </Text>
         </View>
       )}
       {offline && (

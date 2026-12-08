@@ -9,6 +9,7 @@ import {
   withdrawStudent,
   type AcademicOption,
   type StudentDirectoryRecord,
+  matchesAcademicOption,
 } from "../../services/DirectoryService";
 import { useAuth } from "../../contexts/AuthContext";
 import { logActivity } from "../../utils/firestoreHelpers";
@@ -30,6 +31,8 @@ export default function StudentsDirectoryPage() {
   const [editing, setEditing] = useState<StudentDirectoryRecord | null>(null);
   const [query, setQuery] = useState("");
   const [classId, setClassId] = useState("");
+  const [departmentId, setDepartmentId] = useState("");
+  const [streamId, setStreamId] = useState("");
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -60,23 +63,31 @@ export default function StudentsDirectoryPage() {
 
   const filteredStudents = useMemo(() => {
     const term = query.trim().toLowerCase();
-    const selectedClass = options.classes.find((item) => (item.classId || item.id) === classId);
-    const selectedClassIds = new Set([classId, selectedClass?.id || "", selectedClass?.classId || ""]);
     return students.filter((student) => {
       const matchesTerm =
         !term ||
         student.displayName?.toLowerCase().includes(term) ||
         student.studentId?.toLowerCase().includes(term) ||
         student.email?.toLowerCase().includes(term);
-      return matchesTerm && (!classId || selectedClassIds.has(student.classId || "")) && (!status || statusOf(student) === status);
+      return matchesTerm && matchesAcademicOption(student.departmentId || student.department, departmentId, options.departments) && matchesAcademicOption(student.classId || student.className || student.class, classId, options.classes) && matchesAcademicOption(student.streamId || student.stream, streamId, options.streams) && (!status || statusOf(student) === status);
     });
-  }, [classId, options.classes, query, status, students]);
+  }, [classId, departmentId, options.classes, options.departments, options.streams, query, status, streamId, students]);
 
   const saveStudent = async () => {
     if (!editing) return;
     setSaving(true);
     try {
-      await updateStudentProfile(editing.id, editing);
+      const selectedClass = options.classes.find((item) => (item.classId || item.id) === editing.classId);
+      const selectedStream = options.streams.find((item) => (item.streamId || item.id) === (editing.streamId || editing.stream));
+      await updateStudentProfile(editing.id, {
+        ...editing,
+        classId: editing.classId || "",
+        className: selectedClass?.name || editing.className || "",
+        departmentId: editing.departmentId || "",
+        department: options.departments.find((item) => (item.departmentId || item.id) === editing.departmentId)?.name || editing.department || "",
+        streamId: editing.streamId || editing.stream || "",
+        stream: selectedStream?.name || editing.stream || editing.streamId || "",
+      });
       await logActivity(user?.uid || "", "update_student_profile", { studentId: editing.studentId || editing.id });
       setEditing(null);
       await loadData();
@@ -92,6 +103,7 @@ export default function StudentsDirectoryPage() {
     Name: student.displayName || "",
     StudentID: student.studentId || student.id,
     Email: student.email || "",
+    Department: student.department || student.departmentId || "",
     Class: student.classId || "",
     Stream: student.stream || student.streamId || "",
     Status: statusOf(student),
@@ -149,10 +161,12 @@ export default function StudentsDirectoryPage() {
           <Search className="absolute left-3 top-2.5 text-slate-400" size={17} />
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, ID, or email" className="student-directory-search input border-2 border-slate-400 pl-9" />
         </label>
-        <select value={classId} onChange={(event) => setClassId(event.target.value)} className="input">
+        <select value={departmentId} onChange={(event) => setDepartmentId(event.target.value)} className="input"><option value="">All departments</option>{options.departments.map((item) => <option key={item.id} value={item.departmentId || item.id}>{item.name}</option>)}</select>
+        <select value={classId} onChange={(event) => { setClassId(event.target.value); setStreamId(""); }} className="input">
           <option value="">All classes</option>
-          {options.classes.map((item) => <option key={item.id} value={item.classId || item.id}>{item.name}</option>)}
+          {options.classes.filter((item) => !departmentId || students.some((student) => matchesAcademicOption(student.departmentId || student.department, departmentId, options.departments) && matchesAcademicOption(student.classId || student.className || student.class, item.classId || item.id || item.name, options.classes))).map((item) => <option key={item.id} value={item.classId || item.id}>{item.name}</option>)}
         </select>
+        <select value={streamId} onChange={(event) => setStreamId(event.target.value)} className="input"><option value="">All streams</option>{options.streams.filter((item) => !classId || matchesAcademicOption(item.classId || item.className, classId, options.classes)).map((item) => <option key={item.id} value={item.streamId || item.id}>{item.name}</option>)}</select>
         <select value={status} onChange={(event) => setStatus(event.target.value)} className="input">
           <option value="">All statuses</option>
           <option value="active">Active</option>
@@ -174,7 +188,7 @@ export default function StudentsDirectoryPage() {
             {!loading && filteredStudents.map((student) => (
               <tr key={student.id} className="hover:bg-blue-50/50">
                 <td className="border-b border-slate-300 bg-blue-50/40 px-4 py-2 align-top leading-4"><p className="font-medium text-slate-900">{student.displayName}</p><p className="text-xs text-slate-500">{student.studentId || student.id} | {student.email || "No email"}</p></td>
-                <td className="border-b border-slate-300 bg-slate-50 px-4 py-2 align-top leading-4"><p>{className(student)}</p><p className="text-xs text-slate-500">{streamName(student)}</p></td>
+                <td className="border-b border-slate-300 bg-slate-50 px-4 py-2 align-top leading-4"><p className="font-medium">{student.department || student.departmentId || "-"}</p><p>{className(student)}</p><p className="text-xs text-slate-500">{streamName(student)}</p></td>
                 <td className="border-b border-slate-300 bg-amber-50/40 px-4 py-2 align-top text-slate-600">{student.parentId || "-"}</td>
                 <td className="border-b border-slate-300 bg-emerald-50/30 px-4 py-2 align-top"><span className={`rounded-full px-2 py-1 text-xs font-medium ${statusOf(student) === "active" ? "bg-green-50 text-green-700" : statusOf(student) === "withdrawn" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-600"}`}>{statusOf(student)}</span></td>
                 <td className="border-b border-slate-300 bg-white px-4 py-2 align-top"><div className="flex justify-end gap-1"><button title="Edit student" onClick={() => setEditing(student)} className="rounded-md p-1.5 text-primary hover:bg-primary"><Pencil size={16} /></button>{statusOf(student) === "active" && <button title="Mark student withdrawn" onClick={() => void archiveStudent(student)} className="rounded-md p-1.5 text-amber-600 hover:bg-amber-50"><UserMinus size={16} /></button>}{statusOf(student) === "withdrawn" && <span title="Withdrawn record retained for reporting" className="rounded-md p-1.5 text-slate-400"><Archive size={16} /></span>}</div></td>
@@ -194,8 +208,9 @@ export default function StudentsDirectoryPage() {
               <ProfilePhotoField value={editing.profilePhotoUrl || editing.photoUrl} storagePath={`students/${editing.id}/profile-photo`} onChange={(url) => setEditing({ ...editing, profilePhotoUrl: url, photoUrl: url })} />
               <Field label="Full name"><input value={editing.displayName || ""} onChange={(event) => setEditing({ ...editing, displayName: event.target.value })} className="w-full rounded-md border-2 border-slate-400 px-3 py-2" /></Field>
               <Field label="Parent ID"><input value={editing.parentId || ""} readOnly className="w-full rounded-md border-2 border-slate-400 bg-slate-50 px-3 py-2 text-slate-600" /></Field>
-              <Field label="Class"><select value={editing.classId || ""} onChange={(event) => setEditing({ ...editing, classId: event.target.value, streamId: "" })} className="w-full rounded-md border-2 border-slate-400 px-3 py-2"><option value="">Unassigned</option>{options.classes.map((item) => <option key={item.id} value={item.classId || item.id}>{item.name}</option>)}</select></Field>
-              <Field label="Stream"><select value={editing.streamId || editing.stream || ""} onChange={(event) => setEditing({ ...editing, streamId: event.target.value, stream: event.target.value })} className="w-full rounded-md border-2 border-slate-400 px-3 py-2"><option value="">Unassigned</option>{options.streams.filter((item) => !editing.classId || item.classId === editing.classId).map((item) => <option key={item.id} value={item.streamId || item.id}>{item.name}</option>)}</select></Field>
+              <Field label="Department"><select value={editing.departmentId || editing.department || ""} onChange={(event) => setEditing({ ...editing, departmentId: event.target.value, department: options.departments.find((item) => (item.departmentId || item.id) === event.target.value)?.name || "" })} className="w-full rounded-md border-2 border-slate-400 px-3 py-2"><option value="">Unassigned</option>{options.departments.map((item) => <option key={item.id} value={item.departmentId || item.id}>{item.name}</option>)}</select></Field>
+              <Field label="Class"><select value={editing.classId || editing.class || editing.className || ""} onChange={(event) => setEditing({ ...editing, classId: event.target.value, className: options.classes.find((item) => (item.classId || item.id) === event.target.value)?.name || "", streamId: "", stream: "" })} className="w-full rounded-md border-2 border-slate-400 px-3 py-2"><option value="">Unassigned</option>{options.classes.map((item) => <option key={item.id} value={item.classId || item.id}>{item.name}</option>)}</select></Field>
+              <Field label="Stream"><select value={editing.streamId || editing.stream || ""} onChange={(event) => setEditing({ ...editing, streamId: event.target.value, stream: options.streams.find((item) => (item.streamId || item.id) === event.target.value)?.name || event.target.value })} className="w-full rounded-md border-2 border-slate-400 px-3 py-2"><option value="">Unassigned</option>{options.streams.filter((item) => !editing.classId || String(item.classId || "") === String(editing.classId) || String(item.className || "") === String(editing.className || "")).map((item) => <option key={item.id} value={item.streamId || item.id}>{item.name}</option>)}</select></Field>
               <Field label="Gender"><select value={editing.gender || ""} onChange={(event) => setEditing({ ...editing, gender: event.target.value })} className="w-full rounded-md border-2 border-slate-400 px-3 py-2"><option value="">Not specified</option><option value="female">Female</option><option value="male">Male</option></select></Field>
               <Field label="Status"><select value={statusOf(editing)} onChange={(event) => setEditing({ ...editing, status: event.target.value as StudentDirectoryRecord["status"] })} className="w-full rounded-md border-2 border-slate-400 px-3 py-2"><option value="active">Active</option><option value="inactive">Inactive</option><option value="withdrawn">Withdrawn</option><option value="archived">Archived</option></select></Field>
             </div></div>

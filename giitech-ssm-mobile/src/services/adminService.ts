@@ -27,6 +27,8 @@ export type StudentDirectoryRecord = {
   studentId: string;
   displayName: string;
   email: string;
+  photoUrl?: string;
+  profilePhotoUrl?: string;
   classId: string;
   streamId: string;
   academicYear: string;
@@ -45,6 +47,8 @@ export type StaffDirectoryRecord = {
   staffId?: string;
   displayName: string;
   email: string;
+  photoUrl?: string;
+  profilePhotoUrl?: string;
   departmentId: string;
   subject: string;
   phone: string;
@@ -79,6 +83,8 @@ function studentFromData(id: string, data: Record<string, unknown>, pending = fa
     studentId: String(data.studentId || id),
     displayName: String(data.displayName || data.studentName || data.name || "Student"),
     email: String(data.email || ""),
+    photoUrl: String(data.photoUrl || data.profilePhotoUrl || ""),
+    profilePhotoUrl: String(data.profilePhotoUrl || data.photoUrl || ""),
     classId: String(data.classId || ""),
     streamId: String(data.streamId || data.stream || ""),
     academicYear: String(data.academicYear || ""),
@@ -98,6 +104,8 @@ function staffFromData(id: string, data: Record<string, unknown>, pending = fals
     staffId: data.staffId ? String(data.staffId) : undefined,
     displayName: String(data.displayName || data.name || "Staff member"),
     email: String(data.email || ""),
+    photoUrl: String(data.photoUrl || data.profilePhotoUrl || ""),
+    profilePhotoUrl: String(data.profilePhotoUrl || data.photoUrl || ""),
     departmentId: String(data.departmentId || data.department || ""),
     subject: String(data.subject || data.subjectId || ""),
     phone: String(data.phone || ""),

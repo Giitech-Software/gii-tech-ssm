@@ -10,7 +10,6 @@ export { createManagedUser, createTenantWithAdmin, manageTenants, deleteManagedU
 export { scheduledLibraryOverdueSync } from "./library";
 export { verifyAttendanceFace, enrollAttendanceFace } from "./rekognition";
 export { backfillAstemTenant } from "./tenantMigration";
-export { removeBulkInAppNotifications } from "./twilioMessaging";
 // Optional paid integrations are intentionally excluded from this deployment:
 // paymentGateway, aiAssessment, institutionalAi, twilioMessaging, and
 // pushNotifications. Their source remains available for later re-enablement.

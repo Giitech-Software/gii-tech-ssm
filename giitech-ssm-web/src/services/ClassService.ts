@@ -28,6 +28,33 @@ export const fetchClasses = async () => {
   }));
 };
 
+export const fetchClassTeachers = async () => {
+  const [teacherSnapshot, userSnapshot] = await Promise.all([
+    getDocs(query(collection(db, "teachers"), where("tenantId", "==", TENANT_ID))),
+    getDocs(query(collection(db, "users"), where("tenantId", "==", TENANT_ID))),
+  ]);
+  const records = new Map<string, any>();
+  teacherSnapshot.docs.forEach((item) => records.set(item.id, { id: item.id, ...item.data() }));
+  userSnapshot.docs.forEach((item) => {
+    const data = item.data();
+    if (data.role === "teacher") records.set(item.id, { id: item.id, ...data });
+  });
+  return [...records.values()].map((item) => ({
+    ...item,
+    assignmentId: item.userId || item.teacherId || item.id,
+    displayName: item.displayName || item.name || item.fullName || item.email || item.userId || item.id,
+  }));
+};
+
+export const assignClassTeacher = async (classId: string, teacherId: string, teacherName: string) => {
+  await setDoc(doc(db, "classes", classId), {
+    teacherId: teacherId || null,
+    classTeacherId: teacherId || null,
+    classTeacherName: teacherName || null,
+    updatedAt: serverTimestamp(),
+  }, { merge: true });
+};
+
 /**
  * ✅ Add a new class under a department
  */

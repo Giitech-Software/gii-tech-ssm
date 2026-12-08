@@ -15,7 +15,9 @@ type GroupBy = "student" | "class" | "subject";
 
 function average(values: TeacherGradeRecord[]) {
   if (!values.length) return 0;
-  return Math.round(values.reduce((total, grade) => total + grade.score, 0) / values.length);
+  return Math.round(
+    values.reduce((total, grade) => total + grade.score, 0) / values.length,
+  );
 }
 
 function groupGrades(grades: TeacherGradeRecord[], groupBy: GroupBy) {
@@ -39,7 +41,10 @@ function groupGrades(grades: TeacherGradeRecord[], groupBy: GroupBy) {
       average: average(records),
       pending: records.filter((grade) => grade.pending).length,
     }))
-    .sort((left, right) => right.average - left.average || left.name.localeCompare(right.name));
+    .sort(
+      (left, right) =>
+        right.average - left.average || left.name.localeCompare(right.name),
+    );
 }
 
 function formatGradeTitle(grade: TeacherGradeRecord) {
@@ -64,7 +69,11 @@ export default function TeacherGradesPage() {
       setSummary(result.data);
       setOffline(result.source === "cache");
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Unable to load teacher grades.");
+      setError(
+        loadError instanceof Error
+          ? loadError.message
+          : "Unable to load teacher grades.",
+      );
     } finally {
       setLoading(false);
     }
@@ -74,15 +83,26 @@ export default function TeacherGradesPage() {
     void load();
   }, [load]);
 
-  const grouped = useMemo(() => groupGrades(summary?.grades || [], groupBy), [groupBy, summary]);
-  const recentGrades = useMemo(() => (summary?.grades || []).slice(0, 12), [summary]);
+  const grouped = useMemo(
+    () => groupGrades(summary?.grades || [], groupBy),
+    [groupBy, summary],
+  );
+  const recentGrades = useMemo(
+    () => (summary?.grades || []).slice(0, 12),
+    [summary],
+  );
 
   return (
     <TeacherPageShell
       subtitle="Review assignment and exam marks recorded from your teacher dashboard."
       title="Grade summary"
     >
-      <StudentDataState error={error} loading={loading} offline={offline} onRefresh={load} />
+      <StudentDataState
+        error={error}
+        loading={loading}
+        offline={offline}
+        onRefresh={load}
+      />
 
       {!!summary && (
         <>
@@ -93,14 +113,23 @@ export default function TeacherGradesPage() {
               ["Subjects", summary.subjects],
               ["Records", summary.grades.length],
             ].map(([label, value]) => (
-              <View className="mb-3 w-[48%] rounded-3xl border border-slate-200 bg-white p-4" key={label}>
-                <Text className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</Text>
-                <Text className="mt-3 text-3xl font-black text-slate-900">{value}</Text>
+              <View
+                className="mb-3 w-[48%] rounded-3xl border border-slate-200 bg-white p-4"
+                key={label}
+              >
+                <Text className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  {label}
+                </Text>
+                <Text className="mt-3 text-3xl font-black text-slate-900">
+                  {value}
+                </Text>
               </View>
             ))}
           </View>
 
-          <Text className="mt-3 text-xs font-bold uppercase tracking-widest text-slate-500">Group by</Text>
+          <Text className="mt-3 text-xs font-bold uppercase tracking-widest text-slate-500">
+            Group by
+          </Text>
           <View className="mt-2 flex-row flex-wrap">
             {(["student", "class", "subject"] as const).map((option) => (
               <Pressable
@@ -110,7 +139,9 @@ export default function TeacherGradesPage() {
                 key={option}
                 onPress={() => setGroupBy(option)}
               >
-                <Text className={`text-sm font-bold capitalize ${groupBy === option ? "text-white" : "text-slate-700"}`}>
+                <Text
+                  className={`text-sm font-bold capitalize ${groupBy === option ? "text-white" : "text-slate-700"}`}
+                >
                   {option}
                 </Text>
               </Pressable>
@@ -125,13 +156,20 @@ export default function TeacherGradesPage() {
 
           {!!grouped.length && (
             <>
-              <Text className="mt-4 text-lg font-extrabold text-slate-900">Summary</Text>
+              <Text className="mt-4 text-lg font-extrabold text-slate-900">
+                Summary
+              </Text>
               <View className="mt-2">
                 {grouped.map((item) => (
-                  <View className="mb-3 rounded-3xl border border-slate-200 bg-white p-5" key={item.name}>
+                  <View
+                    className="mb-3 rounded-3xl border-[3px] border-blue-600 bg-white p-5"
+                    key={item.name}
+                  >
                     <View className="flex-row items-start justify-between">
                       <View className="mr-3 flex-1">
-                        <Text className="text-base font-extrabold text-slate-900">{item.name}</Text>
+                        <Text className="text-base font-extrabold text-slate-900">
+                          {item.name}
+                        </Text>
                         <Text className="mt-1 text-xs font-semibold text-slate-500">
                           {item.count} grade record{item.count === 1 ? "" : "s"}
                         </Text>
@@ -153,21 +191,32 @@ export default function TeacherGradesPage() {
 
           {!!recentGrades.length && (
             <>
-              <Text className="mt-3 text-lg font-extrabold text-slate-900">Recent grades</Text>
+              <Text className="mt-3 text-lg font-extrabold text-slate-900">
+                Recent grades
+              </Text>
               <View className="mt-2">
                 {recentGrades.map((grade) => (
-                  <View className="mb-3 rounded-3xl border border-slate-200 bg-white p-5" key={grade.id}>
+                  <View
+                    className="mb-3 rounded-3xl border-[3px] border-violet-600 bg-white p-5"
+                    key={grade.id}
+                  >
                     <View className="flex-row items-start justify-between">
                       <View className="mr-3 flex-1">
-                        <Text className="text-base font-extrabold text-slate-900">{grade.studentName}</Text>
+                        <Text className="text-base font-extrabold text-slate-900">
+                          {grade.studentName}
+                        </Text>
                         <Text className="mt-1 text-sm font-semibold text-emerald-700">
                           {formatGradeTitle(grade)}
                         </Text>
                       </View>
-                      <Text className="text-xl font-black text-slate-900">{grade.score}%</Text>
+                      <Text className="text-xl font-black text-slate-900">
+                        {grade.score}%
+                      </Text>
                     </View>
                     <Text className="mt-3 text-xs text-slate-500">
-                      {grade.subject} | {grade.className || grade.classId || "Class"} | {grade.term || "Term"}
+                      {grade.subject} |{" "}
+                      {grade.className || grade.classId || "Class"} |{" "}
+                      {grade.term || "Term"}
                     </Text>
                     {!!grade.feedback && (
                       <Text className="mt-3 rounded-2xl bg-slate-50 p-3 text-sm leading-5 text-slate-600">
@@ -175,7 +224,9 @@ export default function TeacherGradesPage() {
                       </Text>
                     )}
                     {grade.pending && (
-                      <Text className="mt-3 text-xs font-bold uppercase text-amber-700">Queued for sync</Text>
+                      <Text className="mt-3 text-xs font-bold uppercase text-amber-700">
+                        Queued for sync
+                      </Text>
                     )}
                   </View>
                 ))}

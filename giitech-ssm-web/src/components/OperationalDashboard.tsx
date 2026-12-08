@@ -24,6 +24,8 @@ import {
 import { syncWorkflowEscalations } from "../services/WorkflowEscalationService";
 import { backfillAstemTenant } from "../services/TenantMigrationService";
 import { useAuth } from "../contexts/AuthContext";
+import { fetchNotificationsForUser, type WorkflowNotification } from "../services/NotificationService";
+import DashboardAlert from "./DashboardAlert";
 
 interface OperationalDashboardProps {
   title: string;
@@ -99,7 +101,7 @@ export default function OperationalDashboard({
   title,
   showAccountMetrics = false,
 }: OperationalDashboardProps) {
-  const { role } = useAuth();
+  const { role, user } = useAuth();
   const [metrics, setMetrics] = useState<OperationalMetrics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -108,6 +110,8 @@ export default function OperationalDashboard({
   const [migrating, setMigrating] = useState(false);
   const [activeBanner, setActiveBanner] = useState(0);
   const [showStaticBanner, setShowStaticBanner] = useState(false);
+  const [alerts, setAlerts] = useState<WorkflowNotification[]>([]);
+  const [alertIndex, setAlertIndex] = useState(0);
 
   const roleSlides = roleBannerIndexes[role || ""] || roleBannerIndexes.admin;
   const displayedBannerIndex = showStaticBanner ? 0 : roleSlides[activeBanner];
@@ -169,6 +173,13 @@ export default function OperationalDashboard({
     void loadMetrics();
   }, [loadMetrics]);
 
+  useEffect(() => {
+    if (!user?.uid || !role) return;
+    void fetchNotificationsForUser({ userId: user.uid, role, unreadOnly: true })
+      .then((items) => setAlerts(items.filter((item) => item.category === "alert")))
+      .catch((loadError) => console.warn("Unable to load dashboard alerts", loadError));
+  }, [role, user?.uid]);
+
   if (!metrics && loading) {
     return (
       <div className="surface flex min-h-80 items-center justify-center gap-3 text-sm text-slate-500">
@@ -194,7 +205,8 @@ export default function OperationalDashboard({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="relative space-y-6">
+      {alerts[alertIndex] && <DashboardAlert alert={alerts[alertIndex]} onDismiss={() => setAlertIndex((current) => current + 1)} />}
       <header className="dashboard-toolbar flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-5 sm:p-6">
         <div>
           <p className="dashboard-toolbar-brand text-xs font-bold uppercase tracking-[0.24em]">ASTEM-SSM</p>

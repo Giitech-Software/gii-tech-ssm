@@ -9,9 +9,10 @@ import { SyncProvider } from "../src/contexts/SyncContext";
 import { PushNotificationBridge } from "../src/components/PushNotificationBridge";
 import "../global.css";
 
-const defaultTextStyle = { fontFamily: "Inter", fontSize: 15 };
+const defaultTextStyle = { fontFamily: "Inter", fontSize: 17, lineHeight: 27, letterSpacing: 0.1 };
+const fieldTextStyle = { fontFamily: "Inter", fontSize: 16, lineHeight: 24, letterSpacing: 0.05 };
 (Text as typeof Text & { defaultProps?: { style?: typeof defaultTextStyle } }).defaultProps = { style: defaultTextStyle };
-(TextInput as typeof TextInput & { defaultProps?: { style?: typeof defaultTextStyle } }).defaultProps = { style: defaultTextStyle };
+(TextInput as typeof TextInput & { defaultProps?: { style?: typeof fieldTextStyle } }).defaultProps = { style: fieldTextStyle };
 const interFonts = {
   Inter: require("../assets/fonts/Inter-Regular.ttf"),
   InterMedium: require("../assets/fonts/Inter-Medium.ttf"),

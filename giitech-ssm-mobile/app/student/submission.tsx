@@ -4,11 +4,20 @@ import { useCallback, useEffect, useState } from "react";
 import { useLocalSearchParams } from "expo-router";
 import * as DocumentPicker from "expo-document-picker";
 import type { DocumentPickerAsset } from "expo-document-picker";
-import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { StudentPageShell } from "../../src/components/StudentPageShell";
 import { useAuth } from "../../src/contexts/AuthContext";
 import { useSync } from "../../src/contexts/SyncContext";
-import { fetchStudentAssignments, type StudentAssignment } from "../../src/services/studentDetailService";
+import {
+  fetchStudentAssignments,
+  type StudentAssignment,
+} from "../../src/services/studentDetailService";
 import { validatePickedAttachment } from "../../src/services/attachmentUploadService";
 import {
   clearSubmissionDraft,
@@ -26,8 +35,12 @@ export default function StudentSubmissionPage() {
   const { queueAttachmentUpload, queueWrite } = useSync();
   const [assignment, setAssignment] = useState<StudentAssignment | null>(null);
   const [responseText, setResponseText] = useState("");
-  const [questionResponses, setQuestionResponses] = useState<Record<string, string>>({});
-  const [attachment, setAttachment] = useState<DocumentPickerAsset | null>(null);
+  const [questionResponses, setQuestionResponses] = useState<
+    Record<string, string>
+  >({});
+  const [attachment, setAttachment] = useState<DocumentPickerAsset | null>(
+    null,
+  );
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
@@ -42,13 +55,21 @@ export default function StudentSubmissionPage() {
         fetchStudentAssignments(user.uid),
         readSubmissionDraft(user.uid, assignmentId),
       ]);
-      const selectedAssignment = findCachedAssignment(assignments.data, assignmentId);
-      if (!selectedAssignment) throw new Error("This assignment could not be found.");
+      const selectedAssignment = findCachedAssignment(
+        assignments.data,
+        assignmentId,
+      );
+      if (!selectedAssignment)
+        throw new Error("This assignment could not be found.");
       setAssignment(selectedAssignment);
       setResponseText(draft?.responseText || "");
       setQuestionResponses(draft?.questionResponses || {});
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Unable to open this assignment.");
+      setError(
+        loadError instanceof Error
+          ? loadError.message
+          : "Unable to open this assignment.",
+      );
     } finally {
       setLoading(false);
     }
@@ -61,14 +82,21 @@ export default function StudentSubmissionPage() {
   useEffect(() => {
     if (!user || !assignmentId || loading) return;
     const timeout = setTimeout(() => {
-      void saveSubmissionDraft(user.uid, assignmentId, responseText, questionResponses);
+      void saveSubmissionDraft(
+        user.uid,
+        assignmentId,
+        responseText,
+        questionResponses,
+      );
     }, 400);
     return () => clearTimeout(timeout);
   }, [assignmentId, loading, questionResponses, responseText, user]);
 
   const submit = async () => {
     if (!user || !assignment || !assignmentId) return;
-    const isAutoMarked = ["objective", "quiz", "short-answer"].includes(assignment.type);
+    const isAutoMarked = ["objective", "quiz", "short-answer"].includes(
+      assignment.type,
+    );
     const requiresAttachment = ["file", "project"].includes(assignment.type);
     const assessmentResponses: StudentAssessmentResponse[] = isAutoMarked
       ? assignment.questions.map((question, index) => {
@@ -77,13 +105,17 @@ export default function StudentSubmissionPage() {
             question: question.question,
             selected,
             correct:
-              selected.trim().toLowerCase() === question.answer.trim().toLowerCase() &&
-              selected.trim() !== "",
+              selected.trim().toLowerCase() ===
+                question.answer.trim().toLowerCase() && selected.trim() !== "",
           };
         })
       : [];
 
-    if (isAutoMarked && (!assignment.questions.length || assessmentResponses.some((item) => !item.selected.trim()))) {
+    if (
+      isAutoMarked &&
+      (!assignment.questions.length ||
+        assessmentResponses.some((item) => !item.selected.trim()))
+    ) {
       setError("Answer every question before submitting.");
       return;
     }
@@ -138,10 +170,14 @@ export default function StudentSubmissionPage() {
       setMessage(
         syncResult === "synced"
           ? "Response submitted successfully."
-          : "Response saved on this device and queued for sync."
+          : "Response saved on this device and queued for sync.",
       );
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "Unable to save your response.");
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : "Unable to save your response.",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -166,7 +202,11 @@ export default function StudentSubmissionPage() {
         setAttachment(result.assets[0]);
       } catch (pickError) {
         setAttachment(null);
-        setError(pickError instanceof Error ? pickError.message : "Unable to use this file.");
+        setError(
+          pickError instanceof Error
+            ? pickError.message
+            : "Unable to use this file.",
+        );
       }
     }
   };
@@ -181,18 +221,21 @@ export default function StudentSubmissionPage() {
       ) : (
         <>
           {!!assignment?.description && (
-            <View className="surface mt-5 p-5">
+            <View className="surface mt-5 border-[3px] border-blue-600 p-5">
               <Text className="text-xs font-bold uppercase tracking-widest text-slate-500">
                 Instructions
               </Text>
-              <Text className="mt-3 text-sm leading-6 text-slate-700">{assignment.description}</Text>
+              <Text className="mt-3 text-sm leading-6 text-slate-700">
+                {assignment.description}
+              </Text>
             </View>
           )}
-          {assignment && ["objective", "quiz", "short-answer"].includes(assignment.type) ? (
+          {assignment &&
+          ["objective", "quiz", "short-answer"].includes(assignment.type) ? (
             <View className="mt-5">
               {assignment.questions.map((question, index) => (
                 <View
-                  className="surface mb-4 p-5"
+                  className="surface mb-4 border-[3px] border-violet-600 p-5"
                   key={`${question.question}-${index}`}
                 >
                   <Text className="text-base font-extrabold leading-6 text-slate-900">
@@ -203,7 +246,10 @@ export default function StudentSubmissionPage() {
                       className="input mt-4 min-h-28 p-4 text-base leading-6"
                       multiline
                       onChangeText={(value) =>
-                        setQuestionResponses((current) => ({ ...current, [String(index)]: value }))
+                        setQuestionResponses((current) => ({
+                          ...current,
+                          [String(index)]: value,
+                        }))
                       }
                       placeholder="Type your answer..."
                       placeholderTextColor="#94a3b8"
@@ -213,7 +259,8 @@ export default function StudentSubmissionPage() {
                   ) : (
                     <View className="mt-4">
                       {question.options.map((option) => {
-                        const selected = questionResponses[String(index)] === option;
+                        const selected =
+                          questionResponses[String(index)] === option;
                         return (
                           <Pressable
                             className={`mb-2 rounded-2xl border p-4 ${
@@ -229,7 +276,9 @@ export default function StudentSubmissionPage() {
                               }))
                             }
                           >
-                            <Text className={`text-sm ${selected ? "font-bold text-sky-800" : "text-slate-700"}`}>
+                            <Text
+                              className={`text-sm ${selected ? "font-bold text-sky-800" : "text-slate-700"}`}
+                            >
                               {option}
                             </Text>
                           </Pressable>
@@ -240,11 +289,12 @@ export default function StudentSubmissionPage() {
                 </View>
               ))}
               <Text className="text-xs text-slate-500">
-                Answers are saved on this device automatically and marked when submitted.
+                Answers are saved on this device automatically and marked when
+                submitted.
               </Text>
             </View>
           ) : (
-            <View className="surface mt-5 p-5">
+            <View className="surface mt-5 border-[3px] border-violet-600 p-5">
               <Text className="text-xs font-bold uppercase tracking-widest text-slate-500">
                 Your response
               </Text>
@@ -262,43 +312,50 @@ export default function StudentSubmissionPage() {
               </Text>
             </View>
           )}
-          {assignment && ["file", "project", "essay"].includes(assignment.type) && (
-            <View className="surface mt-5 p-5">
-              <Text className="text-xs font-bold uppercase tracking-widest text-slate-500">
-                Attachment
-              </Text>
-              <Text className="mt-3 text-sm leading-5 text-slate-600">
-                PDF, Word, text, or image files below 10 MB.
-              </Text>
-              {!!attachment && (
-                <View className="mt-4 rounded-2xl bg-slate-50 p-4">
-                  <Text className="text-sm font-bold text-slate-900">{attachment.name}</Text>
-                  <Text className="mt-1 text-xs text-slate-500">
-                    {attachment.mimeType || "Unknown file type"} |{" "}
-                    {attachment.size ? `${(attachment.size / 1024).toFixed(1)} KB` : "Size unavailable"}
-                  </Text>
-                </View>
-              )}
-              <View className="mt-4 flex-row">
-                <Pressable
-                  className="mr-3 rounded-2xl bg-slate-900 px-4 py-3 active:bg-slate-700"
-                  onPress={pickAttachment}
-                >
-                  <Text className="text-sm font-bold text-white">
-                    {attachment ? "Replace file" : "Choose file"}
-                  </Text>
-                </Pressable>
+          {assignment &&
+            ["file", "project", "essay"].includes(assignment.type) && (
+              <View className="surface mt-5 border-[3px] border-emerald-600 p-5">
+                <Text className="text-xs font-bold uppercase tracking-widest text-slate-500">
+                  Attachment
+                </Text>
+                <Text className="mt-3 text-sm leading-5 text-slate-600">
+                  PDF, Word, text, or image files below 10 MB.
+                </Text>
                 {!!attachment && (
-                  <Pressable
-                    className="rounded-2xl bg-red-50 px-4 py-3 active:bg-red-100"
-                    onPress={() => setAttachment(null)}
-                  >
-                    <Text className="text-sm font-bold text-red-700">Remove</Text>
-                  </Pressable>
+                  <View className="mt-4 rounded-2xl bg-slate-50 p-4">
+                    <Text className="text-sm font-bold text-slate-900">
+                      {attachment.name}
+                    </Text>
+                    <Text className="mt-1 text-xs text-slate-500">
+                      {attachment.mimeType || "Unknown file type"} |{" "}
+                      {attachment.size
+                        ? `${(attachment.size / 1024).toFixed(1)} KB`
+                        : "Size unavailable"}
+                    </Text>
+                  </View>
                 )}
+                <View className="mt-4 flex-row">
+                  <Pressable
+                    className="mr-3 rounded-2xl bg-slate-900 px-4 py-3 active:bg-slate-700"
+                    onPress={pickAttachment}
+                  >
+                    <Text className="text-sm font-bold text-white">
+                      {attachment ? "Replace file" : "Choose file"}
+                    </Text>
+                  </Pressable>
+                  {!!attachment && (
+                    <Pressable
+                      className="rounded-2xl bg-red-50 px-4 py-3 active:bg-red-100"
+                      onPress={() => setAttachment(null)}
+                    >
+                      <Text className="text-sm font-bold text-red-700">
+                        Remove
+                      </Text>
+                    </Pressable>
+                  )}
+                </View>
               </View>
-            </View>
-          )}
+            )}
           {!!message && (
             <Text className="status-success mt-4 text-sm font-semibold">
               {message}
@@ -317,13 +374,15 @@ export default function StudentSubmissionPage() {
             {submitting ? (
               <View className="flex-row items-center">
                 <ActivityIndicator color="#ffffff" />
-                <Text className="ml-2 text-base font-bold text-white">Submitting...</Text>
+                <Text className="ml-2 text-base font-bold text-white">
+                  Submitting...
+                </Text>
               </View>
             ) : (
-              <Text className={`text-base font-bold ${assignment ? "text-white" : "text-slate-500"}`}>
-                {assignment
-                  ? "Submit"
-                  : "Loading assignment..."}
+              <Text
+                className={`text-base font-bold ${assignment ? "text-white" : "text-slate-500"}`}
+              >
+                {assignment ? "Submit" : "Loading assignment..."}
               </Text>
             )}
           </Pressable>

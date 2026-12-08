@@ -47,7 +47,7 @@ export default function AdminAiSettingsPage() {
       title="AI cost controls"
       subtitle="Manage usage limits, token pricing, budget protection, and teacher access."
     >
-      <View className="mt-5 gap-3 rounded-2xl border-2 border-violet-200 bg-violet-50 p-5 shadow-sm">
+      <View className="mt-5 gap-3 rounded-2xl border-[3px] border-violet-600 bg-violet-50 p-5 shadow-sm">
         {(
           [
             ["dailyGenerationLimit", "Daily generation limit"],

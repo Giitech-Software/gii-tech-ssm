@@ -78,7 +78,7 @@ export default function AdminDepartmentsPage() {
     <AdminPageShell subtitle="Define the major academic and operational divisions in the school." title="Departments">
       <StudentDataState error={error} loading={loading} offline={offline} onRefresh={load} />
       {!!message && <Text className="status-success mt-4 text-sm font-semibold">{message}</Text>}
-      <View className="surface mt-5 border-primary p-5">
+      <View className="surface mt-5 border-[3px] border-indigo-600 p-5">
         <Text className="text-lg font-extrabold text-slate-900">Add department</Text>
         <TextInput className="input mt-4 text-base" onChangeText={setName} placeholder="Department name" placeholderTextColor="#94a3b8" value={name} />
         <TextInput className="input mt-3 text-base" onChangeText={setHead} placeholder="Department head" placeholderTextColor="#94a3b8" value={head} />
@@ -86,7 +86,7 @@ export default function AdminDepartmentsPage() {
       </View>
       <View className="mt-5">
         {directory?.departments.map((item) => (
-          <View className="surface mb-3 p-5" key={item.id}>
+          <View className="surface mb-3 border-[3px] border-slate-200 p-5" key={item.id}>
             <Text className="text-lg font-extrabold text-slate-900">{item.name}</Text>
             <Text className="mt-1 text-xs text-slate-500">{item.id}</Text>
             <Text className="mt-3 text-sm text-slate-600">{item.head || "No department head assigned"}</Text>

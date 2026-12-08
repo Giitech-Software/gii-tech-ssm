@@ -103,7 +103,7 @@ service cloud.firestore {
     match /tenants/{tenantId} {
       allow read: if signedIn() && hasUserProfile() && tenantId == userProfile().get("tenantId", "");
       allow create: if isSuperAdmin();
-      allow update: if isSuperAdmin() || (isAdmin() && tenantId == userProfile().get("tenantId", "") && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["logoUrl", "logoStoragePath", "updatedAt"]));
+      allow update: if isSuperAdmin() || (isAdmin() && tenantId == userProfile().get("tenantId", "") && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["schoolName", "address", "headName", "headTitle", "schoolMotto", "logoUrl", "logoStoragePath", "signatureUrl", "signatureStoragePath", "signatureContentType", "updatedAt"]));
       allow delete: if isSuperAdmin();
     }
 
@@ -158,7 +158,9 @@ service cloud.firestore {
 
     match /classes/{classId} {
       allow read: if sameTenant(resource.data);
-      allow write: if sameTenant(request.resource.data) && isAdminStaff();
+      allow create: if sameTenant(request.resource.data) && isAdminStaff();
+      allow update: if sameTenant(resource.data) && sameTenant(request.resource.data) && isAdminStaff();
+      allow delete: if sameTenant(resource.data) && isAdminStaff();
     }
 
     match /streams/{streamId} {
@@ -190,7 +192,9 @@ service cloud.firestore {
 
     match /exams/{examId} {
       allow read: if sameTenant(resource.data);
-      allow write: if sameTenant(request.resource.data) && (isAdminStaff() || isTeacher());
+      allow create: if sameTenant(request.resource.data) && (isAdminStaff() || isTeacher());
+      allow update: if sameTenant(resource.data) && sameTenant(request.resource.data) && (isAdminStaff() || isTeacher());
+      allow delete: if sameTenant(resource.data) && isAdminStaff();
     }
 
     match /assignments/{assignmentId} {

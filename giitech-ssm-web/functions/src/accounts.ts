@@ -146,7 +146,21 @@ async function generateAccountId(role: AccountRole) {
 function profileData(role: AccountRole, id: string, uid: string, displayName: string, email: string, extra: Record<string, unknown>) {
   const base = { userId: uid, displayName, email, updatedAt: FieldValue.serverTimestamp() };
   if (role === "student") {
-    return { ...base, studentId: id, classId: String(extra.classId || ""), streamId: String(extra.streamId || ""), stream: String(extra.streamId || ""), parentId: String(extra.parentId || ""), status: "active" };
+    const departmentId = String(extra.departmentId || extra.department || "");
+    const streamId = String(extra.streamId || extra.stream || "");
+    return {
+      ...base,
+      studentId: id,
+      departmentId,
+      // Keep the legacy display field in sync for screens that still read it.
+      department: departmentId,
+      classId: String(extra.classId || ""),
+      streamId,
+      // Keep the legacy stream field in sync for existing consumers.
+      stream: streamId,
+      parentId: String(extra.parentId || ""),
+      status: "active",
+    };
   }
   if (role === "teacher") {
     return { ...base, teacherId: id, departmentId: String(extra.departmentId || ""), department: String(extra.departmentId || ""), subject: String(extra.subject || ""), status: "active" };

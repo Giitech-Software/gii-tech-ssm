@@ -22,6 +22,16 @@ export type PublishedReport = {
   studentId: string;
   studentName: string;
   className: string;
+  streamName?: string;
+  departmentName?: string;
+  educationLevel?: string;
+  schoolName?: string;
+  schoolAddress?: string;
+  schoolLogoUrl?: string;
+  schoolHeadName?: string;
+  schoolHeadTitle?: string;
+  schoolSignatureUrl?: string;
+  classTeacherName?: string;
   academicYear: string;
   term: string;
   subjects: { name: string; mark: number; classScore?: number; examScore?: number; finalScore?: number; grade: string; remark: string }[];
@@ -56,7 +66,7 @@ function parentFromData(id: string, data: Record<string, unknown>, pending = fal
 
 function reportFromData(id: string, data: Record<string, unknown>, pending = false): PublishedReport {
   const attendance = asRecord(data.attendance);
-  return { id, studentId: String(data.studentId || ""), studentName: String(data.studentName || "Student"), className: String(data.className || "Unassigned Class"), academicYear: String(data.academicYear || ""), term: String(data.term || ""), subjects: Array.isArray(data.subjects) ? data.subjects.map((item) => { const subject = asRecord(item); return { name: String(subject.name || "Subject"), mark: Number(subject.mark) || 0, classScore: subject.classScore == null ? undefined : Number(subject.classScore), examScore: subject.examScore == null ? undefined : Number(subject.examScore), finalScore: subject.finalScore == null ? undefined : Number(subject.finalScore), grade: String(subject.grade || ""), remark: String(subject.remark || "") }; }) : [], averageGrade: Number(data.averageGrade) || 0, gpa: data.gpa == null ? undefined : Number(data.gpa), positions: asRecord(data.positions) as PublishedReport["positions"], interests: String(data.interests || ""), conductRemark: String(data.conductRemark || ""), attendanceRemark: String(data.attendanceRemark || ""), nextSteps: String(data.nextSteps || ""), attendance: { present: Number(attendance.present) || 0, total: Number(attendance.total) || 0 }, published: data.published !== false, pending };
+  return { id, studentId: String(data.studentId || ""), studentName: String(data.studentName || "Student"), className: String(data.className || "Unassigned Class"), streamName: String(data.streamName || ""), departmentName: String(data.departmentName || ""), educationLevel: String(data.educationLevel || "shs"), schoolName: String(data.schoolName || ""), schoolAddress: String(data.schoolAddress || ""), schoolLogoUrl: String(data.schoolLogoUrl || ""), schoolHeadName: String(data.schoolHeadName || ""), schoolHeadTitle: String(data.schoolHeadTitle || "Head of School"), schoolSignatureUrl: String(data.schoolSignatureUrl || ""), classTeacherName: String(data.classTeacherName || ""), academicYear: String(data.academicYear || ""), term: String(data.term || ""), subjects: Array.isArray(data.subjects) ? data.subjects.map((item) => { const subject = asRecord(item); return { name: String(subject.name || "Subject"), mark: Number(subject.mark) || 0, classScore: subject.classScore == null ? undefined : Number(subject.classScore), examScore: subject.examScore == null ? undefined : Number(subject.examScore), finalScore: subject.finalScore == null ? undefined : Number(subject.finalScore), grade: String(subject.grade || ""), remark: String(subject.remark || "") }; }) : [], averageGrade: Number(data.averageGrade) || 0, gpa: data.gpa == null ? undefined : Number(data.gpa), positions: asRecord(data.positions) as PublishedReport["positions"], interests: String(data.interests || ""), conductRemark: String(data.conductRemark || ""), attendanceRemark: String(data.attendanceRemark || ""), nextSteps: String(data.nextSteps || ""), attendance: { present: Number(attendance.present) || 0, total: Number(attendance.total) || 0 }, published: data.published !== false, pending };
 }
 
 function overlay(data: AdminFamilyReportData, writes: Awaited<ReturnType<typeof getQueuedWrites>>, userId: string) {

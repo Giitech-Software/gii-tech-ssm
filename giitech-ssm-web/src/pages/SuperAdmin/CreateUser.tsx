@@ -39,6 +39,7 @@ export default function Signup({ initialRole = "student" }: { initialRole?: stri
   const [selectedDepartment, setSelectedDepartment] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [birthPlace, setBirthPlace] = useState("");
+  const [gender, setGender] = useState("");
   const [bulkRows, setBulkRows] = useState("");
   const [bulkMessage, setBulkMessage] = useState("");
 
@@ -122,11 +123,13 @@ export default function Signup({ initialRole = "student" }: { initialRole?: stri
         extraData.departmentId = selectedDepartment || "";
         extraData.dateOfBirth = dateOfBirth.trim();
         extraData.birthPlace = birthPlace.trim();
+        extraData.gender = gender;
       } else if (role === "teacher") {
         extraData.subjectId = selectedSubject || "";
         extraData.departmentId = selectedDepartment || "";
       } else if (role === "staff") {
         extraData.departmentId = selectedDepartment || "";
+        extraData.gender = gender;
       }
       if (role === "teacher" || role === "staff") extraData.phone = phone.trim();
 
@@ -156,6 +159,7 @@ export default function Signup({ initialRole = "student" }: { initialRole?: stri
       setProfilePhoto(null);
       setDateOfBirth("");
       setBirthPlace("");
+      setGender("");
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -264,6 +268,15 @@ export default function Signup({ initialRole = "student" }: { initialRole?: stri
             <label className="block text-sm font-medium text-dark mb-1">Phone number</label>
             <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required={role === "staff"} className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-blue-100" placeholder="e.g. 024 000 0000" />
             {role === "staff" && <p className="mt-1 text-xs text-slate-500">Used for bulk SMS and WhatsApp communication.</p>}
+          </div>}
+
+          {(role === "student" || role === "staff") && <div>
+            <label className="block text-sm font-medium text-dark mb-1">Sex</label>
+            <select required value={gender} onChange={(e) => setGender(e.target.value)} className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-blue-100">
+              <option value="">Select sex</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
           </div>}
 
           {/* Role */}

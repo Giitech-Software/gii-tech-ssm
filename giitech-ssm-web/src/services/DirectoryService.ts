@@ -15,6 +15,8 @@ export interface StudentDirectoryRecord {
   photoUrl?: string;
   profilePhotoUrl?: string;
   classId?: string;
+  class?: string;
+  className?: string;
   streamId?: string;
   stream?: string;
   departmentId?: string;
@@ -54,9 +56,35 @@ export interface AcademicOption {
   id: string;
   name: string;
   classId?: string;
+  className?: string;
   departmentId?: string;
+  departmentName?: string;
   streamId?: string;
+  stream?: string;
+  streamName?: string;
 }
+
+const normalized = (value: unknown) => String(value ?? "").trim().toLowerCase();
+
+export const academicOptionValues = (option: Partial<AcademicOption> | undefined) => [
+  option?.id,
+  option?.name,
+  option?.classId,
+  option?.className,
+  option?.departmentId,
+  option?.departmentName,
+  option?.streamId,
+  option?.stream,
+  option?.streamName,
+].filter(Boolean).map(normalized);
+
+export const matchesAcademicOption = (value: unknown, selected: string, options: AcademicOption[]) => {
+  if (!selected) return true;
+  const selectedValue = normalized(selected);
+  const option = options.find((item) => academicOptionValues(item).includes(selectedValue));
+  if (!option) return normalized(value) === selectedValue;
+  return academicOptionValues(option).includes(normalized(value));
+};
 
 const mapDocs = <T,>(snapshot: QuerySnapshot<DocumentData>) =>
   snapshot.docs.map((item) => ({ id: item.id, ...item.data() })) as T[];
@@ -99,16 +127,31 @@ function isAdministratorRole(role: unknown) {
 }
 
 export async function fetchAcademicOptions() {
-  const [departmentSnapshot, classSnapshot, streamSnapshot] = await Promise.all([
+  const [departmentResult, classResult, streamResult] = await Promise.allSettled([
     getDocs(query(collection(db, "departments"), where("tenantId", "==", TENANT_ID))),
     getDocs(query(collection(db, "classes"), where("tenantId", "==", TENANT_ID))),
     getDocs(query(collection(db, "streams"), where("tenantId", "==", TENANT_ID))),
   ]);
 
+  const departments = departmentResult.status === "fulfilled" ? mapDocs<AcademicOption>(departmentResult.value) : [];
+  const classes = classResult.status === "fulfilled" ? mapDocs<AcademicOption>(classResult.value) : [];
+  const streams = streamResult.status === "fulfilled" ? mapDocs<AcademicOption>(streamResult.value) : [];
+  // Older class records store streams inside the class document. Merge those
+  // records so report filters work regardless of which stream schema exists.
+  classes.forEach((item) => {
+    const embedded = (item as AcademicOption & { streams?: { streamId?: string; id?: string; name?: string }[] }).streams || [];
+    embedded.forEach((stream) => {
+      const id = String(stream.streamId || stream.id || "");
+      if (id && !streams.some((existing) => existing.streamId === id || existing.id === id || existing.name === stream.name)) {
+        streams.push({ id, streamId: id, name: String(stream.name || id), classId: item.classId || item.id });
+      }
+    });
+  });
+
   return {
-    departments: mapDocs<AcademicOption>(departmentSnapshot),
-    classes: mapDocs<AcademicOption>(classSnapshot),
-    streams: mapDocs<AcademicOption>(streamSnapshot),
+    departments,
+    classes,
+    streams,
   };
 }
 

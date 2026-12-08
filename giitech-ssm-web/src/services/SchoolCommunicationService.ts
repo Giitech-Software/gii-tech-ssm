@@ -4,11 +4,13 @@ import {
   deleteDoc,
   doc,
   getDocs,
+  getDoc,
   query,
   serverTimestamp,
   Timestamp,
   updateDoc,
   where,
+  writeBatch,
 } from "firebase/firestore";
 import { db } from "../firebaseConfig";
 import { TENANT_ID } from "../config/tenant";
@@ -76,7 +78,7 @@ export async function createAnnouncement(data: NewAnnouncement) {
   const audiences = data.audiences?.length ? data.audiences : [data.audience];
   const announcement = await addDoc(collection(db, "schoolAnnouncements"), { ...data, audience: audiences[0], audiences, tenantId: TENANT_ID, createdAt });
   if (data.published) {
-    await addDoc(collection(db, "notifications"), {
+    const notification = {
       tenantId: TENANT_ID,
       title: data.title.trim(),
       message: data.message.trim(),
@@ -87,8 +89,26 @@ export async function createAnnouncement(data: NewAnnouncement) {
       read: false,
       sourceAnnouncementId: announcement.id,
       createdAt,
-      ...(audiences.includes("all") ? { target: "all" } : {}),
-    });
+    };
+    const sender = data.createdBy ? (await getDoc(doc(db, "users", data.createdBy))).data() : null;
+    if (String(sender?.role || "").toLowerCase() === "superadmin") {
+      const allUsers = await getDocs(collection(db, "users"));
+      const selectedRoles = new Set(audiences.map((audience) => audience.toLowerCase()));
+      const recipients = allUsers.docs.filter((item) => {
+        const userRole = String(item.data().role || "").toLowerCase();
+        return userRole === "admin" || selectedRoles.has("all") || selectedRoles.has(userRole);
+      });
+      const batch = writeBatch(db);
+      recipients.forEach((recipient) => batch.set(doc(collection(db, "notifications")), {
+        ...notification,
+        tenantId: String(recipient.data().tenantId || TENANT_ID),
+        recipientUserId: recipient.id,
+        recipientRoles: [],
+      }));
+      await batch.commit();
+    } else {
+      await addDoc(collection(db, "notifications"), { ...notification, ...(audiences.includes("all") ? { target: "all" } : {}) });
+    }
   }
   return announcement;
 }
@@ -131,13 +151,46 @@ export async function fetchCalendarEvents(role?: string): Promise<CalendarEvent[
 }
 
 export async function createCalendarEvent(data: NewCalendarEvent) {
-  return addDoc(collection(db, "calendarEvents"), { ...data, createdAt: serverTimestamp() });
+  const createdAt = serverTimestamp();
+  const event = await addDoc(collection(db, "calendarEvents"), { ...data, createdAt });
+  const notification = {
+    tenantId: TENANT_ID,
+    title: `${data.eventType.charAt(0).toUpperCase()}${data.eventType.slice(1)}: ${data.title.trim()}`,
+    message: `${data.startDate}${data.endDate ? ` - ${data.endDate}` : ""}${data.location ? ` · ${data.location}` : ""}${data.description ? ` · ${data.description.trim()}` : ""}`,
+    category: "announcement",
+    recipientRoles: data.audience === "all" ? ["superadmin", "admin", "teacher", "student", "parent", "staff"] : [data.audience],
+    route: "/calendar",
+    active: true,
+    read: false,
+    sourceCalendarEventId: event.id,
+    createdAt,
+  };
+  const sender = data.createdBy ? (await getDoc(doc(db, "users", data.createdBy))).data() : null;
+  if (String(sender?.role || "").toLowerCase() === "superadmin") {
+    const users = await getDocs(collection(db, "users"));
+    const selectedRoles = new Set(["admin", ...(data.audience === "all" ? ["superadmin", "teacher", "student", "parent", "staff"] : [data.audience])]);
+    const batch = writeBatch(db);
+    users.docs.filter((item) => selectedRoles.has(String(item.data().role || "").toLowerCase())).forEach((item) => batch.set(doc(collection(db, "notifications")), { ...notification, tenantId: String(item.data().tenantId || TENANT_ID), recipientUserId: item.id, recipientRoles: [] }));
+    await batch.commit();
+  } else {
+    await addDoc(collection(db, "notifications"), { ...notification, ...(data.audience === "all" ? { target: "all" } : {}) });
+  }
+  return event;
 }
 
 export async function updateCalendarEvent(id: string, data: Partial<NewCalendarEvent>) {
   await updateDoc(doc(db, "calendarEvents", id), { ...data, updatedAt: serverTimestamp() });
+  const linked = await getDocs(query(collection(db, "notifications"), where("sourceCalendarEventId", "==", id)));
+  if (!linked.empty) {
+    const updates: { updatedAt: ReturnType<typeof serverTimestamp>; title?: string; message?: string } = { updatedAt: serverTimestamp() };
+    if (data.title || data.eventType) updates.title = `${(data.eventType || "academic").charAt(0).toUpperCase()}${(data.eventType || "academic").slice(1)}: ${data.title || "Calendar event"}`;
+    if (data.description || data.startDate || data.endDate || data.location) updates.message = `${data.startDate || ""}${data.endDate ? ` - ${data.endDate}` : ""}${data.location ? ` · ${data.location}` : ""}${data.description ? ` · ${data.description.trim()}` : ""}`;
+    await Promise.all(linked.docs.map((item) => updateDoc(item.ref, updates)));
+  }
 }
 
 export async function deleteCalendarEvent(id: string) {
   await deleteDoc(doc(db, "calendarEvents", id));
+  const linked = await getDocs(query(collection(db, "notifications"), where("sourceCalendarEventId", "==", id)));
+  await Promise.all(linked.docs.map((item) => deleteDoc(item.ref)));
 }

@@ -5,6 +5,7 @@ import { calculateFinalScore, getGradingConfiguration, gradeForScore } from "./G
 import { calculateRankings } from "./RankingService";
 import { fetchTermComments } from "./TermCommentsService";
 import { TENANT_ID } from "../config/tenant";
+import { getAcademicTerms, getAcademicYears } from "./AcademicYearService";
 
 const inferEducationLevel = (value: unknown) => {
   const label = String(value || "").toLowerCase();
@@ -20,13 +21,25 @@ export interface ReportCardFilters {
 }
 
 export const fetchReportCardData = async (studentId: string, filters: ReportCardFilters = {}) => {
-  const studentDoc = await getDoc(doc(db, "students", studentId));
+  let studentDoc = await getDoc(doc(db, "students", studentId));
+  if (!studentDoc.exists()) {
+    const bySchoolId = await getDocs(query(
+      collection(db, "students"),
+      where("tenantId", "==", TENANT_ID),
+      where("studentId", "==", studentId),
+    ));
+    if (!bySchoolId.empty) studentDoc = bySchoolId.docs[0];
+  }
   if (!studentDoc.exists()) {
     console.warn("Student not found:", studentId);
     return null;
   }
 
   const studentData = studentDoc.data();
+  // Grades are keyed by the learner's school ID, while UI selectors and some
+  // older callers pass the Firestore document ID. Always query by the value
+  // written by the gradebook.
+  const canonicalStudentId = String(studentData.studentId || studentDoc.id);
   const tenantSnapshot = await getDoc(doc(db, "tenants", TENANT_ID));
   const tenantData = tenantSnapshot.data() || {};
   const classId = studentData.classId ?? null;
@@ -36,6 +49,17 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
     const classDoc = await getDoc(doc(db, "classes", classId));
     if (classDoc.exists()) { classData = classDoc.data(); className = String(classData.name || className); }
   }
+  let classTeacherName = String(classData.classTeacherName || classData.classTeacher || classData.teacherName || classData.headTeacher || "");
+  const classTeacherId = String(classData.teacherId || classData.classTeacherId || classData.teacherUserId || "");
+  if (!classTeacherName && classTeacherId) {
+    const [teacherDoc, staffDoc, userDoc] = await Promise.all([
+      getDoc(doc(db, "teachers", classTeacherId)),
+      getDoc(doc(db, "staff", classTeacherId)),
+      getDoc(doc(db, "users", classTeacherId)),
+    ]);
+    const teacherData = teacherDoc.exists() ? teacherDoc.data() : staffDoc.exists() ? staffDoc.data() : userDoc.exists() ? userDoc.data() : {};
+    classTeacherName = String(teacherData.displayName || teacherData.name || teacherData.fullName || "");
+  }
   const requestedLevel = inferEducationLevel(studentData.educationLevel) || inferEducationLevel(classData.educationLevel) || inferEducationLevel(className) || "shs";
   const gradingConfiguration = await getGradingConfiguration(requestedLevel);
 
@@ -43,7 +67,7 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
   const streamId = String(studentData.streamId || studentData.stream || "");
   const departmentId = String(studentData.departmentId || studentData.department || "");
 
-  const gradeConstraints: QueryConstraint[] = [where("tenantId", "==", TENANT_ID), where("studentId", "==", studentId)];
+  const gradeConstraints: QueryConstraint[] = [where("tenantId", "==", TENANT_ID), where("studentId", "==", canonicalStudentId)];
   if (filters.academicYear) gradeConstraints.push(where("academicYear", "==", filters.academicYear));
   if (filters.term) gradeConstraints.push(where("term", "==", filters.term));
   const gradeQuery = query(collection(db, "grades"), ...gradeConstraints);
@@ -67,9 +91,25 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
     };
   });
 
-  const attendanceQuery = query(collection(db, "attendance"), where("tenantId", "==", TENANT_ID), where("studentId", "==", studentId));
+  const attendanceQuery = query(collection(db, "attendance"), where("tenantId", "==", TENANT_ID), where("studentId", "==", canonicalStudentId));
   const attendanceSnapshot = await getDocs(attendanceQuery);
-  const presentDays = attendanceSnapshot.docs.filter((item) => {
+  const academicYears = await getAcademicYears();
+  const academicTermGroups = await Promise.all(academicYears.map((year) => getAcademicTerms(year.id)));
+  const academicTerms = academicTermGroups.flat().map((term) => ({ ...term, academicYearName: academicYears.find((year) => year.id === term.academicYearId)?.name || "" }));
+  const periodAttendance = attendanceSnapshot.docs.filter((item) => {
+    const attendance = item.data();
+    if (!filters.academicYear && !filters.term) return true;
+    if (attendance.academicYear && filters.academicYear && String(attendance.academicYear) !== filters.academicYear) return false;
+    if (attendance.term && filters.term && String(attendance.term) !== filters.term) return false;
+    if (!attendance.academicYear && !attendance.term) {
+      const date = String(attendance.date || "");
+      const resolved = academicTerms.find((term) => date >= term.startDate && date <= term.endDate);
+      if (filters.academicYear && resolved?.academicYearName !== filters.academicYear) return false;
+      if (filters.term && resolved?.name !== filters.term) return false;
+    }
+    return true;
+  });
+  const presentDays = periodAttendance.filter((item) => {
     const attendance = item.data();
     return attendance.present === true || attendance.status === "Present";
   }).length;
@@ -80,12 +120,12 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
     departmentId ? calculateRankings({ ...rankingFilters, departmentId }) : Promise.resolve([]),
     calculateRankings(rankingFilters),
   ]);
-  const ranking = classRankings.find(item => item.studentId === studentId);
-  const streamRanking = streamRankings.find(item => item.studentId === studentId);
-  const departmentRanking = departmentRankings.find(item => item.studentId === studentId);
-  const overallRanking = overallRankings.find(item => item.studentId === studentId);
+  const ranking = classRankings.find(item => item.studentId === canonicalStudentId);
+  const streamRanking = streamRankings.find(item => item.studentId === canonicalStudentId);
+  const departmentRanking = departmentRankings.find(item => item.studentId === canonicalStudentId);
+  const overallRanking = overallRankings.find(item => item.studentId === canonicalStudentId);
   const gpa = subjects.length ? subjects.reduce((sum, subject) => sum + subject.points, 0) / subjects.length : 0;
-  const comments = filters.academicYear && filters.term ? await fetchTermComments(studentId, filters.academicYear, filters.term) : null;
+  const comments = filters.academicYear && filters.term ? await fetchTermComments(canonicalStudentId, filters.academicYear, filters.term) : null;
 
   return {
     schoolName: String(tenantData.schoolName || "ASTEM-SSM"),
@@ -96,15 +136,17 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
     schoolAddress: String(tenantData.address || tenantData.location || ""),
     schoolHeadName: String(tenantData.headName || tenantData.headOfSchool || ""),
     schoolHeadTitle: String(tenantData.headTitle || "Head of School"),
+    schoolMotto: String(tenantData.schoolMotto || tenantData.motto || ""),
     schoolSignatureUrl: String(tenantData.signatureUrl || ""),
+    schoolSignatureContentType: String(tenantData.signatureContentType || "image/png"),
     educationLevel: gradingConfiguration.educationLevel || "shs",
     studentName: studentData.displayName || studentData.name || studentData.studentName || "Unknown",
-    studentId: String(studentData.studentId || studentDoc.id || ""),
+    studentId: canonicalStudentId,
     studentEmail: studentData.email || studentData.contactEmail || "",
     studentPhone: studentData.phone || studentData.contactPhone || "",
     studentPhotoUrl: studentData.photoUrl || studentData.profilePhotoUrl || studentData.avatarUrl || "",
     className,
-    classTeacherName: String(classData.classTeacherName || classData.classTeacher || classData.teacherName || classData.headTeacher || ""),
+    classTeacherName,
     streamName: studentData.streamName || studentData.stream || streamId || "Not assigned",
     departmentName: studentData.departmentName || studentData.department || departmentId || "Not assigned",
     termName,
@@ -129,7 +171,7 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
     nextSteps: comments?.nextSteps || "",
     attendance: {
       present: presentDays,
-      total: attendanceSnapshot.size,
+      total: periodAttendance.length,
     },
   };
 };

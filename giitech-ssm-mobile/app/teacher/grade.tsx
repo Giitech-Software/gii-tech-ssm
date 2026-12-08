@@ -38,15 +38,29 @@ export default function TeacherGradePage() {
         fetchTeacherAssignments(user.uid),
         fetchTeacherSubmissions(user.uid),
       ]);
-      const selected = findTeacherSubmission(submissionResult.data, submissionId);
+      const selected = findTeacherSubmission(
+        submissionResult.data,
+        submissionId,
+      );
       if (!selected) throw new Error("This submission could not be found.");
       setSubmission(selected);
-      setAssignment(assignmentResult.data.find((item) => item.id === selected.assignmentId) || null);
+      setAssignment(
+        assignmentResult.data.find(
+          (item) => item.id === selected.assignmentId,
+        ) || null,
+      );
       setScore(selected.score === null ? "" : String(selected.score));
       setFeedback(selected.feedback);
-      setOffline(assignmentResult.source === "cache" || submissionResult.source === "cache");
+      setOffline(
+        assignmentResult.source === "cache" ||
+          submissionResult.source === "cache",
+      );
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Unable to load this submission.");
+      setError(
+        loadError instanceof Error
+          ? loadError.message
+          : "Unable to load this submission.",
+      );
     } finally {
       setLoading(false);
     }
@@ -108,58 +122,134 @@ export default function TeacherGradePage() {
       setMessage(
         submissionResult === "synced" && gradeResult === "synced"
           ? "Grade and feedback saved."
-          : "Grade and feedback saved offline and queued."
+          : "Grade and feedback saved offline and queued.",
       );
       await load();
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Unable to save this grade.");
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : "Unable to save this grade.",
+      );
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <TeacherPageShell subtitle="Record a durable result and feedback for this student submission." title="Grade submission">
-      <StudentDataState error={error} loading={loading} offline={offline} onRefresh={load} />
-      {!!message && <Text className="mt-4 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">{message}</Text>}
+    <TeacherPageShell
+      subtitle="Record a durable result and feedback for this student submission."
+      title="Grade submission"
+    >
+      <StudentDataState
+        error={error}
+        loading={loading}
+        offline={offline}
+        onRefresh={load}
+      />
+      {!!message && (
+        <Text className="mt-4 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
+          {message}
+        </Text>
+      )}
       {!!submission && (
         <>
-          <View className="mt-5 rounded-3xl border border-slate-200 bg-white p-5">
-            <Text className="text-lg font-extrabold text-slate-900">{submission.studentName}</Text>
-            <Text className="mt-1 text-sm font-semibold text-emerald-700">{submission.assignmentTitle}</Text>
-            <Text className="mt-2 text-xs text-slate-500">{submission.studentId} | {submission.classId}</Text>
+          <View className="mt-5 rounded-3xl border-[3px] border-blue-600 bg-white p-5">
+            <Text className="text-lg font-extrabold text-slate-900">
+              {submission.studentName}
+            </Text>
+            <Text className="mt-1 text-sm font-semibold text-emerald-700">
+              {submission.assignmentTitle}
+            </Text>
+            <Text className="mt-2 text-xs text-slate-500">
+              {submission.studentId} | {submission.classId}
+            </Text>
             {!!submission.responseText && (
               <View className="mt-4 rounded-2xl bg-slate-50 p-4">
-                <Text className="text-xs font-bold uppercase text-slate-500">Written response</Text>
-                <Text className="mt-2 text-sm leading-6 text-slate-700">{submission.responseText}</Text>
+                <Text className="text-xs font-bold uppercase text-slate-500">
+                  Written response
+                </Text>
+                <Text className="mt-2 text-sm leading-6 text-slate-700">
+                  {submission.responseText}
+                </Text>
               </View>
             )}
-            {!!submission.answers.length && submission.answers.map((answer, index) => (
-              <View className="mt-3 rounded-2xl bg-slate-50 p-4" key={`${submission.id}-answer-${index}`}>
-                <Text className="text-xs font-bold uppercase text-slate-500">Answer {index + 1}</Text>
-                <Text className="mt-2 text-sm text-slate-700">{answer || "No answer"}</Text>
-              </View>
-            ))}
-            {!!submission.responses.length && submission.responses.map((response, index) => (
-              <View className="mt-3 rounded-2xl bg-slate-50 p-4" key={`${submission.id}-response-${index}`}>
-                <Text className="text-xs font-bold uppercase text-slate-500">Response {index + 1}</Text>
-                {!!response.question && <Text className="mt-2 text-sm font-semibold text-slate-700">{response.question}</Text>}
-                <Text className="mt-1 text-sm text-slate-600">{response.selected || "No answer"}</Text>
-              </View>
-            ))}
+            {!!submission.answers.length &&
+              submission.answers.map((answer, index) => (
+                <View
+                  className="mt-3 rounded-2xl bg-slate-50 p-4"
+                  key={`${submission.id}-answer-${index}`}
+                >
+                  <Text className="text-xs font-bold uppercase text-slate-500">
+                    Answer {index + 1}
+                  </Text>
+                  <Text className="mt-2 text-sm text-slate-700">
+                    {answer || "No answer"}
+                  </Text>
+                </View>
+              ))}
+            {!!submission.responses.length &&
+              submission.responses.map((response, index) => (
+                <View
+                  className="mt-3 rounded-2xl bg-slate-50 p-4"
+                  key={`${submission.id}-response-${index}`}
+                >
+                  <Text className="text-xs font-bold uppercase text-slate-500">
+                    Response {index + 1}
+                  </Text>
+                  {!!response.question && (
+                    <Text className="mt-2 text-sm font-semibold text-slate-700">
+                      {response.question}
+                    </Text>
+                  )}
+                  <Text className="mt-1 text-sm text-slate-600">
+                    {response.selected || "No answer"}
+                  </Text>
+                </View>
+              ))}
             {!!submission.submissionUrl && (
-              <Pressable className="mt-4 items-center rounded-2xl bg-sky-100 px-4 py-3 active:bg-sky-200" onPress={() => Linking.openURL(submission.submissionUrl)}>
-                <Text className="text-sm font-bold text-sky-800">Open uploaded file</Text>
+              <Pressable
+                className="mt-4 items-center rounded-2xl bg-sky-100 px-4 py-3 active:bg-sky-200"
+                onPress={() => Linking.openURL(submission.submissionUrl)}
+              >
+                <Text className="text-sm font-bold text-sky-800">
+                  Open uploaded file
+                </Text>
               </Pressable>
             )}
           </View>
-          <View className="mt-4 rounded-3xl border border-emerald-100 bg-white p-5">
-            <Text className="text-xs font-bold uppercase tracking-widest text-slate-500">Score (%)</Text>
-            <TextInput className="mt-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base text-slate-900" keyboardType="numeric" onChangeText={setScore} placeholder="0 - 100" placeholderTextColor="#94a3b8" value={score} />
-            <Text className="mt-4 text-xs font-bold uppercase tracking-widest text-slate-500">Feedback</Text>
-            <TextInput className="mt-2 min-h-28 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base text-slate-900" multiline onChangeText={setFeedback} placeholder="Write feedback for the student..." placeholderTextColor="#94a3b8" textAlignVertical="top" value={feedback} />
-            <Pressable className="mt-4 items-center rounded-2xl bg-emerald-700 px-4 py-4 active:bg-emerald-800" disabled={saving} onPress={save}>
-              <Text className="text-sm font-bold text-white">{saving ? "Saving..." : "Save grade and feedback"}</Text>
+          <View className="mt-4 rounded-3xl border-[3px] border-emerald-600 bg-white p-5">
+            <Text className="text-xs font-bold uppercase tracking-widest text-slate-500">
+              Score (%)
+            </Text>
+            <TextInput
+              className="mt-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base text-slate-900"
+              keyboardType="numeric"
+              onChangeText={setScore}
+              placeholder="0 - 100"
+              placeholderTextColor="#94a3b8"
+              value={score}
+            />
+            <Text className="mt-4 text-xs font-bold uppercase tracking-widest text-slate-500">
+              Feedback
+            </Text>
+            <TextInput
+              className="mt-2 min-h-28 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base text-slate-900"
+              multiline
+              onChangeText={setFeedback}
+              placeholder="Write feedback for the student..."
+              placeholderTextColor="#94a3b8"
+              textAlignVertical="top"
+              value={feedback}
+            />
+            <Pressable
+              className="mt-4 items-center rounded-2xl bg-emerald-700 px-4 py-4 active:bg-emerald-800"
+              disabled={saving}
+              onPress={save}
+            >
+              <Text className="text-sm font-bold text-white">
+                {saving ? "Saving..." : "Save grade and feedback"}
+              </Text>
             </Pressable>
           </View>
         </>
