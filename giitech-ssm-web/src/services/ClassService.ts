@@ -61,21 +61,41 @@ export const assignClassTeacher = async (classId: string, teacherId: string, tea
 export const addClass = async (
   name: string,
   departmentId: string,
-  departmentName: string
+  departmentName: string,
+  educationLevel = ""
 ) => {
   if (!name.trim()) throw new Error("Class name is required");
 
-  const classId = await generateClassId();
+  const classId = await generateClassId(TENANT_ID);
 
   await setDoc(doc(db, "classes", classId), {
     classId,
     name,
     departmentId,
     departmentName,
+    educationLevel,
     createdAt: serverTimestamp(),
     streams: [],
     tenantId: TENANT_ID,
   });
+};
+
+export const updateClass = async (
+  classId: string,
+  name: string,
+  departmentId: string,
+  departmentName: string,
+  educationLevel = "",
+) => {
+  if (!name.trim()) throw new Error("Class name is required");
+  await setDoc(doc(db, "classes", classId), {
+    name: name.trim(),
+    departmentId,
+    departmentName,
+    educationLevel,
+    tenantId: TENANT_ID,
+    updatedAt: serverTimestamp(),
+  }, { merge: true });
 };
 
 /**
@@ -84,7 +104,7 @@ export const addClass = async (
 export const addStream = async (classId: string, streamName: string) => {
   if (!streamName.trim()) throw new Error("Stream name is required");
 
-  const streamId = await generateStreamId();
+  const streamId = await generateStreamId(TENANT_ID);
   const classRef = doc(db, "classes", classId);
   const classSnap = await getDoc(classRef);
 

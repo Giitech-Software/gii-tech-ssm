@@ -1,4 +1,5 @@
 import { doc, runTransaction, getFirestore } from "firebase/firestore";
+import { TENANT_ID } from "../config/tenant";
 
 const db = getFirestore();
 
@@ -7,7 +8,7 @@ const db = getFirestore();
  * Generates sequential IDs like SUP001, ADM001, TEA001, NTS001, STU001, PAR001, DEPT001, CLS001, STR001, FEE001, etc.
  * Each prefix has its own counter document in the `counters` collection.
  */
-export async function generateId(type: string): Promise<string> {
+export async function generateId(type: string, tenantId = TENANT_ID): Promise<string> {
   const prefixMap: Record<string, string> = {
     superadmin: "SUP",
     admin: "ADM",
@@ -28,7 +29,10 @@ export async function generateId(type: string): Promise<string> {
 
   // Determine prefix or default to "GEN"
   const prefix = prefixMap[type.toLowerCase()] ?? "GEN";
-  const counterRef = doc(db, "counters", prefix);
+  // Counters are tenant-scoped so one school's records never advance another
+  // school's sequence. The generated ID format remains unchanged.
+  const counterKey = `${String(tenantId || TENANT_ID).trim()}_${prefix}`;
+  const counterRef = doc(db, "counters", counterKey);
 
   const newId = await runTransaction(db, async (transaction) => {
     const counterDoc = await transaction.get(counterRef);
@@ -58,32 +62,32 @@ export async function generateId(type: string): Promise<string> {
  * ✅ Legacy-style alias for user IDs (still supported)
  * Example: generateUserId("teacher") → TEA001
  */
-export async function generateUserId(role: string): Promise<string> {
-  return generateId(role);
+export async function generateUserId(role: string, tenantId = TENANT_ID): Promise<string> {
+  return generateId(role, tenantId);
 }
 
 /**
  * ✅ Department ID Generator
  * Example: DEPT001
  */
-export async function generateDepartmentId(): Promise<string> {
-  return generateId("department");
+export async function generateDepartmentId(tenantId = TENANT_ID): Promise<string> {
+  return generateId("department", tenantId);
 }
 
 /**
  * ✅ Class ID Generator
  * Example: CLS001
  */
-export async function generateClassId(): Promise<string> {
-  return generateId("class");
+export async function generateClassId(tenantId = TENANT_ID): Promise<string> {
+  return generateId("class", tenantId);
 }
 
 /**
  * ✅ Stream ID Generator
  * Example: STR001
  */
-export async function generateStreamId(): Promise<string> {
-  return generateId("stream");
+export async function generateStreamId(tenantId = TENANT_ID): Promise<string> {
+  return generateId("stream", tenantId);
 }
 
 /**

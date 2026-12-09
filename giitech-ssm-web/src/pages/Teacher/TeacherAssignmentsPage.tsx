@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "../../contexts/AuthContext";
+import { formatUiDate } from "../../utils/dateFormatting";
 import { TENANT_ID } from "../../config/tenant";
 import {
   fetchAssignmentsByTeacher,
@@ -43,9 +44,9 @@ const currentAcademicYear = () => {
 const formatDueDate = (dueDate: any) => {
   if (!dueDate) return "—";
   try {
-    if (dueDate.toDate) return dueDate.toDate().toLocaleDateString();
-    if (typeof dueDate === "string") return new Date(dueDate).toLocaleDateString();
-    if (dueDate instanceof Date) return dueDate.toLocaleDateString();
+    if (dueDate.toDate) return formatUiDate(dueDate.toDate());
+    if (typeof dueDate === "string") return formatUiDate(dueDate);
+    if (dueDate instanceof Date) return formatUiDate(dueDate);
     return "Invalid date";
   } catch {
     return "Invalid date";

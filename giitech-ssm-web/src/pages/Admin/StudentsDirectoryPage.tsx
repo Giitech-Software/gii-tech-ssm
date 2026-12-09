@@ -32,6 +32,7 @@ export default function StudentsDirectoryPage() {
   const [query, setQuery] = useState("");
   const [classId, setClassId] = useState("");
   const [departmentId, setDepartmentId] = useState("");
+  const [educationLevel, setEducationLevel] = useState("");
   const [streamId, setStreamId] = useState("");
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(true);
@@ -69,9 +70,11 @@ export default function StudentsDirectoryPage() {
         student.displayName?.toLowerCase().includes(term) ||
         student.studentId?.toLowerCase().includes(term) ||
         student.email?.toLowerCase().includes(term);
-      return matchesTerm && matchesAcademicOption(student.departmentId || student.department, departmentId, options.departments) && matchesAcademicOption(student.classId || student.className || student.class, classId, options.classes) && matchesAcademicOption(student.streamId || student.stream, streamId, options.streams) && (!status || statusOf(student) === status);
+      const department = options.departments.find(item => (item.departmentId || item.id) === (student.departmentId || student.department));
+      const studentLevel = String((student as StudentDirectoryRecord & { educationLevel?: string }).educationLevel || department?.educationLevel || "");
+      return matchesTerm && (!educationLevel || studentLevel === educationLevel) && matchesAcademicOption(student.departmentId || student.department, departmentId, options.departments.filter(item => !educationLevel || item.educationLevel === educationLevel)) && matchesAcademicOption(student.classId || student.className || student.class, classId, options.classes) && matchesAcademicOption(student.streamId || student.stream, streamId, options.streams) && (!status || statusOf(student) === status);
     });
-  }, [classId, departmentId, options.classes, options.departments, options.streams, query, status, streamId, students]);
+  }, [classId, departmentId, educationLevel, options.classes, options.departments, options.streams, query, status, streamId, students]);
 
   const saveStudent = async () => {
     if (!editing) return;
@@ -161,10 +164,11 @@ export default function StudentsDirectoryPage() {
           <Search className="absolute left-3 top-2.5 text-slate-400" size={17} />
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, ID, or email" className="student-directory-search input border-2 border-slate-400 pl-9" />
         </label>
-        <select value={departmentId} onChange={(event) => setDepartmentId(event.target.value)} className="input"><option value="">All departments</option>{options.departments.map((item) => <option key={item.id} value={item.departmentId || item.id}>{item.name}</option>)}</select>
+        <select value={educationLevel} onChange={(event) => { setEducationLevel(event.target.value); setDepartmentId(""); setClassId(""); setStreamId(""); }} className="input"><option value="">All school sections</option><option value="preschool">Preschool</option><option value="lower_primary">Lower Primary</option><option value="upper_primary">Upper Primary</option><option value="jhs">JHS</option><option value="shs">SHS</option></select>
+        <select value={departmentId} onChange={(event) => setDepartmentId(event.target.value)} className="input"><option value="">All departments / fields</option>{options.departments.filter(item => !educationLevel || item.educationLevel === educationLevel).map((item) => <option key={item.id} value={item.departmentId || item.id}>{item.name}</option>)}</select>
         <select value={classId} onChange={(event) => { setClassId(event.target.value); setStreamId(""); }} className="input">
           <option value="">All classes</option>
-          {options.classes.filter((item) => !departmentId || students.some((student) => matchesAcademicOption(student.departmentId || student.department, departmentId, options.departments) && matchesAcademicOption(student.classId || student.className || student.class, item.classId || item.id || item.name, options.classes))).map((item) => <option key={item.id} value={item.classId || item.id}>{item.name}</option>)}
+          {options.classes.filter((item) => (!educationLevel || item.educationLevel === educationLevel) && (!departmentId || students.some((student) => matchesAcademicOption(student.departmentId || student.department, departmentId, options.departments) && matchesAcademicOption(student.classId || student.className || student.class, item.classId || item.id || item.name, options.classes)))).map((item) => <option key={item.id} value={item.classId || item.id}>{item.name}</option>)}
         </select>
         <select value={streamId} onChange={(event) => setStreamId(event.target.value)} className="input"><option value="">All streams</option>{options.streams.filter((item) => !classId || matchesAcademicOption(item.classId || item.className, classId, options.classes)).map((item) => <option key={item.id} value={item.streamId || item.id}>{item.name}</option>)}</select>
         <select value={status} onChange={(event) => setStatus(event.target.value)} className="input">

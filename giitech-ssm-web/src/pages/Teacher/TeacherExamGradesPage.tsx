@@ -9,7 +9,7 @@ import {
   type AssessmentStudent,
   type ExamAssessment,
 } from "../../services/AssessmentService";
-import { fetchClassSubjectSetup } from "../../services/SubjectSetupService";
+import { fetchClassSubjectSetup, fetchTeacherSubjectAssignments, type TeacherSubjectAssignment } from "../../services/SubjectSetupService";
 import { calculateFinalScore, getGradingConfiguration, type GradingConfiguration } from "../../services/GradingConfigurationService";
 import { fetchClasses } from "../../services/ClassService";
 import { fetchStreams } from "../../services/StreamService";
@@ -29,15 +29,20 @@ export default function TeacherExamGradesPage() {
   const [grading, setGrading] = useState<GradingConfiguration>({ id: "default", name: "Default", bands: [], classScoreWeight: 40, examScoreWeight: 60 });
   const [classNames, setClassNames] = useState<Record<string, string>>({});
   const [streamNames, setStreamNames] = useState<Record<string, string>>({});
+  const [subjectAssignments, setSubjectAssignments] = useState<TeacherSubjectAssignment[]>([]);
+  const [classTeacherIds, setClassTeacherIds] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const selectedExam = useMemo(() => exams.find((item) => item.id === examId), [examId, exams]);
+  const visibleExams = useMemo(() => exams.filter(exam => Boolean(user?.uid && (classTeacherIds[exam.classId] === user.uid || subjectAssignments.some(item => item.teacherId === user.uid && item.classId === exam.classId)))), [exams, subjectAssignments, classTeacherIds, user?.uid]);
 
   useEffect(() => {
     void getGradingConfiguration().then(setGrading).catch(() => undefined);
-    void Promise.all([fetchClasses(), fetchStreams()]).then(([classes, streams]) => {
+    void Promise.all([fetchClasses(), fetchStreams(), fetchTeacherSubjectAssignments()]).then(([classes, streams, assignments]) => {
       setClassNames(Object.fromEntries(classes.map((item: any) => [String(item.classId || item.id), String(item.name || item.classId || item.id)])));
       setStreamNames(Object.fromEntries(streams.map((item: any) => [String(item.streamId || item.id), String(item.name || item.streamId || item.id)])));
+      setSubjectAssignments(assignments);
+      setClassTeacherIds(Object.fromEntries(classes.map((item: any) => [String(item.classId || item.id), String(item.teacherId || item.classTeacherId || "")] )));
     }).catch(() => undefined);
     fetchExamAssessments()
       .then(setExams)
@@ -46,6 +51,9 @@ export default function TeacherExamGradesPage() {
         setMessage("Unable to load exam assessments.");
       });
   }, []);
+
+  const canEnterClass = (classId: string) => Boolean(user?.uid && (classTeacherIds[classId] === user.uid || subjectAssignments.some(item => item.teacherId === user.uid && item.classId === classId)));
+  const allowedSubjects = (classId: string) => classTeacherIds[classId] === user?.uid ? configuredSubjects : configuredSubjects.filter(item => subjectAssignments.some(assignment => assignment.teacherId === user?.uid && assignment.classId === classId && assignment.subject.toLowerCase() === item.toLowerCase()));
 
   useEffect(() => {
     if (!selectedExam) {
@@ -62,7 +70,7 @@ export default function TeacherExamGradesPage() {
       .finally(() => setLoading(false));
   }, [selectedExam]);
 
-  useEffect(() => { if (!selectedExam) { setConfiguredSubjects([]); return; } void fetchClassSubjectSetup(selectedExam.classId).then(result => { setConfiguredSubjects(result.subjects); setSubject(result.subjects[0] || ""); }).catch(() => setConfiguredSubjects([])); }, [selectedExam]);
+  useEffect(() => { if (!selectedExam) { setConfiguredSubjects([]); return; } void fetchClassSubjectSetup(selectedExam.classId).then(result => { const allowed = allowedSubjects(selectedExam.classId); const subjects = result.subjects.filter(item => allowed.includes(item)); setConfiguredSubjects(subjects); setSubject(subjects[0] || ""); if (!subjects.length && canEnterClass(selectedExam.classId)) setMessage("No subject has been assigned to you for this class yet."); }).catch(() => setConfiguredSubjects([])); }, [selectedExam, subjectAssignments, classTeacherIds, user?.uid]);
 
   const loadExistingMarks = async () => {
     if (!selectedExam || !subject.trim()) return;
@@ -162,7 +170,7 @@ export default function TeacherExamGradesPage() {
       <section className="gradebook-controls surface grid gap-3 p-4 md:grid-cols-[1fr_1fr_auto]">
         <select value={examId} onChange={(event) => { setExamId(event.target.value); }} className="rounded-md border px-3 py-2">
           <option value="">Select exam assessment</option>
-          {exams.map((exam) => <option key={exam.id} value={exam.id}>{assessmentLabel(exam)}</option>)}
+          {visibleExams.map((exam) => <option key={exam.id} value={exam.id}>{assessmentLabel(exam)}</option>)}
         </select>
         {configuredSubjects.length ? <select value={subject} onChange={(event) => { setSubject(event.target.value); }} className="rounded-md border px-3 py-2"><option value="">Select configured subject</option>{configuredSubjects.map(item => <option key={item} value={item}>{item}</option>)}</select> : <input value={subject} onChange={(event) => { setSubject(event.target.value); }} placeholder="Subject (configure class subjects for a controlled list)" className="rounded-md border px-3 py-2" />}
         <button disabled={!selectedExam || !subject.trim() || loading} onClick={loadExistingMarks} className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-primary disabled:opacity-50">Load Marks</button>

@@ -3,7 +3,8 @@ import { CalendarDays, MapPin } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { fetchCalendarEvents, type CalendarEvent } from "../../services/SchoolCommunicationService";
 
-const formatDate = (value?: string) => value ? new Date(`${value}T00:00:00`).toLocaleDateString(undefined, { dateStyle: "medium" }) : "-";
+import { formatUiDate } from "../../utils/dateFormatting";
+const formatDate = (value?: string) => value ? formatUiDate(`${value}T00:00:00`) : "-";
 
 export default function CalendarPage() {
   const { role } = useAuth();

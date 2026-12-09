@@ -130,11 +130,11 @@ async function assertSuperAdmin(uid?: string) {
   }
 }
 
-async function generateAccountId(role: AccountRole) {
+async function generateAccountId(role: AccountRole, tenantId = TENANT_ID) {
   const db = getFirestore();
   const prefix = prefixes[role];
   return db.runTransaction(async (transaction) => {
-    const reference = db.collection("counters").doc(prefix);
+    const reference = db.collection("counters").doc(`${tenantId}_${prefix}`);
     const snapshot = await transaction.get(reference);
     const next = Number(snapshot.data()?.last || 0) + 1;
     transaction.set(reference, { last: next }, { merge: true });
@@ -282,7 +282,7 @@ export const decideSignupRequest = onCall({ region }, async (request) => {
     return { status: "rejected" };
   }
   const role = signupRole(signup.role);
-  const id = cleanId(data.id) || await generateAccountId(role);
+  const id = cleanId(data.id) || await generateAccountId(role, signupTenantId);
   const requestedLoginEmail = idToEmail(id);
   const password = String(data.password || `Astem-${Math.random().toString(36).slice(2, 8)}!`);
   if (password.length < 6) throw new HttpsError("invalid-argument", "A temporary password with at least 6 characters is required.");
@@ -333,7 +333,7 @@ export const createManagedUser = onCall({ region }, async (request) => {
   if (password.length < 6) throw new HttpsError("invalid-argument", "Password must contain at least 6 characters.");
 
   const db = getFirestore();
-  const id = cleanId(data.id) || await generateAccountId(role);
+  const id = cleanId(data.id) || await generateAccountId(role, tenantId);
   const duplicate = await db.collection("users").where("id", "==", id).limit(1).get();
   if (!duplicate.empty) throw new HttpsError("already-exists", `User ID "${id}" already exists.`);
 
@@ -381,7 +381,7 @@ export const createTenantWithAdmin = onCall({ region }, async (request) => {
   const db = getFirestore();
   const tenantRef = db.collection("tenants").doc(tenantId);
   if ((await tenantRef.get()).exists) throw new HttpsError("already-exists", `School code "${tenantId}" is already in use.`);
-  const adminId = await generateAccountId("admin");
+  const adminId = await generateAccountId("admin", tenantId);
   const auth = getAuth();
   const created = await auth.createUser({ email: idToEmail(adminId), password, displayName: adminName });
   try {

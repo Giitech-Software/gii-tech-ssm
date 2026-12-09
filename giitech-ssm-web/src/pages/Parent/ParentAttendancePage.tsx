@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { formatUiDate } from "../../utils/dateFormatting";
 import { useAuth } from "../../contexts/AuthContext";
 import { getParentProfileByUserId } from "../../services/ParentService";
 import {
@@ -201,7 +202,7 @@ export default function ParentAttendancePage() {
                       {students.find((s) => s.id === a.studentId)?.displayName || "—"}
                     </td>
                     <td className="px-4 py-2 text-slate-600">
-                      {new Date(a.date).toLocaleDateString()}
+                      {formatUiDate(`${a.date}T00:00:00`)}
                     </td>
                     <td
                       className={`px-4 py-2 font-semibold ${

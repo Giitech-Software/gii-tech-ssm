@@ -59,6 +59,7 @@ export interface AcademicOption {
   className?: string;
   departmentId?: string;
   departmentName?: string;
+  educationLevel?: "preschool" | "lower_primary" | "upper_primary" | "jhs" | "shs" | string;
   streamId?: string;
   stream?: string;
   streamName?: string;
@@ -73,6 +74,7 @@ export const academicOptionValues = (option: Partial<AcademicOption> | undefined
   option?.className,
   option?.departmentId,
   option?.departmentName,
+  option?.educationLevel,
   option?.streamId,
   option?.stream,
   option?.streamName,
@@ -135,6 +137,11 @@ export async function fetchAcademicOptions() {
 
   const departments = departmentResult.status === "fulfilled" ? mapDocs<AcademicOption>(departmentResult.value) : [];
   const classes = classResult.status === "fulfilled" ? mapDocs<AcademicOption>(classResult.value) : [];
+  const departmentById = new Map(departments.map(item => [String(item.departmentId || item.id), item]));
+  classes.forEach(item => {
+    const department = departmentById.get(String(item.departmentId || ""));
+    if (department?.educationLevel) item.educationLevel = department.educationLevel;
+  });
   const streams = streamResult.status === "fulfilled" ? mapDocs<AcademicOption>(streamResult.value) : [];
   // Older class records store streams inside the class document. Merge those
   // records so report filters work regardless of which stream schema exists.

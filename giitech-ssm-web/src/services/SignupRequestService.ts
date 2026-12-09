@@ -4,7 +4,7 @@ import app from "../firebaseConfig";
 const functions = getFunctions(app, "africa-south1");
 export type SignupRole = "parent" | "teacher" | "student" | "staff";
 export type SignupRequest = { id: string; role: SignupRole; displayName: string; phone?: string; email?: string; extra?: Record<string, unknown>; status: string; createdAt?: unknown };
-export type SignupOptions = { departments: { id: string; name: string }[]; subjects: { id: string; name: string }[]; classes: { id: string; name: string }[]; streams: { id: string; name: string; classId: string }[] };
+export type SignupOptions = { departments: { id: string; name: string }[]; subjects: { id: string; name: string }[]; classes: { id: string; name: string; departmentId?: string; department?: string }[]; streams: { id: string; name: string; classId: string }[] };
 
 export async function fetchSignupOptions(schoolCode?: string) {
   const call = httpsCallable<{ schoolCode?: string }, SignupOptions>(functions, "fetchSignupOptions");
