@@ -271,8 +271,15 @@ export default function OperationalDashboard({
           <MetricCard
             detail={`${metrics.totalParents} parent profiles`}
             icon={<Users size={18} />}
-            label="Staff profiles"
+            label="Parent profiles"
             tone="bg-sky-50 text-accent1"
+            value={metrics.totalParents}
+          />
+          <MetricCard
+            detail={`${metrics.totalStaff} staff profiles`}
+            icon={<ShieldCheck size={18} />}
+            label="Staff profiles"
+            tone="bg-violet-50 text-violet-700"
             value={metrics.totalStaff}
           />
           <MetricCard

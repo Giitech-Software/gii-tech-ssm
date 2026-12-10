@@ -325,7 +325,7 @@ export const createManagedUser = onCall({ region }, async (request) => {
   const role = asRole(data.role);
   const caller = await getFirestore().collection("users").doc(String(request.auth?.uid || "")).get();
   const callerData = caller.data() || {};
-  if (String(callerData.role || "").toLowerCase() === "admin" && !["student", "staff"].includes(role)) throw new HttpsError("permission-denied", "Tenant Administrators can provision student and staff accounts only.");
+  if (String(callerData.role || "").toLowerCase() === "admin" && !["student", "staff", "teacher", "parent"].includes(role)) throw new HttpsError("permission-denied", "Tenant Administrators can provision student, teacher, parent, and staff accounts only.");
   const tenantId = String(callerData.tenantId || TENANT_ID);
   const displayName = String(data.displayName || "").trim();
   const password = String(data.password || "");

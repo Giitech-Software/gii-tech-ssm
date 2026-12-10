@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import Login from "./pages/BrandedLogin";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import Signup from "./pages/SuperAdmin/CreateUser";
+import CreatePortalAccountPage from "./pages/Admin/CreatePortalAccountPage";
 import FeesPage from "./pages/Admin/FeesPage";
 import FinanceLedgerPage from "./pages/Admin/FinanceLedgerPage";
 import DepartmentsPage from "./pages/Admin/DepartmentsPage";
@@ -179,13 +180,13 @@ export default function App() {
             <Route element={<RoleProtectedRoute allowedRoles={["superadmin"]} />}>
               <Route path="superadmin" element={<SuperAdminDashboard />} />
               <Route path="superadmin/users" element={<UserManagementPage />} />
-              <Route path="superadmin/create-user" element={<Signup />} />
+              <Route path="superadmin/create-user" element={<CreatePortalAccountPage />} />
               <Route path="superadmin/create-school" element={<CreateSchoolPage />} />
               <Route path="superadmin/schools" element={<SchoolManagementPage />} />
               <Route path="superadmin/ai-governance" element={<AiGovernancePage />} />
             </Route>
             <Route element={<RoleProtectedRoute allowedRoles={["admin", "superadmin"]} />}>
-              <Route path="admin/create-user" element={<Signup key="admin-create-user" />} />
+              <Route path="admin/create-user" element={<CreatePortalAccountPage />} />
               <Route path="admin/create-student" element={<Signup key="admin-create-student" initialRole="student" />} />
               <Route path="admin/school-branding" element={<SchoolBrandingPage />} />
             </Route>
