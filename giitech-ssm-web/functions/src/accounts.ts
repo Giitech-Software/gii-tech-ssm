@@ -59,8 +59,9 @@ function cleanTenantId(value: unknown) {
   return id;
 }
 
-function idToEmail(id: string) {
-  return `${id.toLowerCase()}@giitech-ssm.com`;
+function idToEmail(id: string, tenantId = TENANT_ID) {
+  const tenant = tenantId.toLowerCase().replace(/[^a-z0-9-]/g, "-");
+  return `${id.toLowerCase()}--${tenant}@astem-ssm.com`;
 }
 
 async function sendCredentialSms(phone: string, id: string, password: string) {
@@ -133,14 +134,27 @@ async function assertSuperAdmin(uid?: string) {
 async function generateAccountId(role: AccountRole, tenantId = TENANT_ID) {
   const db = getFirestore();
   const prefix = prefixes[role];
-  return db.runTransaction(async (transaction) => {
+  const [users, profiles] = await Promise.all([
+    db.collection("users").where("tenantId", "==", tenantId).get(),
+    db.collection(profileCollections[role]).where("tenantId", "==", tenantId).get(),
+  ]);
+  const highestExisting = [...users.docs, ...profiles.docs].reduce((highest, item) => {
+    const value = String(item.data().id || item.data()[`${role}Id`] || item.id);
+    const match = role === "student" ? value.match(/^STU-\d{2}-(\d+)$/) : value.match(new RegExp(`^${prefix}(\\d+)$`));
+    return Math.max(highest, match ? Number(match[1]) : 0);
+  }, 0);
+  const nextId = await db.runTransaction(async (transaction) => {
     const reference = db.collection("counters").doc(`${tenantId}_${prefix}`);
     const snapshot = await transaction.get(reference);
-    const next = Number(snapshot.data()?.last || 0) + 1;
+    // A counter may predate tenant isolation. When this tenant has no
+    // tenant-scoped records, restart it at 001 instead of inheriting a
+    // sequence consumed by another school.
+    const next = highestExisting > 0 ? Math.max(Number(snapshot.data()?.last || 0), highestExisting) + 1 : 1;
     transaction.set(reference, { last: next }, { merge: true });
     const sequence = String(next).padStart(3, "0");
     return role === "student" ? `STU-${new Date().getFullYear().toString().slice(-2)}-${sequence}` : `${prefix}${sequence}`;
   });
+  return nextId;
 }
 
 function profileData(role: AccountRole, id: string, uid: string, displayName: string, email: string, extra: Record<string, unknown>) {
@@ -283,7 +297,7 @@ export const decideSignupRequest = onCall({ region }, async (request) => {
   }
   const role = signupRole(signup.role);
   const id = cleanId(data.id) || await generateAccountId(role, signupTenantId);
-  const requestedLoginEmail = idToEmail(id);
+  const requestedLoginEmail = idToEmail(id, signupTenantId);
   const password = String(data.password || `Astem-${Math.random().toString(36).slice(2, 8)}!`);
   if (password.length < 6) throw new HttpsError("invalid-argument", "A temporary password with at least 6 characters is required.");
   const existingApplicant = signup.authUid ? await auth.getUser(String(signup.authUid)) : null;
@@ -334,12 +348,20 @@ export const createManagedUser = onCall({ region }, async (request) => {
 
   const db = getFirestore();
   const id = cleanId(data.id) || await generateAccountId(role, tenantId);
-  const duplicate = await db.collection("users").where("id", "==", id).limit(1).get();
+  const duplicate = await db.collection("users").where("tenantId", "==", tenantId).where("id", "==", id).limit(1).get();
   if (!duplicate.empty) throw new HttpsError("already-exists", `User ID "${id}" already exists.`);
 
-  const email = idToEmail(id);
+  const email = idToEmail(id, tenantId);
   const auth = getAuth();
-  const created = await auth.createUser({ email, password, displayName });
+  let created;
+  try {
+    created = await auth.createUser({ email, password, displayName });
+  } catch (error) {
+    const code = String((error as { errorInfo?: { code?: string }; code?: string }).errorInfo?.code || (error as { code?: string }).code || "");
+    if (code.includes("email-already-exists")) throw new HttpsError("already-exists", `An account already exists for User ID "${id}". Use a different ID or manage the existing account.`);
+    if (code.includes("invalid-password")) throw new HttpsError("invalid-argument", "Password must contain at least 6 characters.");
+    throw new HttpsError("internal", "The authentication account could not be created. Check the Functions log for details.");
+  }
   try {
     const batch = db.batch();
     batch.set(db.collection("users").doc(created.uid), {
@@ -383,13 +405,13 @@ export const createTenantWithAdmin = onCall({ region }, async (request) => {
   if ((await tenantRef.get()).exists) throw new HttpsError("already-exists", `School code "${tenantId}" is already in use.`);
   const adminId = await generateAccountId("admin", tenantId);
   const auth = getAuth();
-  const created = await auth.createUser({ email: idToEmail(adminId), password, displayName: adminName });
+  const created = await auth.createUser({ email: idToEmail(adminId, tenantId), password, displayName: adminName });
   try {
     const now = FieldValue.serverTimestamp();
     const batch = db.batch();
     batch.set(tenantRef, { tenantId, schoolCode: tenantId, schoolName, contactEmail: adminEmail, phone, status: "active", createdBy: request.auth?.uid, createdAt: now, updatedAt: now });
-    batch.set(db.collection("users").doc(created.uid), { uid: created.uid, id: adminId, role: "admin", email: idToEmail(adminId), contactEmail: adminEmail, displayName: adminName, phone, tenantId, status: "active", createdAt: now, updatedAt: now });
-    batch.set(db.collection("admins").doc(adminId), { ...profileData("admin", adminId, created.uid, adminName, idToEmail(adminId), { phone, contactEmail: adminEmail }), tenantId, phone, contactEmail: adminEmail, createdAt: now });
+    batch.set(db.collection("users").doc(created.uid), { uid: created.uid, id: adminId, role: "admin", email: idToEmail(adminId, tenantId), contactEmail: adminEmail, displayName: adminName, phone, tenantId, status: "active", createdAt: now, updatedAt: now });
+    batch.set(db.collection("admins").doc(adminId), { ...profileData("admin", adminId, created.uid, adminName, idToEmail(adminId, tenantId), { phone, contactEmail: adminEmail }), tenantId, phone, contactEmail: adminEmail, createdAt: now });
     await batch.commit();
   } catch (error) {
     await auth.deleteUser(created.uid).catch(() => undefined);
@@ -401,7 +423,7 @@ export const createTenantWithAdmin = onCall({ region }, async (request) => {
   } catch {
     deliveryStatus = "email-failed";
   }
-  return { tenantId, schoolName, adminUid: created.uid, adminId, loginEmail: idToEmail(adminId), deliveryStatus };
+  return { tenantId, schoolName, adminUid: created.uid, adminId, loginEmail: idToEmail(adminId, tenantId), deliveryStatus };
 });
 
 export const manageTenants = onCall({ region }, async (request) => {
@@ -455,7 +477,7 @@ export const updateManagedUserRole = onCall({ region }, async (request) => {
   if (oldRole === "superadmin") throw new HttpsError("failed-precondition", "Super-admin roles cannot be changed here.");
   const id = String(current.id || "").trim();
   const displayName = String(current.displayName || "School member");
-  const email = String(current.email || idToEmail(id));
+  const email = String(current.email || idToEmail(id, String(current.tenantId || TENANT_ID)));
 
   const batch = db.batch();
   batch.update(reference, { role, updatedAt: FieldValue.serverTimestamp() });

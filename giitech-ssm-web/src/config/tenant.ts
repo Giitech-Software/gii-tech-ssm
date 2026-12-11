@@ -1,4 +1,4 @@
-const DEFAULT_TENANT_ID = "astem-ssm-001";
+export const DEFAULT_TENANT_ID = "astem-ssm-001";
 export let TENANT_ID = DEFAULT_TENANT_ID;
 
 export function setTenantId(value: unknown) {

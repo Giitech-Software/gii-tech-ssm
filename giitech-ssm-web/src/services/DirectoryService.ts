@@ -26,6 +26,7 @@ export interface StudentDirectoryRecord {
   dob?: string;
   admissionDate?: string;
   academicYear?: string;
+  educationLevel?: string;
   status?: DirectoryStatus;
   withdrawalDate?: string;
   withdrawalReason?: string;

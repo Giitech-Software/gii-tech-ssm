@@ -69,17 +69,18 @@ body { @apply m-0 min-w-[320px] bg-[#eef3f8] text-slate-900 antialiased; font-si
 .app-loading-screen { position: relative; display: grid; min-height: 100svh; place-items: center; overflow: hidden; isolation: isolate; background: radial-gradient(circle at 50% 47%, #fff 0, #f8fbff 30%, #dbeafe 67%, #93c5fd 100%); }
 .app-loading-screen::before { content: ""; position: absolute; inset: -20%; z-index: -2; background: repeating-linear-gradient(132deg, transparent 0 9rem, rgb(37 99 235 / .18) 9rem 12rem, transparent 12rem 16rem); transform: rotate(-3deg); }
 .app-loading-screen::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(132deg, rgb(14 116 255 / .28) 0 8%, transparent 8% 19%, rgb(96 165 250 / .28) 19% 27%, transparent 27% 77%, rgb(59 130 246 / .24) 77% 86%, transparent 86%); pointer-events: none; }
-.app-loading-content { width: min(88vw, 48rem); max-height: 100svh; padding: clamp(.75rem, 3vw, 2rem); text-align: center; transform: translateY(-4vh); }
+.app-loading-content { width: min(88vw, 48rem); max-height: 100svh; padding: clamp(.5rem, 2vw, 2rem); text-align: center; transform: translateY(-4vh); }
 .app-loading-logo { display: block; width: clamp(4rem, 12vw, 7rem); height: clamp(4rem, 12vw, 7rem); margin: 0 auto clamp(.6rem, 1.5vw, 1rem); object-fit: contain; filter: drop-shadow(0 5px 8px rgb(30 64 175 / .2)); }
 .app-loading-welcome { width: fit-content; margin: 0 auto 1rem; padding: .2em 1.15em; border-radius: 999px; background: linear-gradient(180deg, #2563eb, #123ea9); color: #fff; font-size: clamp(1.2rem, 4vw, 2.5rem); font-weight: 800; line-height: 1.15; box-shadow: 0 8px 22px rgb(30 64 175 / .25); }
-.app-loading-title { margin: 0; color: #123ea9; font-size: clamp(3.25rem, 12vw, 8rem); font-weight: 900; letter-spacing: -.07em; line-height: .95; text-shadow: 0 3px 0 rgb(255 255 255 / .65); }
+.app-loading-title { margin: 0; color: #123ea9; font-size: clamp(2.75rem, 12vw, 8rem); font-weight: 900; letter-spacing: -.07em; line-height: .95; text-shadow: 0 3px 0 rgb(255 255 255 / .65); }
+.app-loading-title-accent { white-space: nowrap; }
 .app-loading-title-accent { color: #e9a900; }
 .app-loading-progress { width: min(100%, 42rem); height: clamp(.55rem, 1.2vw, .85rem); margin: clamp(2.25rem, 6vw, 4.5rem) auto clamp(3.25rem, 7vw, 5.5rem); overflow: hidden; border: 1px solid #dbeafe; border-radius: 999px; background: #e2e8f0; box-shadow: inset 0 1px 4px rgb(15 23 42 / .18), 0 1px 2px rgb(255 255 255 / .9); }
 .app-loading-progress-value { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #123ee0, #087cfb 72%, #22d3ee); box-shadow: 0 0 14px rgb(14 165 233 / .9); animation: app-loading-progress 5s linear forwards; }
 .app-loading-powered { margin: 0 0 .35rem; color: #123ea9; font-size: clamp(1.4rem, 4vw, 2.5rem); font-style: italic; }
 .app-loading-brand { width: fit-content; max-width: 100%; margin: 0 auto; padding: .35em 1.35em; border: 3px solid #fbbf24; border-radius: 999px; background: linear-gradient(180deg, #1e4ed8, #102e8a); color: #fff; font-size: clamp(1.15rem, 4vw, 2.4rem); font-weight: 800; line-height: 1.2; box-shadow: 0 5px 12px rgb(30 64 175 / .2); }
 @keyframes app-loading-progress { from { width: 0; } to { width: 100%; } }
-@media (max-width: 480px) { .app-loading-content { width: 94vw; transform: translateY(-12vh); } .app-loading-progress { margin-top: 2rem; margin-bottom: 3rem; } .app-loading-brand { padding-inline: .8em; } }
+@media (max-width: 480px) { .app-loading-content { width: 98vw; padding-inline: .25rem; transform: translateY(-8vh); } .app-loading-title { font-size: clamp(2.25rem, 11.5vw, 3.5rem); } .app-loading-progress { margin-top: 1.5rem; margin-bottom: 2rem; } .app-loading-brand { padding-inline: .65em; } }
 @media (min-width: 768px) {
   .app-loading-content { width: min(82vw, 58rem); transform: translateY(-2vh); }
   .app-loading-welcome { font-size: clamp(1.35rem, 2.5vw, 2rem); }
@@ -911,7 +912,7 @@ main.mx-auto.max-w-5xl.space-y-6 > section.space-y-3 > p:last-child {
 
 @layer components {
   .input {
-    @apply mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-[15px] text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-primary focus:bg-white focus:ring-2 focus:ring-blue-900/10;
+    @apply mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[15px] text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-primary focus:bg-white focus:ring-2 focus:ring-blue-900/10;
   }
 
   /* Keep native date controls inside responsive cards on narrow screens. */

@@ -39,7 +39,7 @@ export default function IdentityLinksPage() {
     const results = await Promise.allSettled([fetchStudentDirectory(), fetchParentDirectory(), getDepartments(), fetchClasses(), fetchStreams()]);
     const [studentResult, parentResult, departmentResult, classResult, streamResult] = results;
     if (studentResult.status === "rejected" || parentResult.status === "rejected") {
-      throw studentResult.status === "rejected" ? studentResult.reason : parentResult.reason;
+      throw studentResult.status === "rejected" ? studentResult.reason : parentResult.status === "rejected" ? parentResult.reason : new Error("Unable to load parent records.");
     }
     setStudents(studentResult.value);
     setParents(parentResult.value);

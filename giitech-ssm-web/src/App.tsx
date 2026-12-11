@@ -12,6 +12,7 @@ import ClassesPage from "./pages/Admin/ClassesPage";
 import StreamPage from "./pages/Admin/StreamsPage";
 import StudentsDirectoryPage from "./pages/Admin/StudentsDirectoryPage";
 import StaffDirectoryPage from "./pages/Admin/StaffDirectoryPage";
+import ParentsDirectoryPage from "./pages/Admin/ParentsDirectoryPage";
 import ActivityLogsPage from "./pages/Admin/ActivityLogsPage";
 import CommunicationsPage from "./pages/Admin/CommunicationsPage";
 import BulkMessagingPage from "./pages/Admin/BulkMessagingPage";
@@ -24,6 +25,11 @@ import TechnicalVocationalWorkspacePage from "./pages/Admin/TechnicalVocationalW
 import ApprenticeshipManagementPage from "./pages/Admin/ApprenticeshipManagementPage";
 import TechnicalCertificationPage from "./pages/Admin/TechnicalCertificationPage";
 import TechnicalVocationalReportsPage from "./pages/Admin/TechnicalVocationalReportsPage";
+import TechnicalApprovalPage from "./pages/Admin/TechnicalApprovalPage";
+import TechnicalEvidencePage from "./pages/Admin/TechnicalEvidencePage";
+import TechnicalEligibilityPage from "./pages/Admin/TechnicalEligibilityPage";
+import TechnicalAnalyticsPage from "./pages/Admin/TechnicalAnalyticsPage";
+import PublicCertificateVerificationPage from "./pages/PublicCertificateVerificationPage";
 import AnnouncementsPage from "./pages/Shared/AnnouncementsPage";
 import CalendarPage from "./pages/Shared/CalendarPage";
 import NotificationsPage from "./pages/Shared/NotificationsPage";
@@ -164,6 +170,7 @@ export default function App() {
           <Route path="/login" element={<><Seo title="Sign in | ASTEM-SSM" description="Secure sign in for ASTEM-SSM school management." path="/login" /><Login /></>} />
           <Route path="/" element={<PublicHome />} />
           <Route path="/reset-password" element={<><Seo title="Reset password | ASTEM-SSM" description="Reset your ASTEM-SSM account password." path="/reset-password" /><ResetPasswordPage /></>} />
+          <Route path="/verify/certificate/:certificateId" element={<PublicCertificateVerificationPage />} />
           <Route path="/signup" element={<div className="relative"><Link to="/login" className="fixed left-5 top-5 z-10 rounded-xl bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow">Back to login</Link><SignupPage /></div>} />
 
           <Route
@@ -197,6 +204,10 @@ export default function App() {
             <Route path="admin/apprenticeships" element={<ApprenticeshipManagementPage />} />
             <Route path="admin/technical-certifications" element={<TechnicalCertificationPage />} />
             <Route path="admin/technical-vocational-reports" element={<TechnicalVocationalReportsPage />} />
+            <Route path="admin/technical-approvals" element={<TechnicalApprovalPage />} />
+            <Route path="admin/technical-evidence" element={<TechnicalEvidencePage />} />
+            <Route path="admin/technical-eligibility" element={<TechnicalEligibilityPage />} />
+            <Route path="admin/technical-analytics" element={<TechnicalAnalyticsPage />} />
             </Route>
 
             <Route element={<RoleProtectedRoute allowedRoles={["staff", "teacher"]} />}>
@@ -227,6 +238,7 @@ export default function App() {
               <Route path="admin/streams" element={<StreamPage />} />
               <Route path="admin/students" element={<StudentsDirectoryPage />} />
               <Route path="admin/staff" element={<StaffDirectoryPage />} />
+            <Route path="admin/parents" element={<ParentsDirectoryPage />} />
               <Route path="admin/staff-payroll-print" element={<StaffPayrollPrintPage />} />
               <Route path="admin/create-staff" element={<Signup key="admin-create-staff" initialRole="staff" />} />
               <Route path="admin/staff-attendance" element={<StaffAttendanceReportPage />} />

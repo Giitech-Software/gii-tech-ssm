@@ -81,6 +81,14 @@ service firebase.storage {
         userProfile().tenantId == firestore.get(/databases/(default)/documents/staff/$(staffId)).data.tenantId;
     }
 
+    match /tenants/{tenantId}/technical-evidence/{recordId}/{fileName} {
+      allow read: if isAdminStaff() && userProfile().tenantId == tenantId;
+      allow create, update: if isAdminStaff() && userProfile().tenantId == tenantId &&
+        request.resource.size < 10 * 1024 * 1024 &&
+        request.resource.contentType.matches("application/pdf|application/msword|application/vnd.openxmlformats-officedocument.wordprocessingml.document|image/.*|video/.*");
+      allow delete: if isAdminStaff() && userProfile().tenantId == tenantId;
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

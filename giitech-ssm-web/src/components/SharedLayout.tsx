@@ -14,6 +14,7 @@ import {
   Building,
   Calendar,
   CalendarCheck2,
+  CheckCircle2,
   ChevronLeft,
   ChevronDown,
   ClipboardList,
@@ -199,6 +200,7 @@ const SharedLayout = () => {
     { to: "/admin/classes", label: "Classes", icon: <Layers size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/streams", label: "Streams", icon: <GraduationCap size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/students", label: "Students", icon: <GraduationCap size={18} />, roles: ["superadmin", "admin"] },
+    { to: "/admin/parents", label: "Parents", icon: <Users size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/create-student", label: "Create Student", icon: <UserPlus size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/staff", label: "Staff", icon: <Users size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/staff-payroll-print", label: "Print Staff Payroll", icon: <FileText size={18} />, roles: ["superadmin", "admin"] },
@@ -215,6 +217,10 @@ const SharedLayout = () => {
     { to: "/admin/apprenticeships", label: "Apprenticeship Management", icon: <HardHat size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/technical-certifications", label: "SHTS & NVTI Certifications", icon: <Award size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/technical-vocational-reports", label: "SHTS & NVTI Reports", icon: <BarChart3 size={18} />, roles: ["superadmin", "admin"] },
+    { to: "/admin/technical-approvals", label: "SHTS & NVTI Approvals", icon: <ShieldCheck size={18} />, roles: ["superadmin", "admin"] },
+    { to: "/admin/technical-evidence", label: "SHTS & NVTI Evidence", icon: <UploadCloud size={18} />, roles: ["superadmin", "admin"] },
+    { to: "/admin/technical-eligibility", label: "SHTS & NVTI Eligibility", icon: <CheckCircle2 size={18} />, roles: ["superadmin", "admin"] },
+    { to: "/admin/technical-analytics", label: "SHTS & NVTI Analytics", icon: <BarChart3 size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/rankings", label: "Student Rankings", icon: <BarChart3 size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/payment-intents", label: "Payment Intents", icon: <DollarSign size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/ai-audit", label: "AI Grading Audit", icon: <ShieldCheck size={18} />, roles: ["superadmin", "admin"] },
@@ -365,9 +371,10 @@ const SharedLayout = () => {
         </NavLink>
 
         {role === "admin" || role === "superadmin" ? <>
-          {renderAdminGroup("people", "People & identity", <Users size={18} />, visibleItems.filter(item => ["Students", "Create Student", "Staff", "Create Staff", "Signup Requests", "User Management", "Create User", "Family Links", "Graduated / Archive", "Graduation Archive"].includes(item.label)))}
+          {renderAdminGroup("people", "People & identity", <Users size={18} />, visibleItems.filter(item => ["Students", "Create Student", "Parents", "Staff", "Create Staff", "Signup Requests", "User Management", "Create User", "Family Links", "Graduated / Archive", "Graduation Archive"].includes(item.label)))}
           {role === "superadmin" && renderAdminGroup("platform", "Platform administration", <Building size={18} />, visibleItems.filter(item => ["Create School", "School Management"].includes(item.label)))}
           {renderAdminGroup("setup", "School setup", <GraduationCap size={18} />, visibleItems.filter(item => ["Departments", "School branding", "Academic Years and Terms", "Classes", "Streams", "Grading Configuration", "Assessment Setup", "Subjects per Department/Class"].includes(item.label)))}
+          {renderAdminGroup("technical", "SHTS / NVTI operations", <Wrench size={18} />, visibleItems.filter(item => item.label.startsWith("SHTS & NVTI") || item.label === "Apprenticeship Management"))}
           {renderAdminGroup("communications", "Communications", <Megaphone size={18} />, visibleItems.filter(item => ["Notices & announcements", "Bulk SMS / WhatsApp", "Messaging Configuration", "Activity Logs"].includes(item.label)))}
           {renderAdminGroup("learning", "Teaching & learning", <BookOpen size={18} />, visibleItems.filter(item => ["Student Promotion", "Learner Progress", "Classwork and Homework", "Tests and Assessment Summary", "Exam/Test Score Entry", "Learner Gradebook", "Student Submissions", "Assignment Grades", "Report Publishing"].includes(item.label)))}
           {renderAdminGroup("reports", "Reports & insights", <BarChart3 size={18} />, visibleItems.filter(item => ["Reports", "Institutional Analytics", "Student Rankings", "Staff Finance Reports", "SSNIT Contribution Report", "SSNIT Remittance Tracking"].includes(item.label)))}

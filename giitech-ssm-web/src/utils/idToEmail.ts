@@ -5,10 +5,10 @@
  *
  * Keeps login for users simple (they enter ID), while Firebase Auth uses email/password.
  */
-export const idToEmail = (id: string) => {
+export const idToEmail = (id: string, tenantId = "astem-ssm-001") => {
   if (!id) return "";
   const normalized = id.toString().trim().toLowerCase().replace(/\s+/g, "");
-  const domain = "giitech-ssm.com";
-  return `${normalized}@${domain}`;
+  const tenant = tenantId.toString().trim().toLowerCase().replace(/[^a-z0-9-]/g, "-");
+  return `${normalized}--${tenant}@astem-ssm.com`;
 };
 

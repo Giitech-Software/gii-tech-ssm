@@ -13,7 +13,7 @@ import {
 } from "firebase/firestore";
 import { idToEmail } from "../utils/idToEmail";
 import { getFunctions, httpsCallable } from "firebase/functions";
-import { resetTenantId, setTenantId as setTenantScopeId } from "../config/tenant";
+import { resetTenantId, setTenantId as setTenantScopeId, TENANT_ID } from "../config/tenant";
 
 interface AuthContextType {
   user: User | null;
@@ -24,7 +24,7 @@ interface AuthContextType {
   tenantLogoUrl: string | null;
   displayName: string | null;
   loading: boolean;
-  login: (id: string, password: string) => Promise<string>;
+  login: (id: string, password: string, tenantCode?: string) => Promise<string>;
   resetPassword: (id: string) => Promise<void>;
   logout: () => Promise<void>;
   signup: (
@@ -95,18 +95,24 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return () => unsubscribe();
   }, []);
 
-  const login = async (id: string, password: string) => {
+  const login = async (id: string, password: string, tenantCode?: string) => {
     const identifier = id.trim();
-    const email = identifier.includes("@") ? identifier.toLowerCase() : idToEmail(identifier);
+    if (tenantCode?.trim()) setTenantScopeId(tenantCode.trim());
+    const email = identifier.includes("@") ? identifier.toLowerCase() : idToEmail(identifier, tenantCode?.trim() || TENANT_ID);
     let credentials;
     try {
       credentials = await signInWithEmailAndPassword(auth, email, password);
     } catch (error) {
-      if (!identifier.includes("@") && email.endsWith("@giitech-ssm.com")) {
+      if (!identifier.includes("@") && email.endsWith("@astem-ssm.com")) {
+        const tenant = (tenantCode?.trim() || TENANT_ID).toLowerCase().replace(/[^a-z0-9-]/g, "-");
         try {
-          credentials = await signInWithEmailAndPassword(auth, `${identifier.toLowerCase()}@giitech-ssm.co`, password);
+          credentials = await signInWithEmailAndPassword(auth, `${identifier.toLowerCase()}--${tenant}@giitech-ssm.com`, password);
         } catch {
-          // Continue with the canonical error message below.
+          try {
+            credentials = await signInWithEmailAndPassword(auth, `${identifier.toLowerCase()}@giitech-ssm.com`, password);
+          } catch {
+            // Continue with the canonical error message below.
+          }
         }
       }
       if (credentials) {
@@ -122,6 +128,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
     const profile = await getDoc(doc(db, "users", credentials.user.uid));
     const data = profile.data() as Record<string, any> | undefined;
+    if (tenantCode?.trim() && String(data?.tenantId || "").trim().toLowerCase() !== tenantCode.trim().toLowerCase()) {
+      await signOut(auth);
+      throw new Error("The School ID does not belong to the selected school.");
+    }
     if (data?.status === "disabled" || data?.status === "pending" || data?.locked === true) {
       await signOut(auth);
       throw new Error(data?.status === "pending" ? "This account is awaiting administrator approval." : "This account is currently disabled. Contact your administrator.");
@@ -190,7 +200,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       throw signupError(error, id.trim() ? "checking the user ID" : "generating the user ID");
     }
 
-    const email = idToEmail(finalId);
+    const email = idToEmail(finalId, TENANT_ID);
     const secondaryAppName = `secondary-${Date.now()}`;
     const secondaryApp = initializeApp(firebaseConfig, secondaryAppName);
     const secondaryAuth = getAuthInstance(secondaryApp);
