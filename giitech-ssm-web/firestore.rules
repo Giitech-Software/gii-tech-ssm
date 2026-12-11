@@ -452,6 +452,56 @@ service cloud.firestore {
       allow read, write: if isSuperAdmin();
     }
 
+    // SHTS/NVTI technical and vocational records. Every record must carry the
+    // tenantId field; this prevents a client from crossing school boundaries.
+    function canReadTechnical(data) {
+      return sameTenant(data) && (isAdminStaff() || isTeacher() || isStaff() ||
+        isOwnStudent(data.get("studentId", "")) || isOwnStudent(data.get("learnerId", "")) ||
+        parentOwnsStudent(data.get("studentId", "")) || parentLinkedStudent(data.get("studentId", "")));
+    }
+
+    match /technicalLearners/{recordId} {
+      allow read: if canReadTechnical(resource.data);
+      allow create: if isAdminStaff() && sameTenant(request.resource.data);
+      allow update: if isAdminStaff() && sameTenant(resource.data) && sameTenant(request.resource.data);
+      allow delete: if isAdminStaff() && sameTenant(resource.data);
+    }
+
+    match /technicalTrades/{recordId} {
+      allow read: if sameTenant(resource.data) && (isAdminStaff() || isTeacher() || isStaff());
+      allow create: if isAdminStaff() && sameTenant(request.resource.data);
+      allow update: if isAdminStaff() && sameTenant(resource.data) && sameTenant(request.resource.data);
+      allow delete: if isAdminStaff() && sameTenant(resource.data);
+    }
+
+    match /technicalCompetencies/{recordId} {
+      allow read: if sameTenant(resource.data) && (isAdminStaff() || isTeacher() || isStaff());
+      allow create: if isAdminStaff() && sameTenant(request.resource.data);
+      allow update: if isAdminStaff() && sameTenant(resource.data) && sameTenant(request.resource.data);
+      allow delete: if isAdminStaff() && sameTenant(resource.data);
+    }
+
+    match /practicalAssessments/{recordId} {
+      allow read: if canReadTechnical(resource.data);
+      allow create: if isAdminStaff() && sameTenant(request.resource.data);
+      allow update: if isAdminStaff() && sameTenant(resource.data) && sameTenant(request.resource.data);
+      allow delete: if isAdminStaff() && sameTenant(resource.data);
+    }
+
+    match /apprenticeships/{recordId} {
+      allow read: if canReadTechnical(resource.data);
+      allow create: if isAdminStaff() && sameTenant(request.resource.data);
+      allow update: if isAdminStaff() && sameTenant(resource.data) && sameTenant(request.resource.data);
+      allow delete: if isAdminStaff() && sameTenant(resource.data);
+    }
+
+    match /certifications/{recordId} {
+      allow read: if canReadTechnical(resource.data);
+      allow create: if isAdminStaff() && sameTenant(request.resource.data);
+      allow update: if isAdminStaff() && sameTenant(resource.data) && sameTenant(request.resource.data);
+      allow delete: if isAdminStaff() && sameTenant(resource.data);
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

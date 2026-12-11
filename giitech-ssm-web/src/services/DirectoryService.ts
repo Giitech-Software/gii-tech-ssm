@@ -59,7 +59,7 @@ export interface AcademicOption {
   className?: string;
   departmentId?: string;
   departmentName?: string;
-  educationLevel?: "preschool" | "lower_primary" | "upper_primary" | "jhs" | "shs" | string;
+  educationLevel?: "preschool" | "lower_primary" | "upper_primary" | "jhs" | "shs" | "shts" | "nvt" | string;
   streamId?: string;
   stream?: string;
   streamName?: string;

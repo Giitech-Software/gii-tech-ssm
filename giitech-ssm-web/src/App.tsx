@@ -20,6 +20,10 @@ import PromotionsPage from "./pages/Admin/PromotionsPage";
 import AssessmentManagementPage from "./pages/Admin/AssessmentManagementPage";
 import ReportPublishingPage from "./pages/Admin/ReportPublishingPage";
 import IdentityLinksPage from "./pages/Admin/IdentityLinksPage";
+import TechnicalVocationalWorkspacePage from "./pages/Admin/TechnicalVocationalWorkspacePage";
+import ApprenticeshipManagementPage from "./pages/Admin/ApprenticeshipManagementPage";
+import TechnicalCertificationPage from "./pages/Admin/TechnicalCertificationPage";
+import TechnicalVocationalReportsPage from "./pages/Admin/TechnicalVocationalReportsPage";
 import AnnouncementsPage from "./pages/Shared/AnnouncementsPage";
 import CalendarPage from "./pages/Shared/CalendarPage";
 import NotificationsPage from "./pages/Shared/NotificationsPage";
@@ -189,6 +193,10 @@ export default function App() {
               <Route path="admin/create-user" element={<CreatePortalAccountPage />} />
               <Route path="admin/create-student" element={<Signup key="admin-create-student" initialRole="student" />} />
               <Route path="admin/school-branding" element={<SchoolBrandingPage />} />
+            <Route path="admin/technical-vocational" element={<TechnicalVocationalWorkspacePage />} />
+            <Route path="admin/apprenticeships" element={<ApprenticeshipManagementPage />} />
+            <Route path="admin/technical-certifications" element={<TechnicalCertificationPage />} />
+            <Route path="admin/technical-vocational-reports" element={<TechnicalVocationalReportsPage />} />
             </Route>
 
             <Route element={<RoleProtectedRoute allowedRoles={["staff", "teacher"]} />}>

@@ -11,6 +11,8 @@ const inferEducationLevel = (value: unknown) => {
   const label = String(value || "").toLowerCase();
   if (/preschool|nursery|kindergarten|\bkg\b/.test(label)) return "preschool" as const;
   if (/primary|\bjhs\b|junior|basic/.test(label)) return "primary_jhs" as const;
+  if (/\bshts\b|technical/.test(label)) return "shts" as const;
+  if (/\bnvt\b|vocational|institute|trade/.test(label)) return "nvt" as const;
   if (/\bshs\b|senior/.test(label)) return "shs" as const;
   return undefined;
 };

@@ -5,13 +5,14 @@ import {
   updateDepartment,
   deleteDepartment,
 } from "../../services/departmentService";
+import { educationLevelLabel, normalizeEducationLevel } from "../../utils/educationLevels";
 
 const DepartmentsPage = () => {
   const [departments, setDepartments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("");
   const [head, setHead] = useState("");
-  const [educationLevel, setEducationLevel] = useState<"preschool" | "lower_primary" | "upper_primary" | "jhs" | "shs">("shs");
+  const [educationLevel, setEducationLevel] = useState<"preschool" | "lower_primary" | "upper_primary" | "jhs" | "shs" | "shts" | "nvt">("shs");
   const [editingId, setEditingId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -59,7 +60,7 @@ const DepartmentsPage = () => {
     setEditingId(dept.id);
     setName(dept.name);
     setHead(dept.head);
-    setEducationLevel(dept.educationLevel || "shs");
+    setEducationLevel(normalizeEducationLevel(dept.educationLevel) as typeof educationLevel || "shs");
   };
 
   const handleDelete = async (id: string) => {
@@ -77,7 +78,7 @@ const DepartmentsPage = () => {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div><p className="eyebrow">Academic structure</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Manage school sections and departments</h1><p className="mt-1 text-sm text-slate-500">Create Preschool, Lower Primary, Upper Primary, JHS, or an SHS study field such as General Arts, Science, or Business.</p></div>
+      <div><p className="eyebrow">Academic structure</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Manage school sections and departments</h1><p className="mt-1 text-sm text-slate-500">Create Preschool, Primary, JHS, SHS, Senior High Technical, or NVT/Vocational programmes and departments.</p></div>
 
       {/* Form */}
       <form onSubmit={handleAddOrUpdate} className="rounded-2xl border-[3px] border-indigo-600 bg-indigo-50/30 p-4 shadow-lg">
@@ -89,8 +90,10 @@ const DepartmentsPage = () => {
             placeholder="Department Name"
             className="input border-2 border-slate-300 bg-white shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
           />
-          <select value={educationLevel} onChange={(e) => setEducationLevel(e.target.value as "preschool" | "lower_primary" | "upper_primary" | "jhs" | "shs")} className="input border-2 border-slate-300 bg-white shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+          <select value={educationLevel} onChange={(e) => setEducationLevel(e.target.value as typeof educationLevel)} className="input border-2 border-slate-300 bg-white shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
             <option value="shs">SHS study field</option>
+            <option value="shts">Senior High Technical (SHTS)</option>
+            <option value="nvt">NVTI / Vocational training</option>
             <option value="lower_primary">Lower Primary</option>
             <option value="upper_primary">Upper Primary</option>
             <option value="jhs">JHS</option>
@@ -142,7 +145,7 @@ const DepartmentsPage = () => {
             <tr key={dept.id} className="border-b border-slate-200 hover:bg-indigo-50/40">
               <td className="bg-slate-50 p-2 text-sm text-slate-500">{dept.id}</td>
               <td className="bg-white p-2 font-semibold text-slate-800">{dept.name}</td>
-              <td className="bg-violet-50/30 p-2 text-sm text-slate-700">{sectionLabel(dept.educationLevel)}</td>
+              <td className="bg-violet-50/30 p-2 text-sm text-slate-700">{educationLevelLabel(dept.educationLevel || dept.section || dept.level || dept.education_section)}</td>
               <td className="bg-indigo-50/30 p-2 text-slate-700">{dept.head || "-"}</td>
               <td className="bg-white p-2">
                 <button
@@ -175,6 +178,3 @@ const DepartmentsPage = () => {
 
 export default DepartmentsPage;
 
-function sectionLabel(value?: string) {
-  return ({ preschool: "Preschool", lower_primary: "Lower Primary", upper_primary: "Upper Primary", jhs: "JHS", shs: "SHS study field", primary_jhs: "Primary / JHS" } as Record<string, string>)[value || ""] || "Not specified";
-}

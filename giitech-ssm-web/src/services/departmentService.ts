@@ -14,7 +14,7 @@ import { generateDepartmentId } from "../utils/idGenerator";
 import { TENANT_ID } from "../config/tenant";
 
 const DEPARTMENTS_COLLECTION = "departments";
-export type SchoolSection = "preschool" | "lower_primary" | "upper_primary" | "jhs" | "shs";
+export type SchoolSection = "preschool" | "lower_primary" | "upper_primary" | "jhs" | "shs" | "shts" | "nvt";
 
 export const getDepartments = async () => {
   const snapshot = await getDocs(query(collection(db, DEPARTMENTS_COLLECTION), where("tenantId", "==", TENANT_ID)));

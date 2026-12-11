@@ -1,7 +1,7 @@
 // src/firebaseConfig.ts
 import { initializeApp } from "firebase/app";
-import { getAuth, setPersistence, browserLocalPersistence } from "firebase/auth";
-import { initializeFirestore, persistentLocalCache, persistentSingleTabManager } from "firebase/firestore";
+import { connectAuthEmulator, getAuth, setPersistence, browserLocalPersistence } from "firebase/auth";
+import { connectFirestoreEmulator, initializeFirestore, persistentLocalCache, persistentSingleTabManager } from "firebase/firestore";
 import { getStorage } from "firebase/storage"; // ✅ Add this line
 
 export const firebaseConfig = {
@@ -30,5 +30,12 @@ export const db = initializeFirestore(app, {
 
 // ✅ Add Firebase Storage instance
 export const storage = getStorage(app);
+
+// Local-only testing switch. Production remains untouched unless explicitly enabled.
+if (import.meta.env.VITE_USE_FIREBASE_EMULATORS === "true") {
+  connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+  connectFirestoreEmulator(db, "127.0.0.1", 8080);
+  console.info("Firebase Auth and Firestore emulators enabled.");
+}
 
 export default app;

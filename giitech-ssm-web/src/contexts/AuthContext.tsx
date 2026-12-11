@@ -113,7 +113,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         // An existing legacy account authenticated successfully.
       } else {
       const code = String((error as { code?: string })?.code || "");
-      if (code === "auth/network-request-failed") throw new Error("No internet connection. Check your network and try again.");
+      if (code === "auth/network-request-failed") throw new Error(import.meta.env.VITE_USE_FIREBASE_EMULATORS === "true" ? "The local Auth Emulator is unavailable. Start Firebase with --only auth,firestore, or disable VITE_USE_FIREBASE_EMULATORS." : "Unable to reach the authentication service. Check your connection and try again.");
       if (code === "auth/invalid-credential" || code === "auth/user-not-found" || code === "auth/wrong-password") {
         throw new Error(identifier.includes("@") ? "Incorrect email or password. For a new signup, use the personal email and password entered during registration." : "Incorrect School ID or password. New self-registered accounts must use their personal email.");
       }

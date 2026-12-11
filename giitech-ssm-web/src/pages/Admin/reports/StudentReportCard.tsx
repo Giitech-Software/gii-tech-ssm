@@ -12,7 +12,7 @@ const currentAcademicYear = () => {
   return `${year}/${year + 1}`;
 };
 
-const educationLabel = (value?: string) => ({ preschool: "Preschool", lower_primary: "Lower Primary", upper_primary: "Upper Primary", jhs: "JHS", primary_jhs: "Primary / JHS", shs: "SHS" } as Record<string, string>)[value || ""] || "SHS";
+const educationLabel = (value?: string) => ({ preschool: "Preschool", lower_primary: "Lower Primary", upper_primary: "Upper Primary", jhs: "JHS", primary_jhs: "Primary / JHS", shs: "SHS", shts: "Senior High Technical (SHTS)", nvt: "NVTI / Vocational" } as Record<string, string>)[value || ""] || "SHS";
 const isShsReport = (data: any) => data?.educationLevel === "shs";
 const totalMarks = (data: any) => {
   const subjects = Array.isArray(data?.subjects) ? data.subjects : [];

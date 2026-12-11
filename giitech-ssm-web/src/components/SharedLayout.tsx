@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   BarChart3,
   Activity,
+  Award,
   ArrowLeftRight,
   ArchiveRestore,
   AlertTriangle,
@@ -23,6 +24,7 @@ import {
   ReceiptText,
   GraduationCap,
   Home,
+  HardHat,
   Layers,
   Link2,
   LibraryBig,
@@ -41,6 +43,7 @@ import {
   UserCog,
   UserCheck,
   UserPlus,
+  Wrench,
 } from "lucide-react";
 import { arrayUnion, collection, onSnapshot, query, updateDoc, where, getDocs, doc } from "firebase/firestore";
 import { useAuth } from "../contexts/AuthContext";
@@ -208,6 +211,10 @@ const SharedLayout = () => {
     { to: "/admin/archive", label: "Graduated / Archive", icon: <ArchiveRestore size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/graduation-archive", label: "Graduation Archive", icon: <ArchiveRestore size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/grading", label: "Grading Configuration", icon: <BookOpen size={18} />, roles: ["superadmin", "admin"] },
+    { to: "/admin/technical-vocational", label: "SHTS & NVTI Workspace", icon: <Wrench size={18} />, roles: ["superadmin", "admin"] },
+    { to: "/admin/apprenticeships", label: "Apprenticeship Management", icon: <HardHat size={18} />, roles: ["superadmin", "admin"] },
+    { to: "/admin/technical-certifications", label: "SHTS & NVTI Certifications", icon: <Award size={18} />, roles: ["superadmin", "admin"] },
+    { to: "/admin/technical-vocational-reports", label: "SHTS & NVTI Reports", icon: <BarChart3 size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/rankings", label: "Student Rankings", icon: <BarChart3 size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/payment-intents", label: "Payment Intents", icon: <DollarSign size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/ai-audit", label: "AI Grading Audit", icon: <ShieldCheck size={18} />, roles: ["superadmin", "admin"] },
