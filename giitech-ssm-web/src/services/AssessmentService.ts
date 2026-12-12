@@ -6,6 +6,7 @@ import {
   getDocs,
   query,
   serverTimestamp,
+  updateDoc,
   where,
   writeBatch,
 } from "firebase/firestore";
@@ -71,6 +72,10 @@ export async function deleteTerm(id: string) {
   await deleteDoc(doc(db, "terms", id));
 }
 
+export async function updateTerm(id: string, term: Partial<Omit<AcademicTerm, "id">>) {
+  await updateDoc(doc(db, "terms", id), { ...term, tenantId: TENANT_ID, updatedAt: serverTimestamp() });
+}
+
 export async function fetchExamAssessments(): Promise<ExamAssessment[]> {
   const snapshot = await getDocs(query(collection(db, "exams"), where("tenantId", "==", TENANT_ID)));
   return snapshot.docs
@@ -84,6 +89,10 @@ export async function createExamAssessment(exam: Omit<ExamAssessment, "id">) {
 
 export async function deleteExamAssessment(id: string) {
   await deleteDoc(doc(db, "exams", id));
+}
+
+export async function updateExamAssessment(id: string, exam: Partial<Omit<ExamAssessment, "id">>) {
+  await updateDoc(doc(db, "exams", id), { ...exam, tenantId: TENANT_ID, updatedAt: serverTimestamp() });
 }
 
 export async function fetchAssessmentStudents(classId: string, streamId = ""): Promise<AssessmentStudent[]> {

@@ -80,7 +80,7 @@ body { @apply m-0 min-w-[320px] bg-[#eef3f8] text-slate-900 antialiased; font-si
 .app-loading-powered { margin: 0 0 .35rem; color: #123ea9; font-size: clamp(1.4rem, 4vw, 2.5rem); font-style: italic; }
 .app-loading-brand { width: fit-content; max-width: 100%; margin: 0 auto; padding: .35em 1.35em; border: 3px solid #fbbf24; border-radius: 999px; background: linear-gradient(180deg, #1e4ed8, #102e8a); color: #fff; font-size: clamp(1.15rem, 4vw, 2.4rem); font-weight: 800; line-height: 1.2; box-shadow: 0 5px 12px rgb(30 64 175 / .2); }
 @keyframes app-loading-progress { from { width: 0; } to { width: 100%; } }
-@media (max-width: 480px) { .app-loading-content { width: 98vw; padding-inline: .25rem; transform: translateY(-8vh); } .app-loading-title { font-size: clamp(2.25rem, 11.5vw, 3.5rem); } .app-loading-progress { margin-top: 1.5rem; margin-bottom: 2rem; } .app-loading-brand { padding-inline: .65em; } }
+@media (max-width: 480px) { .app-loading-content { width: 98vw; padding-inline: .25rem; transform: translateY(-18vh); } .app-loading-title { font-size: clamp(2.25rem, 11.5vw, 3.5rem); } .app-loading-progress { margin-top: 1.5rem; margin-bottom: 2rem; } .app-loading-brand { padding-inline: .65em; } }
 @media (min-width: 768px) {
   .app-loading-content { width: min(82vw, 58rem); transform: translateY(-2vh); }
   .app-loading-welcome { font-size: clamp(1.35rem, 2.5vw, 2rem); }

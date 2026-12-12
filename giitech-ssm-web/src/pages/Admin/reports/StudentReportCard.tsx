@@ -30,12 +30,13 @@ const StudentReportCard: React.FC = () => {
   const [contactEmail, setContactEmail] = useState("");
   const [contactPhone, setContactPhone] = useState("");
   const [studentLoadError, setStudentLoadError] = useState("");
-  const [reportScope, setReportScope] = useState<"individual" | "class" | "department">("individual");
+  const [reportScope, setReportScope] = useState<"individual" | "class" | "stream" | "department">("individual");
   const [scopeId, setScopeId] = useState("");
   const [academicOptions, setAcademicOptions] = useState<{ classes: any[]; departments: any[]; streams: any[] }>({ classes: [], departments: [], streams: [] });
   const [filterDepartment, setFilterDepartment] = useState("");
   const [filterClass, setFilterClass] = useState("");
   const [filterStream, setFilterStream] = useState("");
+  const [learnerSearch, setLearnerSearch] = useState("");
 
   useEffect(() => {
     const load = async () => {
@@ -54,16 +55,28 @@ const StudentReportCard: React.FC = () => {
   const scopedStudents = students.filter((student) => {
     if (reportScope === "individual") return student.studentId === selectedStudent || student.id === selectedStudent;
     if (reportScope === "class") return matchesAcademicOption(student.classId || student.class || student.className, scopeId, academicOptions.classes);
+    if (reportScope === "stream") return matchesAcademicOption(student.streamId || student.stream || student.streamName, scopeId, academicOptions.streams);
     return matchesAcademicOption(student.departmentId || student.department, scopeId, academicOptions.departments);
   }).filter((student) => student.status !== "archived");
   const filteredLearners = students.filter((student) => student.status !== "archived")
+    .filter((student) => `${student.displayName || student.name || student.studentName || ""} ${student.studentId || student.id}`.toLowerCase().includes(learnerSearch.trim().toLowerCase()))
     .filter((student) => matchesAcademicOption(student.departmentId || student.department, filterDepartment, academicOptions.departments))
     .filter((student) => matchesAcademicOption(student.classId || student.class || student.className, filterClass, academicOptions.classes))
     .filter((student) => matchesAcademicOption(student.streamId || student.stream || student.streamName, filterStream, academicOptions.streams));
+  const searchMatches = students.filter((student) => student.status !== "archived" && `${student.displayName || student.name || student.studentName || ""} ${student.studentId || student.id}`.toLowerCase().includes(learnerSearch.trim().toLowerCase()));
+  useEffect(() => {
+    if (!learnerSearch.trim()) return;
+    const exact = searchMatches.find((student) => [student.displayName, student.name, student.studentName, student.studentId, student.id].filter(Boolean).some((value) => String(value).toLowerCase() === learnerSearch.trim().toLowerCase()));
+    const match = exact || (searchMatches.length === 1 ? searchMatches[0] : undefined);
+    if (match) {
+      setSelectedStudent(match.studentId || match.id);
+      setReportData(null);
+    }
+  }, [searchMatches, learnerSearch]);
 
   const generateBatchPDF = async () => {
     if (reportScope === "individual") return generatePDF();
-    if (!scopeId || !scopedStudents.length) return alert("Select a department or class with learners first.");
+    if (!scopeId || !scopedStudents.length) return alert("Select a department, class, or stream with learners first.");
     setLoading(true);
     try {
       const reports = (await Promise.all(scopedStudents.map((student) => fetchReportCardData(student.studentId || student.id, { academicYear, term })))).filter(Boolean) as any[];
@@ -83,7 +96,7 @@ const StudentReportCard: React.FC = () => {
 
   const handleBatchPrint = async () => {
     if (reportScope === "individual") return handlePrint();
-    if (!scopeId || !scopedStudents.length) return alert("Select a department or class with learners first.");
+    if (!scopeId || !scopedStudents.length) return alert("Select a department, class, or stream with learners first.");
     setLoading(true);
     try {
       const reports = (await Promise.all(scopedStudents.map((student) => fetchReportCardData(student.studentId || student.id, { academicYear, term })))).filter(Boolean) as any[];
@@ -304,7 +317,7 @@ const StudentReportCard: React.FC = () => {
     window.open(`https://wa.me/${recipient.replace(/^\+/, "")}?text=${encodeURIComponent(body)}`, "_blank", "noopener,noreferrer");
   };
 
-  return (
+  return (<><style>{`.report-card-controls .report-learner-search { order: -2; grid-column: 1 / -1; } .report-card-controls label:has(select[disabled]) { order: -1; }`}</style>
     <main className="report-card-page mx-auto max-w-7xl space-y-6">
       <header><p className="eyebrow">Insights and reporting</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">
         Student Report Card
@@ -316,18 +329,20 @@ const StudentReportCard: React.FC = () => {
       <section className="report-card-controls surface border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="report-controls-heading">
         <div className="mb-4"><h2 id="report-controls-heading" className="font-bold text-dark">Report controls</h2><p className="mt-1 text-xs text-slate-500">Select a learner and reporting period, then choose an output.</p></div>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <label className="text-sm font-semibold text-slate-700">Report scope<select value={reportScope} onChange={(e) => { const value = e.target.value as typeof reportScope; setReportScope(value); setScopeId(""); setReportData(null); }} className="input mt-1"><option value="individual">Individual learner</option><option value="class">Whole class</option><option value="department">Whole department</option></select></label>
-        {reportScope !== "individual" && <label className="text-sm font-semibold text-slate-700">{reportScope === "class" ? "Class" : "Department"}<select value={scopeId} onChange={(e) => setScopeId(e.target.value)} className="input mt-1"><option value="">Select {reportScope}</option>{(reportScope === "class" ? academicOptions.classes : academicOptions.departments).map((item) => <option key={item.id || item.classId || item.departmentId} value={reportScope === "class" ? (item.classId || item.id) : (item.departmentId || item.id)}>{item.name || item.className || item.departmentName || item.id}</option>)}</select></label>}
+        <label className="text-sm font-semibold text-slate-700">Report scope<select value={reportScope} onChange={(e) => { const value = e.target.value as typeof reportScope; setReportScope(value); setScopeId(""); setReportData(null); }} className="input mt-1"><option value="individual">Individual learner</option><option value="class">Whole class</option><option value="stream">Whole stream</option><option value="department">Whole department</option></select></label>
+        {reportScope !== "individual" && <label className="text-sm font-semibold text-slate-700">{reportScope === "class" ? "Class" : reportScope === "stream" ? "Stream" : "Department"}<select value={scopeId} onChange={(e) => setScopeId(e.target.value)} className="input mt-1"><option value="">Select {reportScope}</option>{(reportScope === "class" ? academicOptions.classes : reportScope === "stream" ? academicOptions.streams : academicOptions.departments).map((item) => <option key={item.id || item.classId || item.streamId || item.departmentId} value={reportScope === "class" ? (item.classId || item.id) : reportScope === "stream" ? (item.streamId || item.id) : (item.departmentId || item.id)}>{item.name || item.className || item.streamName || item.departmentName || item.id}</option>)}</select></label>}
         {reportScope === "individual" && <>
         <label className="text-sm font-semibold text-slate-700">Department<select value={filterDepartment} onChange={(e) => { setFilterDepartment(e.target.value); setFilterClass(""); setFilterStream(""); setSelectedStudent(""); }} className="input mt-1"><option value="">All departments</option>{academicOptions.departments.map((item) => <option key={item.id || item.departmentId || item.name} value={item.departmentId || item.id || item.name}>{item.name || item.departmentName || item.department || item.departmentId || item.id}</option>)}</select></label>
         <label className="text-sm font-semibold text-slate-700">Class<select value={filterClass} onChange={(e) => { setFilterClass(e.target.value); setFilterStream(""); setSelectedStudent(""); }} className="input mt-1"><option value="">All classes</option>{academicOptions.classes.filter((item) => !filterDepartment || students.some((student) => matchesAcademicOption(student.departmentId || student.department, filterDepartment, academicOptions.departments) && matchesAcademicOption(student.classId || student.class || student.className, item.classId || item.id || item.name, academicOptions.classes))).map((item) => <option key={item.id || item.classId || item.name} value={item.classId || item.id || item.name}>{item.name || item.className || item.class || item.classId || item.id}</option>)}</select></label>
         <label className="text-sm font-semibold text-slate-700">Stream<select value={filterStream} onChange={(e) => { setFilterStream(e.target.value); setSelectedStudent(""); }} className="input mt-1"><option value="">All streams</option>{academicOptions.streams.filter((item) => !filterClass || matchesAcademicOption(item.classId || item.class || item.className, filterClass, academicOptions.classes)).map((item) => <option key={item.id || item.streamId || item.name} value={item.streamId || item.id || item.name}>{item.name || item.streamName || item.stream || item.streamId || item.id}</option>)}</select></label>
         </>}
+        <label className="report-learner-search text-sm font-semibold text-slate-700">Search learner<input value={learnerSearch} onChange={(e) => setLearnerSearch(e.target.value)} placeholder="Search by name or student ID" className="input mt-1" /></label>
         <label className="text-sm font-semibold text-slate-700">Learner<select
           value={selectedStudent}
           onChange={(e) => { setSelectedStudent(e.target.value); setReportData(null); setContactEmail(""); setContactPhone(""); }}
           className="input mt-1"
           disabled={reportScope !== "individual"}
+          size={learnerSearch.trim() ? Math.min(Math.max(filteredLearners.length, 1), 6) : 1}
         >
           <option value="">Select Student</option>
           {filteredLearners.map((s) => (
@@ -442,8 +457,7 @@ const StudentReportCard: React.FC = () => {
           </div>
         </section>
       )}
-    </main>
-  );
+  </main></>);
 };
 
 export default StudentReportCard;

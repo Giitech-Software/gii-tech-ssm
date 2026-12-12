@@ -26,10 +26,18 @@ export const fetchStudents = async () => {
   // Some older accounts were provisioned in users before their directory
   // profile was created. Keep the report useful by falling back to the same
   // tenant-scoped user records.
-  const usersSnapshot = await getDocs(query(collection(db, "users"), where("tenantId", "==", TENANT_ID)));
-  return usersSnapshot.docs
-    .map((item) => ({ id: item.id, ...item.data() }))
-    .filter((item: any) => String(item.role || "").toLowerCase() === "student");
+  try {
+    const usersSnapshot = await getDocs(query(collection(db, "users"), where("tenantId", "==", TENANT_ID)));
+    return usersSnapshot.docs
+      .map((item) => ({ id: item.id, ...item.data() }))
+      .filter((item: any) => String(item.role || "").toLowerCase() === "student");
+  } catch (error) {
+    // Teachers may read student profiles but are not allowed to enumerate the
+    // users collection. An empty directory is preferable to blocking the page
+    // when the legacy fallback is unavailable.
+    console.warn("Student user fallback unavailable", error);
+    return records;
+  }
 };
 
 /**

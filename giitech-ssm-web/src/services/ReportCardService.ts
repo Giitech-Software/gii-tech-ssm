@@ -74,8 +74,19 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
   if (filters.term) gradeConstraints.push(where("term", "==", filters.term));
   const gradeQuery = query(collection(db, "grades"), ...gradeConstraints);
   const gradeSnapshot = await getDocs(gradeQuery);
+  const subjectSetupSnapshot = await getDocs(query(collection(db, "classSubjects"), where("tenantId", "==", TENANT_ID)));
+  const configuredSubjects = subjectSetupSnapshot.docs
+    .filter((item) => {
+      const data = item.data();
+      return [item.id, data.classId, data.class, data.className].filter(Boolean).map(String).includes(String(classId));
+    })
+    .flatMap((item) => {
+      const data = item.data();
+      const values = Array.isArray(data.subjects) ? data.subjects : Array.isArray(data.subjectList) ? data.subjectList : [];
+      return values.map((subject: unknown) => typeof subject === "string" ? subject : String((subject as { name?: string; subjectName?: string; subjectId?: string })?.name || (subject as { subjectName?: string })?.subjectName || (subject as { subjectId?: string })?.subjectId || "")).filter(Boolean);
+    });
   let totalMarks = 0;
-  const subjects = gradeSnapshot.docs.map((item) => {
+  const gradedSubjects = gradeSnapshot.docs.map((item) => {
     const grade = item.data();
     const classScore = grade.classScore ?? grade.classMark;
     const examScore = grade.examScore ?? grade.examMark;
@@ -92,6 +103,7 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
       points: gradeForScore(mark, gradingConfiguration.bands).points,
     };
   });
+  const subjects = [...configuredSubjects.filter((name, index, names) => names.indexOf(name) === index && !gradedSubjects.some((subject) => subject.name === name)).map((name) => ({ name, mark: 0, finalScore: 0, grade: "—", remark: "Not yet assessed", points: 0 })), ...gradedSubjects];
 
   const attendanceQuery = query(collection(db, "attendance"), where("tenantId", "==", TENANT_ID), where("studentId", "==", canonicalStudentId));
   const attendanceSnapshot = await getDocs(attendanceQuery);
