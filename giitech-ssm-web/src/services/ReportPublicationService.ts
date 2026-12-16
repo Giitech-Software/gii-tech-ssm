@@ -25,6 +25,12 @@ export interface PublishedStudentReport {
   schoolContactEmail?: string;
   schoolPhone?: string;
   schoolAddress?: string;
+  schoolHeadName?: string;
+  schoolHeadTitle?: string;
+  schoolSignatureUrl?: string;
+  classTeacherName?: string;
+  streamName?: string;
+  departmentName?: string;
   educationLevel?: string;
   className: string;
   academicYear: string;
@@ -53,17 +59,21 @@ export async function publishStudentReport(
   term: string,
   publishedBy: string
 ) {
-  const reportCard = await fetchReportCardData(studentId, { academicYear, term });
+  const normalizedStudentId = String(studentId || "").trim();
+  if (!normalizedStudentId || normalizedStudentId === "students") {
+    throw new Error("Select a learner before publishing the report.");
+  }
+  const reportCard = await fetchReportCardData(normalizedStudentId, { academicYear, term });
   if (!reportCard) throw new Error("Student record not found.");
-  const approval = await fetchReportApproval(studentId, academicYear, term);
+  const approval = await fetchReportApproval(normalizedStudentId, academicYear, term);
   if (approval.status !== "approved") throw new Error("Report must be approved and locked before publication.");
   if (!reportCard.subjects.length) throw new Error("No grades found for this student and term.");
-  const studentSnapshot = await getDoc(doc(db, "students", studentId));
+  const studentSnapshot = await getDoc(doc(db, "students", normalizedStudentId));
   const classId = studentSnapshot.exists() ? studentSnapshot.data().classId as string | undefined : undefined;
   if (classId) { const setup = await fetchClassSubjectSetup(classId); const missing = missingRequiredSubjects(setup.subjects, reportCard.subjects.map(subject => subject.name)); if (missing.length) throw new Error(`Cannot publish: missing subjects — ${missing.join(", ")}.`); }
 
   const report: Omit<PublishedStudentReport, "id"> = {
-    studentId,
+    studentId: normalizedStudentId,
     studentName: reportCard.studentName,
     studentPhotoUrl: reportCard.studentPhotoUrl,
     schoolName: reportCard.schoolName,
@@ -72,6 +82,12 @@ export async function publishStudentReport(
     schoolContactEmail: reportCard.schoolContactEmail,
     schoolPhone: reportCard.schoolPhone,
     schoolAddress: reportCard.schoolAddress,
+    schoolHeadName: reportCard.schoolHeadName,
+    schoolHeadTitle: reportCard.schoolHeadTitle,
+    schoolSignatureUrl: reportCard.schoolSignatureUrl,
+    classTeacherName: reportCard.classTeacherName,
+    streamName: reportCard.streamName,
+    departmentName: reportCard.departmentName,
     educationLevel: reportCard.educationLevel,
     className: reportCard.className,
     academicYear,
@@ -91,7 +107,7 @@ export async function publishStudentReport(
   };
 
   await setDoc(
-    doc(db, "studentReports", reportId(studentId, academicYear, term)),
+    doc(db, "studentReports", reportId(normalizedStudentId, academicYear, term)),
     { ...report, publishedAt: serverTimestamp(), updatedAt: serverTimestamp() },
     { merge: true }
   );

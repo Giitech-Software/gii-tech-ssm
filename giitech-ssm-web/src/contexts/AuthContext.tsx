@@ -97,7 +97,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const login = async (id: string, password: string, tenantCode?: string) => {
     const identifier = id.trim();
-    if (tenantCode?.trim()) setTenantScopeId(tenantCode.trim());
     const email = identifier.includes("@") ? identifier.toLowerCase() : idToEmail(identifier, tenantCode?.trim() || TENANT_ID);
     let credentials;
     try {
@@ -128,10 +127,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
     const profile = await getDoc(doc(db, "users", credentials.user.uid));
     const data = profile.data() as Record<string, any> | undefined;
-    if (tenantCode?.trim() && String(data?.tenantId || "").trim().toLowerCase() !== tenantCode.trim().toLowerCase()) {
+    const profileTenantId = String(data?.tenantId || "").trim();
+    if (!profileTenantId) { await signOut(auth); throw new Error("This account has no school assignment. Ask an administrator to assign its school."); }
+    const tenantSnapshot = await getDoc(doc(db, "tenants", profileTenantId));
+    const tenantData = tenantSnapshot.data() as Record<string, any> | undefined;
+    const requestedSchoolCode = tenantCode?.trim().toLowerCase();
+    const actualSchoolCode = String(tenantData?.schoolCode || "").trim().toLowerCase();
+    if (requestedSchoolCode && requestedSchoolCode !== profileTenantId.toLowerCase() && requestedSchoolCode !== actualSchoolCode) {
       await signOut(auth);
-      throw new Error("The School ID does not belong to the selected school.");
+      throw new Error("The School code does not belong to this account's assigned school.");
     }
+    setTenantScopeId(profileTenantId);
     if (data?.status === "disabled" || data?.status === "pending" || data?.locked === true) {
       await signOut(auth);
       throw new Error(data?.status === "pending" ? "This account is awaiting administrator approval." : "This account is currently disabled. Contact your administrator.");

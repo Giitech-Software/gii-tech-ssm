@@ -4,9 +4,18 @@ export type AttendancePeriod = "day" | "week" | "month" | "term" | "year";
 export type AttendanceCalendar = { years: AcademicYear[]; terms: AcademicTerm[] };
 
 export async function getAttendanceCalendar(): Promise<AttendanceCalendar> {
-  const years = await getAcademicYears();
-  const termGroups = await Promise.all(years.map(year => getAcademicTerms(year.id)));
-  return { years, terms: termGroups.flat() };
+  // Staff attendance must remain usable when an older/partially migrated
+  // account cannot read the academic-calendar collections. The calendar is
+  // only used to apply holidays here; it is not required to identify the
+  // staff member or persist their attendance record.
+  try {
+    const years = await getAcademicYears();
+    const termGroups = await Promise.all(years.map(year => getAcademicTerms(year.id)));
+    return { years, terms: termGroups.flat() };
+  } catch (error) {
+    console.warn("Unable to load the attendance calendar; continuing without holiday dates.", error);
+    return { years: [], terms: [] };
+  }
 }
 
 export function dateInRange(date: string, start: string, end: string) { return date >= start && date <= end; }

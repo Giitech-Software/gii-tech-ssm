@@ -243,6 +243,7 @@ const SharedLayout = () => {
     { to: "/teacher/gradebook", label: "Learner Gradebook", icon: <BookOpen size={18} />, roles: ["superadmin", "admin"] },
     { to: "/teacher/submissions", label: "Student Submissions", icon: <UploadCloud size={18} />, roles: ["superadmin", "admin"] },
     { to: "/teacher/grades", label: "Assignment Grades", icon: <BookOpen size={18} />, roles: ["superadmin", "admin"] },
+    { to: "/admin/report-approval", label: "Report Approval & Locking", icon: <ShieldCheck size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/report-publishing", label: "Report Publishing", icon: <FileText size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/identity-links", label: "Family Links", icon: <Link2 size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/fees", label: "Fee Structures", icon: <DollarSign size={18} />, roles: ["superadmin", "admin"] },
@@ -305,6 +306,12 @@ const SharedLayout = () => {
 
   const visibleItems = navItems.filter((item) => role && item.roles.includes(role));
   const displayName = user?.displayName || user?.email || "User";
+  const headerDisplayName = (() => {
+    const name = displayName.trim();
+    if (!name || name.includes("@")) return name;
+    const firstName = name.split(/\s+/)[0];
+    return name.split(/\s+/).length > 1 ? `${firstName}...` : firstName;
+  })();
   // The header bell is the global notification entry point for every role.
   // Role-specific conversations remain available from the Messages sidebar item.
   const communicationsPath = "/notifications";
@@ -376,7 +383,7 @@ const SharedLayout = () => {
           {renderAdminGroup("setup", "School setup", <GraduationCap size={18} />, visibleItems.filter(item => ["Departments", "School branding", "Academic Years and Terms", "Classes", "Streams", "Grading Configuration", "Assessment Setup", "Subjects per Department/Class"].includes(item.label)))}
           {renderAdminGroup("technical", "SHTS / NVTI operations", <Wrench size={18} />, visibleItems.filter(item => item.label.startsWith("SHTS & NVTI") || item.label === "Apprenticeship Management"))}
           {renderAdminGroup("communications", "Communications", <Megaphone size={18} />, visibleItems.filter(item => ["Notices & announcements", "Bulk SMS / WhatsApp", "Messaging Configuration", "Activity Logs"].includes(item.label)))}
-          {renderAdminGroup("learning", "Teaching & learning", <BookOpen size={18} />, visibleItems.filter(item => ["Student Promotion", "Learner Progress", "Classwork and Homework", "Tests and Assessment Summary", "Exam/Test Score Entry", "Learner Gradebook", "Student Submissions", "Assignment Grades", "Report Publishing"].includes(item.label)))}
+          {renderAdminGroup("learning", "Teaching & learning", <BookOpen size={18} />, visibleItems.filter(item => ["Student Promotion", "Learner Progress", "Classwork and Homework", "Tests and Assessment Summary", "Exam/Test Score Entry", "Learner Gradebook", "Student Submissions", "Assignment Grades", "Report Approval & Locking", "Report Publishing"].includes(item.label)))}
           {renderAdminGroup("reports", "Reports & insights", <BarChart3 size={18} />, visibleItems.filter(item => ["Reports", "Institutional Analytics", "Student Rankings", "Staff Finance Reports", "SSNIT Contribution Report", "SSNIT Remittance Tracking"].includes(item.label)))}
           {renderAdminGroup("attendance", "Attendance", <CalendarCheck2 size={18} />, visibleItems.filter(item => ["Student Attendance", "Staff Attendance", "Attendance Administration"].includes(item.label)))}
           {renderAdminGroup("library", "School Library", <LibraryBig size={18} />, visibleItems.filter(item => ["Catalogue", "Add a book", "Issue a book", "Borrowing activity"].includes(item.label)))}
@@ -451,7 +458,8 @@ const SharedLayout = () => {
               </>}
             </button>
             <div className="min-w-0 text-right">
-            <p className="truncate text-sm font-medium text-white">{displayName}</p>
+            <p className="max-w-24 truncate text-sm font-medium text-white md:hidden" title={displayName}>{headerDisplayName}</p>
+            <p className="hidden truncate text-sm font-medium text-white md:block" title={displayName}>{displayName}</p>
             <p className="truncate text-xs capitalize text-slate-300">{role || "user"}</p>
             </div>
           </div>

@@ -1,69 +1,29 @@
 import { useEffect, useState } from "react";
-import { Download, FileText } from "lucide-react";
+import { Download, FileDown, FileText, Printer, X } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
-import { exportToCSV, exportToPDF } from "../Admin/reports/utils/reportExports";
 import { getParentProfileByUserId } from "../../services/ParentService";
 import { LoadingState } from "../../components/LoadingState";
-import {
-  fetchPublishedReportsByStudentIds,
-  type PublishedStudentReport,
-} from "../../services/ReportPublicationService";
+import ReportCardTemplate from "../../components/reports/ReportCardTemplate";
+import { exportReportCardsToPdf, printReportCards } from "../../components/reports/reportCardRenderer";
+import { fetchPublishedReportsByStudentIds, type PublishedStudentReport } from "../../services/ReportPublicationService";
+import { exportToCSV, type ReportColumn } from "../Admin/reports/utils/reportExports";
 
+type PortalReport = PublishedStudentReport & { strengths?: string; weaknesses?: string; interventions?: string; };
+const reportColumns: ReportColumn[] = [
+  { key: "studentName", label: "Learner", value: row => row.studentName },
+  { key: "studentId", label: "Student ID", value: row => row.studentId },
+  { key: "className", label: "Class", value: row => row.className || "Not assigned" },
+  { key: "term", label: "Term", value: row => row.term },
+  { key: "academicYear", label: "Academic year", value: row => row.academicYear },
+  { key: "averageGrade", label: "Average", value: row => String(Number(row.averageGrade || 0).toFixed(2)) + "%" },
+  { key: "subjects", label: "Subjects", value: row => row.subjects?.length || 0 },
+  { key: "publishedAt", label: "Status", value: () => "Released" },
+];
+function asReportCardModel(report: PortalReport) { return { ...report, termName: report.term, average: report.averageGrade, subjects: report.subjects || [], strengths: report.strengths || report.interests }; }
 export default function ParentReportsPage() {
-  const { user } = useAuth();
-  const [reports, setReports] = useState<PublishedStudentReport[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (!user) return;
-    const loadReports = async () => {
-      try {
-        const parent = await getParentProfileByUserId(user.uid);
-        setReports(await fetchPublishedReportsByStudentIds(parent?.studentIds || []));
-      } catch (loadError) {
-        console.error(loadError);
-        setError("Unable to load released reports.");
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadReports();
-  }, [user]);
-
-  return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow">Family portal</p><h1 className="mt-1 flex items-center gap-2 text-3xl font-black tracking-tight text-dark"><FileText size={24} /> Released reports</h1>
-          <p className="mt-2 text-sm text-slate-500">View term report snapshots released by the school.</p>
-        </div>
-        <div className="flex gap-2">
-          <button disabled={!reports.length} onClick={() => exportToCSV(reports, "Released_Student_Reports")} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 disabled:opacity-50"><Download size={16} /> CSV</button>
-          <button disabled={!reports.length} onClick={() => exportToPDF(reports, "Released_Student_Reports")} className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"><Download size={16} /> PDF</button>
-        </div>
-      </div>
-      {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
-      {loading ? <LoadingState label="Loading reports..." /> : (
-        <div className="grid gap-4 xl:grid-cols-2">
-          {reports.map((report) => (
-            <article key={report.id} className="parent-released-report-card surface rounded-xl border-[3px] border-dashed border-violet-600 bg-white p-4 shadow-none">
-              <div className="flex flex-wrap items-start justify-between gap-2 border-b pb-3">
-                <div className="flex items-center gap-3">{report.studentPhotoUrl ? <img src={report.studentPhotoUrl} alt={`${report.studentName} profile`} className="h-12 w-12 rounded-lg border border-slate-200 object-cover" /> : <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed border-slate-300 text-[9px] font-bold uppercase text-slate-400">Photo</div>}<div><p className="font-semibold text-slate-900">{report.studentName}</p><p className="text-xs text-slate-500">{report.studentId} | {report.className}</p><p className="text-[11px] text-slate-400">{report.schoolName || "School report"} · {report.educationLevel === "primary_jhs" ? "Primary / JHS" : report.educationLevel === "preschool" ? "Preschool" : "SHS"}</p></div></div>
-                <div className="text-right"><p className="text-sm font-medium">{report.term}</p><p className="text-xs text-slate-500">{report.academicYear}</p></div>
-              </div>
-              <div className="grid grid-cols-2 gap-3 py-3 text-sm">
-                <div><p className="text-xs uppercase text-slate-500">Average</p><p className="text-xl font-bold text-primary">{report.averageGrade.toFixed(2)}%</p></div>
-                <div><p className="text-xs uppercase text-slate-500">Attendance</p><p className="text-xl font-bold text-slate-900">{report.attendance.present}/{report.attendance.total}</p></div>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="min-w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-3 py-2">Subject</th><th className="px-3 py-2">Mark</th><th className="px-3 py-2">Grade</th></tr></thead><tbody className="divide-y">{report.subjects.map((subject) => <tr key={subject.name}><td className="px-3 py-2">{subject.name}</td><td className="px-3 py-2">{subject.mark}</td><td className="px-3 py-2">{subject.grade}</td></tr>)}</tbody></table>
-              </div>
-            </article>
-          ))}
-          {!reports.length && <p className="xl:col-span-2 rounded-xl border-[3px] border-dashed border-amber-600 bg-amber-50 p-8 text-center text-amber-900">No released reports are available yet.</p>}
-        </div>
-      )}
-    </div>
-  );
+  const { user } = useAuth(); const [reports, setReports] = useState<PortalReport[]>([]); const [selectedReport, setSelectedReport] = useState<PortalReport | null>(null); const [loading, setLoading] = useState(true); const [error, setError] = useState("");
+  useEffect(() => { if (!user) return; void (async () => { try { const parent = await getParentProfileByUserId(user.uid); const linkedIds = [...new Set((parent?.studentIds || []).map(String).filter(Boolean))]; const released = await fetchPublishedReportsByStudentIds(linkedIds); setReports(released.filter(report => linkedIds.includes(String(report.studentId))) as PortalReport[]); } catch (e) { console.error(e); setError(e instanceof Error ? e.message : "Unable to load released reports."); } finally { setLoading(false); } })(); }, [user]);
+  const download = (report: PortalReport) => exportReportCardsToPdf([asReportCardModel(report)], report.studentName.replace(/[^a-z0-9]+/gi, "_") + "_Report_Card");
+  const print = (report: PortalReport) => printReportCards([asReportCardModel(report)]);
+  return <main className="space-y-6"><header className="flex flex-wrap items-end justify-between gap-4"><div><p className="eyebrow">Family portal</p><h1 className="mt-1 flex items-center gap-2 text-3xl font-black tracking-tight text-dark"><FileText size={24} />Released reports</h1><p className="mt-2 text-sm text-slate-500">Select a learner to view the full professional report card released by the school.</p></div><div className="flex gap-2"><button disabled={!reports.length} onClick={() => exportToCSV(reports, "Released_Student_Reports", reportColumns)} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 disabled:opacity-50"><FileDown size={16} />Export spreadsheet</button></div></header>{error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}{loading ? <LoadingState label="Loading reports..." /> : reports.length ? <div className="surface overflow-hidden"><div className="border-b border-slate-200 bg-slate-50 px-5 py-4"><p className="text-sm font-bold text-slate-800">Released learner reports</p><p className="mt-1 text-xs text-slate-500">{reports.length} report{reports.length === 1 ? "" : "s"} available for your linked children.</p></div><div className="divide-y divide-slate-100">{reports.map(report => <div key={report.id} className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"><div className="min-w-0"><h2 className="font-black text-dark">{report.studentName}</h2><p className="mt-1 text-sm text-slate-500">{report.studentId} · {report.className || "Not assigned"}</p><p className="mt-1 text-xs text-slate-500">{report.term} · {report.academicYear} · {report.subjects?.length || 0} subjects · Average {Number(report.averageGrade || 0).toFixed(2)}%</p></div><button onClick={() => setSelectedReport(report)} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-white"><FileText size={16} />View report</button></div>)}</div></div> : <p className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">No released reports are available for your linked children.</p>}{selectedReport && <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={`${selectedReport.studentName} report`}><div className="mx-auto max-w-5xl"><div className="mb-3 flex items-center justify-between rounded-xl bg-white px-4 py-3 shadow-lg"><div><p className="text-xs font-bold uppercase tracking-wide text-slate-500">Released report</p><h2 className="font-black text-dark">{selectedReport.studentName}</h2></div><div className="flex gap-2"><button onClick={() => download(selectedReport)} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700"><Download size={16} />Download PDF</button><button onClick={() => print(selectedReport)} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700"><Printer size={16} />Print</button><button onClick={() => setSelectedReport(null)} className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white"><X size={16} />Close</button></div></div><ReportCardTemplate report={asReportCardModel(selectedReport)} /></div></div>}</main>;
 }

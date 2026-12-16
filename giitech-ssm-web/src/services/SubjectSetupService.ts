@@ -16,7 +16,7 @@ export async function saveClassSubjectSetup(classId: string, subjects: string[],
   const normalized = clean(subjects);
   if (!classId) throw new Error("Class is required.");
   if (!normalized.length) throw new Error("Add at least one subject.");
-  await setDoc(doc(db, "classSubjects", classId), { classId, subjects: normalized, updatedBy, updatedAt: serverTimestamp() }, { merge: true });
+  await setDoc(doc(db, "classSubjects", classId), { tenantId: TENANT_ID, classId, subjects: normalized, updatedBy, updatedAt: serverTimestamp() }, { merge: true });
 }
 
 export async function fetchAllClassSubjectSetups() {

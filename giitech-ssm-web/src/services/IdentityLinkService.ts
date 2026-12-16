@@ -1,4 +1,4 @@
-import { arrayRemove, arrayUnion, collection, doc, getDocs, query, serverTimestamp, where, writeBatch } from "firebase/firestore";
+import { arrayRemove, arrayUnion, collection, deleteDoc, doc, getDocs, query, serverTimestamp, updateDoc, where, writeBatch } from "firebase/firestore";
 import { db } from "../firebaseConfig";
 import { TENANT_ID } from "../config/tenant";
 import type { StudentDirectoryRecord } from "./DirectoryService";
@@ -10,6 +10,17 @@ export interface ParentDirectoryRecord {
   displayName: string;
   email?: string;
   studentIds: string[];
+}
+
+export async function updateParentProfile(parent: ParentDirectoryRecord, changes: { displayName: string; email?: string }) {
+  await updateDoc(doc(db, "parents", parent.id), { displayName: changes.displayName.trim(), email: changes.email?.trim() || "", updatedAt: serverTimestamp() });
+}
+
+export async function deleteParentProfile(parent: ParentDirectoryRecord, students: StudentDirectoryRecord[]) {
+  const batch = writeBatch(db);
+  students.filter(student => parent.studentIds.includes(student.studentId || student.id)).forEach(student => batch.update(doc(db, "students", student.id), { parentId: "", updatedAt: serverTimestamp() }));
+  await batch.commit();
+  await deleteDoc(doc(db, "parents", parent.id));
 }
 
 export async function fetchParentDirectory(): Promise<ParentDirectoryRecord[]> {

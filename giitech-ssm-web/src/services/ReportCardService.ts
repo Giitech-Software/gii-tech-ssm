@@ -78,7 +78,9 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
   const configuredSubjects = subjectSetupSnapshot.docs
     .filter((item) => {
       const data = item.data();
-      return [item.id, data.classId, data.class, data.className].filter(Boolean).map(String).includes(String(classId));
+      const classValues = [classId, className, classData.classId, classData.name, classData.className].filter(Boolean).map((value) => String(value).trim().toLowerCase());
+      const configuredClassValues = [item.id, data.classId, data.class, data.className, ...(Array.isArray(data.classIds) ? data.classIds : [])].filter(Boolean).map((value) => String(value).trim().toLowerCase());
+      return configuredClassValues.some((value) => classValues.includes(value));
     })
     .flatMap((item) => {
       const data = item.data();

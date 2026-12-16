@@ -17,10 +17,14 @@ const currentAcademicYear = () => {
 export default function ReportPublishingPage() {
   const { user } = useAuth();
   const [students, setStudents] = useState<StudentDirectoryRecord[]>([]);
+  const [departments, setDepartments] = useState<AcademicOption[]>([]);
   const [classes, setClasses] = useState<AcademicOption[]>([]);
+  const [streams, setStreams] = useState<AcademicOption[]>([]);
   const [reports, setReports] = useState<PublishedStudentReport[]>([]);
   const [studentId, setStudentId] = useState("");
+  const [departmentId, setDepartmentId] = useState("all");
   const [classId, setClassId] = useState("all");
+  const [streamId, setStreamId] = useState("all");
   const [search, setSearch] = useState("");
   const [academicYear, setAcademicYear] = useState(currentAcademicYear());
   const [term, setTerm] = useState("Term 1");
@@ -30,7 +34,9 @@ export default function ReportPublishingPage() {
   const loadData = async () => {
     const [studentData, reportData, academic] = await Promise.all([fetchStudentDirectory(), fetchPublishedReports(), fetchAcademicOptions()]);
     setStudents(studentData.filter((student) => (student.status || "active") !== "archived"));
+    setDepartments(academic.departments);
     setClasses(academic.classes);
+    setStreams(academic.streams);
     setReports(reportData);
   };
 
@@ -45,10 +51,21 @@ export default function ReportPublishingPage() {
     () => new Map(students.map((student) => [student.studentId || student.id, student])),
     [students]
   );
+  const departmentClasses = useMemo(
+    () => classes.filter((item) => departmentId === "all" || item.departmentId === departmentId || item.departmentName === departmentId || item.id === departmentId),
+    [classes, departmentId]
+  );
+  const classStreams = useMemo(
+    () => streams.filter((item) => classId === "all" || item.classId === classId || item.className === classId || item.id === classId),
+    [streams, classId]
+  );
   const filteredStudents = useMemo(() => students.filter((student) => {
     const text = `${student.displayName} ${student.studentId || student.id}`.toLowerCase();
-    return (classId === "all" || student.classId === classId) && text.includes(search.trim().toLowerCase());
-  }), [students, classId, search]);
+    const departmentMatches = departmentId === "all" || student.departmentId === departmentId || student.department === departmentId;
+    const classMatches = classId === "all" || student.classId === classId || student.class === classId || student.className === classId;
+    const streamMatches = streamId === "all" || student.streamId === streamId || student.stream === streamId;
+    return departmentMatches && classMatches && streamMatches && text.includes(search.trim().toLowerCase());
+  }), [students, departmentId, classId, streamId, search]);
 
   const publish = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -75,13 +92,18 @@ export default function ReportPublishingPage() {
       </div>
       {message && <p className="border bg-white px-3 py-2 text-sm text-slate-700">{message}</p>}
       <form onSubmit={publish} className="report-publishing-form space-y-4 border-2 bg-white p-4">
-        <div className="grid gap-3 md:grid-cols-2"><label className="text-sm font-semibold text-slate-700">Class<select value={classId} onChange={(event) => { setClassId(event.target.value); setStudentId(""); }} className="mt-1 w-full rounded-md border px-3 py-2"><option value="all">All classes</option>{classes.map((item) => <option key={item.classId || item.id} value={item.classId || item.id}>{item.name}</option>)}</select></label><label className="text-sm font-semibold text-slate-700">Search learner<div className="relative mt-1"><Search size={16} className="absolute left-3 top-3 text-slate-400" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name or student ID" className="w-full rounded-md border py-2 pl-9 pr-3 font-normal" /></div></label></div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <label className="text-sm font-semibold text-slate-700">Department<select value={departmentId} onChange={(event) => { setDepartmentId(event.target.value); setClassId("all"); setStreamId("all"); setStudentId(""); }} className="mt-1 w-full rounded-md border px-3 py-2"><option value="all">All departments</option>{departments.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <label className="text-sm font-semibold text-slate-700">Class<select value={classId} onChange={(event) => { setClassId(event.target.value); setStreamId("all"); setStudentId(""); }} className="mt-1 w-full rounded-md border px-3 py-2"><option value="all">All classes</option>{departmentClasses.map((item) => <option key={item.classId || item.id} value={item.classId || item.id}>{item.name}</option>)}</select></label>
+          <label className="text-sm font-semibold text-slate-700">Stream<select value={streamId} onChange={(event) => { setStreamId(event.target.value); setStudentId(""); }} className="mt-1 w-full rounded-md border px-3 py-2"><option value="all">All streams</option>{classStreams.map((item) => <option key={item.streamId || item.id} value={item.streamId || item.id}>{item.name || item.streamName || item.streamId}</option>)}</select></label>
+          <label className="text-sm font-semibold text-slate-700">Search learner<div className="relative mt-1"><Search size={16} className="absolute left-3 top-3 text-slate-400" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name or student ID" className="w-full rounded-md border py-2 pl-9 pr-3 font-normal" /></div></label>
+        </div>
         <div className="max-h-64 overflow-y-auto rounded-md border"><div className="grid gap-2 p-2 sm:grid-cols-2 lg:grid-cols-3">{filteredStudents.map((student) => { const id = student.studentId || student.id; return <button type="button" key={student.id} onClick={() => setStudentId(id)} className={`rounded-md border px-3 py-2 text-left text-sm ${studentId === id ? "border-primary bg-primary/10" : "border-slate-200 hover:bg-slate-50"}`}><span className="block font-semibold">{student.displayName}</span><span className="text-xs text-slate-500">{id} · {student.classId || "No class"}</span></button>; })}{!filteredStudents.length && <p className="p-4 text-sm text-slate-500">No learners match this selection.</p>}</div></div>
         <p className="text-sm text-slate-500">{filteredStudents.length} learner{filteredStudents.length === 1 ? "" : "s"} available{studentId ? " · 1 selected" : ""}</p>
         <div className="grid gap-3 md:grid-cols-[1fr_170px_auto]">
         <input required value={academicYear} onChange={(event) => setAcademicYear(event.target.value)} placeholder="Academic year" className="rounded-md border px-3 py-2" />
         <select value={term} onChange={(event) => setTerm(event.target.value)} className="rounded-md border px-3 py-2"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select>
-        <button disabled={saving} className="flex items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-white disabled:opacity-50"><Send size={16} /> {saving ? "Publishing..." : "Publish"}</button>
+        <button disabled={saving || !studentId} title={!studentId ? "Select a learner first" : undefined} className="flex items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-white disabled:opacity-50"><Send size={16} /> {saving ? "Publishing..." : "Publish"}</button>
         </div>
       </form>
       <div className="flex justify-end"><button disabled={saving || !students.length} onClick={() => void publishAllApproved()} className="rounded-md border border-primary px-4 py-2 text-sm font-semibold text-primary disabled:opacity-50">{saving ? "Publishing approved reports..." : "Publish all approved reports"}</button></div>

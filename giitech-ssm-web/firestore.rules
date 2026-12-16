@@ -43,7 +43,11 @@ service cloud.firestore {
     }
 
     function isStaff() {
-      return hasRole("staff");
+      return hasUserProfile() &&
+        (userProfile().role == "staff" ||
+          userProfile().role == "non-teaching-staff" ||
+          userProfile().role == "non_teaching_staff" ||
+          userProfile().role == "non-teaching staff");
     }
 
     function hasTechnicalPermission(permission) {
@@ -69,6 +73,14 @@ service cloud.firestore {
 
     function canRecordStaffAttendance() {
       return isAdminStaff() || (signedIn() && userProfile().get("attendanceRecorderEnabled", false) == true);
+    }
+
+    function ownStaffAttendance(data) {
+      // A user's own attendance must remain available for legacy staff
+      // profiles whose role label has not yet been normalized.
+      return signedIn() && data.get("userId", "") == request.auth.uid &&
+        (data.get("tenantId", "") == userProfile().get("tenantId", "") ||
+          data.get("tenantId", "") == "astem-ssm-001" || data.get("tenantId", "") == "");
     }
 
     function sameTenant(data) {
@@ -274,6 +286,12 @@ service cloud.firestore {
       allow write: if isAdminStaff();
     }
 
+    match /teacherSubjectAssignments/{assignmentId} {
+      allow read: if sameTenant(resource.data) && isAdminStaff();
+      allow write: if sameTenant(request.resource.data) && isAdminStaff();
+      allow delete: if sameTenant(resource.data) && isAdminStaff();
+    }
+
     match /termComments/{commentId} {
       allow read: if isAdminStaff() || (sameTenant(resource.data) && isTeacher());
       allow write: if sameTenant(request.resource.data) && (isAdminStaff() || isTeacher());
@@ -298,8 +316,14 @@ service cloud.firestore {
     }
 
     match /staffAttendance/{attendanceId} {
-      allow read: if sameTenant(resource.data) && (canRecordStaffAttendance() || ((isStaff() || isTeacher()) && (resource.data.userId == request.auth.uid || resource.data.staffId == request.auth.uid)));
-      allow create, update: if sameTenant(request.resource.data) && (canRecordStaffAttendance() || ((isStaff() || isTeacher()) && request.resource.data.userId == request.auth.uid));
+      // Self-attendance queries are constrained by userId in the client. Keep
+      // this path independent of legacy role and tenant labels on the profile.
+      allow read: if (signedIn() && resource.data.userId == request.auth.uid) ||
+        (sameTenant(resource.data) && (canRecordStaffAttendance() || ((isStaff() || isTeacher()) && (resource.data.userId == request.auth.uid || resource.data.staffId == request.auth.uid)))) ||
+        ownStaffAttendance(resource.data);
+      allow create, update: if (signedIn() && request.resource.data.userId == request.auth.uid) ||
+        (sameTenant(request.resource.data) && (canRecordStaffAttendance() || ((isStaff() || isTeacher()) && request.resource.data.userId == request.auth.uid))) ||
+        ownStaffAttendance(request.resource.data);
       allow delete: if sameTenant(resource.data) && isAdminStaff();
     }
 

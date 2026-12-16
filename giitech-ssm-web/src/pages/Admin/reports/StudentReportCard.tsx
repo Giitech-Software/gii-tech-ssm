@@ -36,7 +36,6 @@ const StudentReportCard: React.FC = () => {
   const [filterDepartment, setFilterDepartment] = useState("");
   const [filterClass, setFilterClass] = useState("");
   const [filterStream, setFilterStream] = useState("");
-  const [learnerSearch, setLearnerSearch] = useState("");
 
   useEffect(() => {
     const load = async () => {
@@ -59,20 +58,9 @@ const StudentReportCard: React.FC = () => {
     return matchesAcademicOption(student.departmentId || student.department, scopeId, academicOptions.departments);
   }).filter((student) => student.status !== "archived");
   const filteredLearners = students.filter((student) => student.status !== "archived")
-    .filter((student) => `${student.displayName || student.name || student.studentName || ""} ${student.studentId || student.id}`.toLowerCase().includes(learnerSearch.trim().toLowerCase()))
     .filter((student) => matchesAcademicOption(student.departmentId || student.department, filterDepartment, academicOptions.departments))
     .filter((student) => matchesAcademicOption(student.classId || student.class || student.className, filterClass, academicOptions.classes))
     .filter((student) => matchesAcademicOption(student.streamId || student.stream || student.streamName, filterStream, academicOptions.streams));
-  const searchMatches = students.filter((student) => student.status !== "archived" && `${student.displayName || student.name || student.studentName || ""} ${student.studentId || student.id}`.toLowerCase().includes(learnerSearch.trim().toLowerCase()));
-  useEffect(() => {
-    if (!learnerSearch.trim()) return;
-    const exact = searchMatches.find((student) => [student.displayName, student.name, student.studentName, student.studentId, student.id].filter(Boolean).some((value) => String(value).toLowerCase() === learnerSearch.trim().toLowerCase()));
-    const match = exact || (searchMatches.length === 1 ? searchMatches[0] : undefined);
-    if (match) {
-      setSelectedStudent(match.studentId || match.id);
-      setReportData(null);
-    }
-  }, [searchMatches, learnerSearch]);
 
   const generateBatchPDF = async () => {
     if (reportScope === "individual") return generatePDF();
@@ -108,12 +96,10 @@ const StudentReportCard: React.FC = () => {
   // ðŸ”¹ Generate PDF
   const generatePDF = async () => {
     // Use the same HTML renderer as Print so Save as PDF preserves the preview design.
-    if (typeof window !== "undefined") return handlePrint();
-
     if (!selectedStudent) return alert("Please select a student first");
     setLoading(true);
     try {
-      const data = await fetchReportCardData(selectedStudent, { academicYear, term });
+      const data = await fetchReportCardData(selectedStudent, { academicYear, term }) as any;
 
       if (!data) {
         alert("No report data found for this student.");
@@ -124,7 +110,7 @@ const StudentReportCard: React.FC = () => {
       const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       doc.setFillColor(11, 59, 158); doc.rect(0, 0, 210, 31, "F");
       doc.setFillColor(245, 180, 0); doc.rect(0, 31, 210, 3, "F");
-      doc.setTextColor(255, 255, 255); doc.setFontSize(16); doc.setFont("helvetica", "bold"); if (data.schoolLogoUrl) { try { doc.addImage(data.schoolLogoUrl, "PNG", 14, 4, 24, 24); } catch { /* keep PDF generation available when a logo URL cannot be decoded */ } }
+      doc.setTextColor(255, 255, 255); doc.setFontSize(16); doc.setFont("helvetica", "bold"); if (data.schoolLogoUrl) { try { doc.addImage(data.schoolLogoUrl, "PNG", 14, 4, 24, 24); } catch {} }
       doc.setDrawColor(22, 141, 245); doc.setLineWidth(0.7); if (data.studentPhotoUrl) { try { doc.addImage(data.studentPhotoUrl, "JPEG", 172, 4, 24, 24); } catch { doc.rect(172, 4, 24, 24); } } else { doc.roundedRect(172, 4, 24, 24, 2, 2); doc.setFontSize(5); doc.setTextColor(22, 67, 148); doc.text("STUDENT PHOTO", 184, 17, { align: "center" }); }
       doc.text(data.schoolName || "School", 42, 12); doc.setFontSize(15); doc.text("Student Report Card", 42, 23);
       doc.setTextColor(16, 42, 114); doc.setFont("helvetica", "normal");
@@ -188,11 +174,10 @@ const StudentReportCard: React.FC = () => {
 
     setLoading(true);
     try {
-      const data = await fetchReportCardData(selectedStudent, { academicYear, term });
+      const data = await fetchReportCardData(selectedStudent, { academicYear, term }) as any;
       if (!data) return alert("No report card data found for this student.");
 
       setReportData(data);
-
       const printWindow = window.open("", "_blank");
       if (!printWindow) {
         alert("Popup blocked. Please allow popups for this site.");
@@ -252,7 +237,7 @@ const StudentReportCard: React.FC = () => {
             <p><strong>Total marks:</strong> ${totalMarks(data)}</p>
             <p><strong>Positions:</strong> Class ${data.positions?.class ? `${data.positions.class.position}/${data.positions.class.total}` : "-"}; Stream ${data.positions?.stream ? `${data.positions.stream.position}/${data.positions.stream.total}` : "-"}${isShsReport(data) ? `; Department ${data.positions?.department ? `${data.positions.department.position}/${data.positions.department.total}` : "-"}` : ""}</p>
             <p><strong>Attendance:</strong> ${data.attendance?.present ?? 0}/${data.attendance?.total ?? 0}</p>
-            <div class="progress"><h3>Learner progress handoff</h3><p><strong>Strengths:</strong> ${data.strengths || data.interests || "Not provided"}</p><p><strong>Learning needs:</strong> ${data.weaknesses || "Not provided"}</p><p><strong>Intervention approach:</strong> ${data.interventions || "Not provided"}</p><p><strong>Next steps:</strong> ${data.nextSteps || "Not provided"}</p></div><p><strong>Conduct:</strong> ${data.conductRemark || "-"}</p><p><strong>Attendance remark:</strong> ${data.attendanceRemark || "-"}</p><p><strong>Next steps:</strong> ${data.nextSteps || "-"}</p>
+            <div class="progress"><h3>Learner progress record</h3><p><strong>Strengths:</strong> ${data.strengths || data.interests || "Not provided"}</p><p><strong>Learning needs:</strong> ${data.weaknesses || "Not provided"}</p><p><strong>Intervention approach:</strong> ${data.interventions || "Not provided"}</p><p><strong>Next steps:</strong> ${data.nextSteps || "Not provided"}</p></div><p><strong>Conduct:</strong> ${data.conductRemark || "-"}</p><p><strong>Attendance remark:</strong> ${data.attendanceRemark || "-"}</p><p><strong>Next steps:</strong> ${data.nextSteps || "-"}</p>
             <div class="signature-row"><div class="signature-block"><div class="signature-line"><strong>${data.classTeacherName || "Not Assigned"}</strong><br/>Class Teacher</div></div><div class="signature-block">${data.schoolSignatureUrl ? `<img src="${data.schoolSignatureUrl}" alt="Authorized signature" style="max-width:180px;max-height:55px;object-fit:contain;margin:0 auto 4px" />` : ""}<div class="signature-line"><strong>${data.schoolHeadName || "Authorized School Official"}</strong><br/>${data.schoolHeadTitle || "Head of School"}</div></div></div>
           </div>
           <div class="footer">
@@ -317,7 +302,7 @@ const StudentReportCard: React.FC = () => {
     window.open(`https://wa.me/${recipient.replace(/^\+/, "")}?text=${encodeURIComponent(body)}`, "_blank", "noopener,noreferrer");
   };
 
-  return (<><style>{`.report-card-controls .report-learner-search { order: -2; grid-column: 1 / -1; } .report-card-controls label:has(select[disabled]) { order: -1; }`}</style>
+  return (
     <main className="report-card-page mx-auto max-w-7xl space-y-6">
       <header><p className="eyebrow">Insights and reporting</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">
         Student Report Card
@@ -336,13 +321,11 @@ const StudentReportCard: React.FC = () => {
         <label className="text-sm font-semibold text-slate-700">Class<select value={filterClass} onChange={(e) => { setFilterClass(e.target.value); setFilterStream(""); setSelectedStudent(""); }} className="input mt-1"><option value="">All classes</option>{academicOptions.classes.filter((item) => !filterDepartment || students.some((student) => matchesAcademicOption(student.departmentId || student.department, filterDepartment, academicOptions.departments) && matchesAcademicOption(student.classId || student.class || student.className, item.classId || item.id || item.name, academicOptions.classes))).map((item) => <option key={item.id || item.classId || item.name} value={item.classId || item.id || item.name}>{item.name || item.className || item.class || item.classId || item.id}</option>)}</select></label>
         <label className="text-sm font-semibold text-slate-700">Stream<select value={filterStream} onChange={(e) => { setFilterStream(e.target.value); setSelectedStudent(""); }} className="input mt-1"><option value="">All streams</option>{academicOptions.streams.filter((item) => !filterClass || matchesAcademicOption(item.classId || item.class || item.className, filterClass, academicOptions.classes)).map((item) => <option key={item.id || item.streamId || item.name} value={item.streamId || item.id || item.name}>{item.name || item.streamName || item.stream || item.streamId || item.id}</option>)}</select></label>
         </>}
-        <label className="report-learner-search text-sm font-semibold text-slate-700">Search learner<input value={learnerSearch} onChange={(e) => setLearnerSearch(e.target.value)} placeholder="Search by name or student ID" className="input mt-1" /></label>
         <label className="text-sm font-semibold text-slate-700">Learner<select
           value={selectedStudent}
           onChange={(e) => { setSelectedStudent(e.target.value); setReportData(null); setContactEmail(""); setContactPhone(""); }}
           className="input mt-1"
           disabled={reportScope !== "individual"}
-          size={learnerSearch.trim() ? Math.min(Math.max(filteredLearners.length, 1), 6) : 1}
         >
           <option value="">Select Student</option>
           {filteredLearners.map((s) => (
@@ -457,7 +440,7 @@ const StudentReportCard: React.FC = () => {
           </div>
         </section>
       )}
-  </main></>);
+  </main>);
 };
 
 export default StudentReportCard;

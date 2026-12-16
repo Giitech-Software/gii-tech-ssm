@@ -107,7 +107,6 @@ export default function OperationalDashboard({
   const [error, setError] = useState("");
   const [syncing, setSyncing] = useState(false);
   const [syncMessage, setSyncMessage] = useState("");
-  const [migrating, setMigrating] = useState(false);
   const [activeBanner, setActiveBanner] = useState(0);
   const [showStaticBanner, setShowStaticBanner] = useState(false);
   const [alerts, setAlerts] = useState<WorkflowNotification[]>([]);
@@ -162,13 +161,20 @@ export default function OperationalDashboard({
     }
   };
   const migrateTenant = async () => {
-    if (!window.confirm("Add tenant ID astem-ssm-001 to existing records that do not have one?")) return;
-    setMigrating(true); setSyncMessage("");
-    try { const result = await backfillAstemTenant(); setSyncMessage(`${result.updated} records were assigned to tenant ${result.tenantId}.`); }
-    catch (migrationError) { setSyncMessage(migrationError instanceof Error ? migrationError.message : "Tenant migration failed."); }
-    finally { setMigrating(false); }
+    setSyncing(true); setSyncMessage("");
+    try {
+      const preview = await backfillAstemTenant(true);
+      const matchedTenants = Array.isArray(preview.matches) ? preview.matches : [];
+      if (!Array.isArray(preview.matches)) throw new Error("Tenant preview is unavailable. Deploy the latest Functions before assigning tenant IDs.");
+      const matches = matchedTenants.map(item => `${item.schoolName} → ${item.tenantId} (${item.count} record${item.count === 1 ? "" : "s"})`).join("\n");
+      const confirmation = matches || "No matching school tenants found.";
+      if (!matches || !window.confirm(`The following school tenant matches will be assigned:\n\n${confirmation}\n\n${preview.skipped} record${preview.skipped === 1 ? "" : "s"} will be skipped because no school could be identified. Continue?`)) return;
+      const result = await backfillAstemTenant(false);
+      setSyncMessage(`${result.updated} records assigned to their school tenants. ${result.skipped} records skipped because no school could be identified.`);
+    }
+    catch (migrationError) { setSyncMessage(migrationError instanceof Error ? migrationError.message : "Tenant assignment failed."); }
+    finally { setSyncing(false); }
   };
-
   useEffect(() => {
     void loadMetrics();
   }, [loadMetrics]);
@@ -230,8 +236,8 @@ export default function OperationalDashboard({
             <Bell size={15} />
             {syncing ? "Syncing..." : "Sync alerts"}
           </button>
-          <button disabled={migrating} onClick={() => void migrateTenant()} type="button" className="dashboard-toolbar-tenant dashboard-toolbar-action inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold transition hover:-translate-y-0.5 disabled:opacity-60">
-            <ShieldCheck size={15} /> {migrating ? "Assigning tenant..." : "Assign tenant IDs"}
+          <button disabled={syncing} onClick={() => void migrateTenant()} type="button" className="dashboard-toolbar-tenant dashboard-toolbar-action inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold transition hover:-translate-y-0.5 disabled:opacity-60">
+            <ShieldCheck size={15} /> {syncing ? "Assigning tenants..." : "Assign tenant IDs"}
           </button>
         </div>
         <section aria-label="ASTEM-SSM highlights" className="dashboard-carousel dashboard-carousel-operational mt-5 w-full overflow-hidden rounded-2xl shadow-xl">

@@ -365,14 +365,30 @@ button, input, select, textarea { font: inherit; }
     border: 2px solid #cbd5e1;
     background: #f8fafc;
   }
+  .mx-auto.max-w-6xl.space-y-6:has(a[href="/staff/attendance-inspection"]) > div > section.surface > div.grid.grid-cols-2.gap-3 > div {
+    border: 2px solid #cbd5e1;
+    border-radius: 1rem;
+    background: #f8fafc;
+    box-shadow: 0 4px 12px rgb(15 23 42 / 0.05);
+  }
   .mx-auto.max-w-6xl.space-y-6:has(a[href="/staff/attendance-inspection"]) > div > section.surface textarea {
     border: 2px solid #64748b;
     background: #ffffff;
+  }
+  .mx-auto.max-w-6xl.space-y-6:has(a[href="/staff/attendance-inspection"]) > div > section.surface form label select {
+    display: block;
+    margin-top: 0.375rem;
   }
   .mx-auto.max-w-6xl.space-y-6:has(a[href="/staff/attendance-inspection"]) > aside.surface {
     border: 2px solid #c4b5fd;
     background: #ffffff;
     box-shadow: 0 6px 18px rgb(124 58 237 / 0.06);
+  }
+  @media (max-width: 639px) {
+    .mx-auto.max-w-6xl.space-y-6:has(a[href="/staff/attendance-inspection"]) > div > section.surface > div.grid.sm\:grid-cols-2,
+    .mx-auto.max-w-6xl.space-y-6:has(a[href="/staff/attendance-inspection"]) > div > section.surface > div > div.grid.sm\:grid-cols-3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   .mx-auto.max-w-6xl.space-y-6 aside.surface:has(h2) {
     border: 2px solid #8b5cf6;
@@ -2491,3 +2507,35 @@ main.mx-auto.max-w-6xl.space-y-6:has(h1.text-3xl.font-black.text-dark) form text
   .app-main-expanded > :first-child > main,
   .app-main-expanded > :first-child > div { max-width: none !important; }
 }
+/* Keep the active Staff ID attendance option visually consistent with the other method cards. */
+main.mx-auto.max-w-6xl.space-y-6 section.surface div.rounded-2xl.border-2.border-primary {
+  border: 3px solid rgb(71 85 105) !important;
+  background-color: white;
+}
+
+main.mx-auto.max-w-6xl.space-y-6 section.surface div.rounded-2xl.border-2.border-primary > svg {
+  color: rgb(71 85 105);
+}
+
+main.mx-auto.max-w-6xl.space-y-6 section.surface > div.mt-6 > p.font-black {
+  font-size: 1.125rem;
+}
+
+main.mx-auto.max-w-6xl.space-y-6 section.surface > div.mt-6 > div.mt-3 {
+  margin-top: 0.5rem;
+}
+
+main.mx-auto.max-w-6xl.space-y-6 section.surface > div.mt-6 > p.mt-1.text-xs.text-slate-500 {
+  margin-top: 0;
+}
+
+main.mx-auto.max-w-6xl.space-y-6 section.surface > div.mt-6 > p.mt-1.text-xs.text-slate-500 {
+  font-size: 0;
+}
+
+main.mx-auto.max-w-6xl.space-y-6 section.surface > div.mt-6 > p.mt-1.text-xs.text-slate-500::after {
+  content: "Choose Staff ID, facial, QR, or biometric verification.";
+  display: block;
+  font-size: 0.875rem;
+}
+

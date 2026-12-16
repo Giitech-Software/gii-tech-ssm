@@ -66,6 +66,8 @@ import SharedLayout from "./components/SharedLayout";
 import AcademicYearsPage from "./pages/Admin/AcademicYearsPage";
 import StaffDashboard from "./pages/Staff/StaffDashboard";
 import StaffAttendancePage from "./pages/Staff/StaffAttendancePage";
+import StaffIdAttendancePage from "./pages/Staff/StaffIdAttendancePage";
+import AttendanceHubPage from "./pages/Staff/AttendanceHubPage";
 import StaffQrVerificationPage from "./pages/Staff/StaffQrVerificationPage";
 import StaffAttendanceInspectionPage from "./pages/Staff/StaffAttendanceInspectionPage";
 import StaffFaceVerificationPage from "./pages/Staff/StaffFaceVerificationPage";
@@ -218,7 +220,8 @@ export default function App() {
 
             <Route element={<RoleProtectedRoute allowedRoles={["staff"]} />}>
               <Route path="staff" element={<StaffDashboard />} />
-              <Route path="staff/attendance" element={<StaffAttendancePage />} />
+              <Route path="staff/attendance" element={<AttendanceHubPage />} />
+              <Route path="staff/id-attendance" element={<StaffIdAttendancePage />} />
               <Route path="staff/messages" element={<TeacherMessagesPage />} />
               <Route path="staff/library" element={<LibraryRecordsPage />} />
               <Route path="staff/finance" element={<StaffFinanceSelfServicePage />} />
