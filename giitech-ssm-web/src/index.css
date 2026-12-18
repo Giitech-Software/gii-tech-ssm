@@ -1192,10 +1192,33 @@ main.mx-auto.max-w-6xl.space-y-6 > section.surface:nth-of-type(1) > div.mt-4.max
 .learner-gradebook-page .gradebook-results th {
   border-bottom: 2px solid #93c5fd;
   color: #1e3a8a;
+  padding: 0.45rem 0.5rem;
+  line-height: 1.1;
 }
 
 .learner-gradebook-page .gradebook-results tbody td {
   vertical-align: top;
+  padding: 0.35rem 0.5rem;
+  line-height: 1.15;
+}
+
+.learner-gradebook-page .gradebook-results tbody td input[type="number"] {
+  width: 4rem;
+  min-width: 4rem;
+  height: 1.9rem;
+  padding: 0.2rem 0.35rem;
+  border-width: 1px;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.learner-gradebook-page .gradebook-results tbody td p {
+  margin: 0;
+  line-height: 1.15;
+}
+
+.learner-gradebook-page .gradebook-results tbody td .text-xs {
+  margin-top: 0.1rem;
 }
 
 .learner-gradebook-page .gradebook-results tbody tr {
@@ -2538,4 +2561,3 @@ main.mx-auto.max-w-6xl.space-y-6 section.surface > div.mt-6 > p.mt-1.text-xs.tex
   display: block;
   font-size: 0.875rem;
 }
-

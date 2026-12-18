@@ -107,7 +107,7 @@ export async function fetchAssessmentStudents(classId: string, streamId = ""): P
     const data = item.data();
     return [item.id, data.classId, data.name, data.className].filter(Boolean).map(String).includes(String(classId));
   });
-  const selectedClassValues = selectedClass ? [selectedClass.id, selectedClass.data().classId, selectedClass.data().name, selectedClass.data().className].filter(Boolean).map(String) : [String(classId)];
+  const selectedClassValues = selectedClass ? [selectedClass.id, selectedClass.data().classId, selectedClass.data().name, selectedClass.data().className].filter(Boolean).map(value => String(value).trim().toLowerCase()) : [String(classId).trim().toLowerCase()];
   return snapshot.docs
     .map((item) => {
       const data = item.data();
@@ -119,13 +119,14 @@ export async function fetchAssessmentStudents(classId: string, streamId = ""): P
     })
     .filter((student) => {
       const data = snapshot.docs.find((item) => item.id === student.id)?.data() || {};
-      const studentClassValues = [data.classId, data.className, data.class].filter(Boolean).map(String);
+      const studentClassValues = [data.classId, data.className, data.class].filter(Boolean).map(value => String(value).trim().toLowerCase());
       const classMatches = studentClassValues.some((value) => selectedClassValues.includes(value));
       if (!classMatches) return false;
       if (!streamId) return true;
-      const streamValues = [data.streamId, data.stream, data.streamName].filter(Boolean).map(String);
-      const selectedStream = selectedClass?.data()?.streams?.find((item: { streamId?: string; id?: string; name?: string }) => [item.streamId, item.id, item.name].filter(Boolean).map(String).includes(String(streamId)));
-      return streamValues.includes(String(streamId)) || Boolean(selectedStream && streamValues.includes(String(selectedStream.name)));
+      const streamValues = [data.streamId, data.stream, data.streamName].filter(Boolean).map(value => String(value).trim().toLowerCase());
+      const normalizedStreamId = String(streamId).trim().toLowerCase();
+      const selectedStream = selectedClass?.data()?.streams?.find((item: { streamId?: string; id?: string; name?: string }) => [item.streamId, item.id, item.name].filter(Boolean).map(value => String(value).trim().toLowerCase()).includes(normalizedStreamId));
+      return streamValues.includes(normalizedStreamId) || Boolean(selectedStream && streamValues.includes(String(selectedStream.name).trim().toLowerCase()));
     })
     .sort((left, right) => left.displayName.localeCompare(right.displayName));
 }

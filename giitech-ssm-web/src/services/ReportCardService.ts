@@ -69,11 +69,15 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
   const streamId = String(studentData.streamId || studentData.stream || "");
   const departmentId = String(studentData.departmentId || studentData.department || "");
 
+  // Read the learner's grades first and resolve the academic-year label/ID
+  // mismatch locally. Mark entry may store either value depending on the term
+  // record version, while the report selector normally uses the year name.
   const gradeConstraints: QueryConstraint[] = [where("tenantId", "==", TENANT_ID), where("studentId", "==", canonicalStudentId)];
-  if (filters.academicYear) gradeConstraints.push(where("academicYear", "==", filters.academicYear));
-  if (filters.term) gradeConstraints.push(where("term", "==", filters.term));
   const gradeQuery = query(collection(db, "grades"), ...gradeConstraints);
   const gradeSnapshot = await getDocs(gradeQuery);
+  const academicYears = await getAcademicYears();
+  const requestedYear = String(filters.academicYear || "").trim().toLowerCase();
+  const matchingYearIds = new Set(academicYears.filter(year => String(year.name || "").trim().toLowerCase() === requestedYear || String(year.id).trim().toLowerCase() === requestedYear).map(year => String(year.id).toLowerCase()));
   const subjectSetupSnapshot = await getDocs(query(collection(db, "classSubjects"), where("tenantId", "==", TENANT_ID)));
   const configuredSubjects = subjectSetupSnapshot.docs
     .filter((item) => {
@@ -88,7 +92,15 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
       return values.map((subject: unknown) => typeof subject === "string" ? subject : String((subject as { name?: string; subjectName?: string; subjectId?: string })?.name || (subject as { subjectName?: string })?.subjectName || (subject as { subjectId?: string })?.subjectId || "")).filter(Boolean);
     });
   let totalMarks = 0;
-  const gradedSubjects = gradeSnapshot.docs.map((item) => {
+  const periodGrades = gradeSnapshot.docs.filter(item => {
+    const grade = item.data();
+    const gradeTerm = String(grade.term || "").trim().toLowerCase();
+    const gradeYear = String(grade.academicYear || "").trim().toLowerCase();
+    const termMatches = !filters.term || !gradeTerm || gradeTerm === String(filters.term).trim().toLowerCase();
+    const yearMatches = !filters.academicYear || !gradeYear || gradeYear === requestedYear || matchingYearIds.has(gradeYear);
+    return termMatches && yearMatches;
+  });
+  const gradedSubjects = periodGrades.map((item) => {
     const grade = item.data();
     const classScore = grade.classScore ?? grade.classMark;
     const examScore = grade.examScore ?? grade.examMark;
@@ -109,7 +121,6 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
 
   const attendanceQuery = query(collection(db, "attendance"), where("tenantId", "==", TENANT_ID), where("studentId", "==", canonicalStudentId));
   const attendanceSnapshot = await getDocs(attendanceQuery);
-  const academicYears = await getAcademicYears();
   const academicTermGroups = await Promise.all(academicYears.map((year) => getAcademicTerms(year.id)));
   const academicTerms = academicTermGroups.flat().map((term) => ({ ...term, academicYearName: academicYears.find((year) => year.id === term.academicYearId)?.name || "" }));
   const periodAttendance = attendanceSnapshot.docs.filter((item) => {

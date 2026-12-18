@@ -15,9 +15,12 @@ import { fetchClasses } from "../../services/ClassService";
 import { fetchStreams } from "../../services/StreamService";
 
 export default function TeacherExamGradesPage() {
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const [exams, setExams] = useState<ExamAssessment[]>([]);
   const [examId, setExamId] = useState("");
+  const [departmentFilter, setDepartmentFilter] = useState("");
+  const [classFilter, setClassFilter] = useState("");
+  const [streamFilter, setStreamFilter] = useState("");
   const [subject, setSubject] = useState("");
   const [configuredSubjects, setConfiguredSubjects] = useState<string[]>([]);
   const [students, setStudents] = useState<AssessmentStudent[]>([]);
@@ -29,18 +32,45 @@ export default function TeacherExamGradesPage() {
   const [grading, setGrading] = useState<GradingConfiguration>({ id: "default", name: "Default", bands: [], classScoreWeight: 40, examScoreWeight: 60 });
   const [classNames, setClassNames] = useState<Record<string, string>>({});
   const [streamNames, setStreamNames] = useState<Record<string, string>>({});
+  const [streamClassIds, setStreamClassIds] = useState<Record<string, string>>({});
   const [subjectAssignments, setSubjectAssignments] = useState<TeacherSubjectAssignment[]>([]);
   const [classTeacherIds, setClassTeacherIds] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const selectedExam = useMemo(() => exams.find((item) => item.id === examId), [examId, exams]);
-  const visibleExams = useMemo(() => exams.filter(exam => Boolean(user?.uid && (classTeacherIds[exam.classId] === user.uid || subjectAssignments.some(item => item.teacherId === user.uid && item.classId === exam.classId)))), [exams, subjectAssignments, classTeacherIds, user?.uid]);
+  // The role is stored in the AuthContext profile, not on Firebase's
+  // Auth.User object. Reading user.role therefore always returned undefined
+  // and hid every configured assessment from administrators.
+  const canViewAllExams = role === "admin" || role === "superadmin";
+  const accessibleExams = useMemo(() => exams.filter(exam => {
+    if (canViewAllExams) return true;
+    if (!user?.uid) return false;
+    const examClassId = String(exam.classId || "");
+    return classTeacherIds[examClassId] === user.uid || subjectAssignments.some(item => String(item.teacherId) === user.uid && String(item.classId) === examClassId);
+  }), [exams, subjectAssignments, classTeacherIds, user?.uid, canViewAllExams]);
+  const departments = useMemo(() => [...new Set(accessibleExams.flatMap(exam => [exam.departmentId, exam.departmentName].filter(Boolean).map(String)))].sort(), [accessibleExams]);
+  const departmentExams = useMemo(() => accessibleExams.filter(exam => !departmentFilter || [exam.departmentId, exam.departmentName].filter(Boolean).map(String).includes(departmentFilter)), [accessibleExams, departmentFilter]);
+  const classes = useMemo(() => [...new Set(departmentExams.map(exam => String(exam.classId || "")).filter(Boolean))].sort((left, right) => (classNames[left] || left).localeCompare(classNames[right] || right)), [departmentExams, classNames]);
+  const classExams = useMemo(() => departmentExams.filter(exam => !classFilter || String(exam.classId || "") === classFilter), [departmentExams, classFilter]);
+  const streams = useMemo(() => {
+    const configured = Object.keys(streamNames).filter(streamId => {
+      const ownerClassId = streamClassIds[streamId];
+      return !ownerClassId || ownerClassId === classFilter || classNames[ownerClassId] === classFilter;
+    });
+    const inAssessments = classExams.map(exam => String(exam.streamId || "")).filter(Boolean);
+    return [...new Set([...configured, ...inAssessments])].sort((left, right) => (streamNames[left] || left).localeCompare(streamNames[right] || right));
+  }, [classExams, streamNames, streamClassIds, classFilter, classNames]);
+  // An empty assessment stream means that the assessment applies to every
+  // stream in the selected class. Keep it visible when a specific stream is
+  // selected so the assessment can still be used for mark entry.
+  const visibleExams = useMemo(() => classExams.filter(exam => !streamFilter || !exam.streamId || String(exam.streamId) === streamFilter), [classExams, streamFilter]);
 
   useEffect(() => {
     void getGradingConfiguration().then(setGrading).catch(() => undefined);
     void Promise.all([fetchClasses(), fetchStreams(), fetchTeacherSubjectAssignments()]).then(([classes, streams, assignments]) => {
       setClassNames(Object.fromEntries(classes.map((item: any) => [String(item.classId || item.id), String(item.name || item.classId || item.id)])));
       setStreamNames(Object.fromEntries(streams.map((item: any) => [String(item.streamId || item.id), String(item.name || item.streamId || item.id)])));
+      setStreamClassIds(Object.fromEntries(streams.map((item: any) => [String(item.streamId || item.id), String(item.classId || "")])));
       setSubjectAssignments(assignments);
       setClassTeacherIds(Object.fromEntries(classes.map((item: any) => [String(item.classId || item.id), String(item.teacherId || item.classTeacherId || "")] )));
     }).catch(() => undefined);
@@ -53,7 +83,12 @@ export default function TeacherExamGradesPage() {
   }, []);
 
   const canEnterClass = (classId: string) => Boolean(user?.uid && (classTeacherIds[classId] === user.uid || subjectAssignments.some(item => item.teacherId === user.uid && item.classId === classId)));
-  const allowedSubjects = (classId: string) => classTeacherIds[classId] === user?.uid ? configuredSubjects : configuredSubjects.filter(item => subjectAssignments.some(assignment => assignment.teacherId === user?.uid && assignment.classId === classId && assignment.subject.toLowerCase() === item.toLowerCase()));
+  const allowedSubjects = (classId: string, subjects = configuredSubjects) => {
+    // Administrators can enter marks for any configured subject, even when a
+    // subject teacher has not yet been assigned to it.
+    if (canViewAllExams || classTeacherIds[classId] === user?.uid) return subjects;
+    return subjects.filter(item => subjectAssignments.some(assignment => assignment.teacherId === user?.uid && assignment.classId === classId && assignment.subject.toLowerCase() === item.toLowerCase()));
+  };
 
   useEffect(() => {
     if (!selectedExam) {
@@ -61,16 +96,39 @@ export default function TeacherExamGradesPage() {
       return;
     }
     setLoading(true);
-    fetchAssessmentStudents(selectedExam.classId, selectedExam.streamId)
+    // Use the page filter when the assessment covers all streams. Otherwise
+    // fall back to the stream explicitly configured on the assessment.
+    fetchAssessmentStudents(selectedExam.classId, streamFilter || selectedExam.streamId || "")
       .then(setStudents)
       .catch((error) => {
         console.error(error);
         setMessage("Unable to load students for this exam.");
       })
       .finally(() => setLoading(false));
-  }, [selectedExam]);
+  }, [selectedExam, streamFilter]);
 
-  useEffect(() => { if (!selectedExam) { setConfiguredSubjects([]); return; } void fetchClassSubjectSetup(selectedExam.classId).then(result => { const allowed = allowedSubjects(selectedExam.classId); const subjects = result.subjects.filter(item => allowed.includes(item)); setConfiguredSubjects(subjects); setSubject(subjects[0] || ""); if (!subjects.length && canEnterClass(selectedExam.classId)) setMessage("No subject has been assigned to you for this class yet."); }).catch(() => setConfiguredSubjects([])); }, [selectedExam, subjectAssignments, classTeacherIds, user?.uid]);
+  useEffect(() => {
+    if (!selectedExam) {
+      setConfiguredSubjects([]);
+      setSubject("");
+      return;
+    }
+
+    void fetchClassSubjectSetup(selectedExam.classId, classNames[selectedExam.classId] || "")
+      .then(result => {
+        // Filter the freshly loaded setup, rather than the previous
+        // configuredSubjects state. The previous implementation used stale
+        // state here, which hid subjects from subject teachers on first load.
+        const subjects = allowedSubjects(selectedExam.classId, result.subjects);
+        setConfiguredSubjects(subjects);
+        setSubject(current => subjects.some(item => item.toLowerCase() === current.toLowerCase()) ? current : subjects[0] || "");
+        if (!subjects.length && canEnterClass(selectedExam.classId)) setMessage("No subject has been assigned to you for this class yet.");
+      })
+      .catch(() => {
+        setConfiguredSubjects([]);
+        setSubject("");
+      });
+  }, [selectedExam, subjectAssignments, classTeacherIds, user?.uid]);
 
   const loadExistingMarks = async () => {
     if (!selectedExam || !subject.trim()) return;
@@ -136,6 +194,10 @@ export default function TeacherExamGradesPage() {
     return Number((p1 + p2 + t1 + t2).toFixed(2));
   };
   const finalScore = (id: string) => calculateFinalScore(classScore(id), value(examScores, id), grading);
+  // The save handler performs the final blank-entry validation. The button
+  // should become usable as soon as the complete entry context is loaded,
+  // including when a legitimate mark is 0.
+  const canSaveMarks = Boolean(selectedExam && subject.trim() && students.length && !loading);
   const assessmentLabel = (exam: ExamAssessment) => {
     const classLabel = classNames[exam.classId] || exam.classId || "All classes";
     const streamId = String((exam as ExamAssessment & { streamId?: string }).streamId || "");
@@ -167,18 +229,33 @@ export default function TeacherExamGradesPage() {
         <p className="mt-2 text-sm text-slate-500">Record the aggregate class score and examination score for each learner. The final score follows the configured grading weights.</p>
       </div>
       {message && <p className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-primary">{message}</p>}
-      <section className="gradebook-controls surface grid gap-3 p-4 md:grid-cols-[1fr_1fr_auto]">
-        <select value={examId} onChange={(event) => { setExamId(event.target.value); }} className="rounded-md border px-3 py-2">
+      <section className="gradebook-controls surface grid gap-3 p-4 md:grid-cols-3">
+        <select value={departmentFilter} onChange={(event) => { setDepartmentFilter(event.target.value); setClassFilter(""); setStreamFilter(""); setExamId(""); }} className="rounded-md border px-3 py-2">
+          <option value="">All departments</option>
+          {departments.map(item => <option key={item} value={item}>{item}</option>)}
+        </select>
+        <select value={classFilter} onChange={(event) => { setClassFilter(event.target.value); setStreamFilter(""); setExamId(""); }} className="rounded-md border px-3 py-2" disabled={!departmentFilter}>
+          <option value="">All classes</option>
+          {classes.map(item => <option key={item} value={item}>{classNames[item] || item}</option>)}
+        </select>
+        <select value={streamFilter} onChange={(event) => { setStreamFilter(event.target.value); setExamId(""); }} className="rounded-md border px-3 py-2" disabled={!classFilter}>
+          <option value="">All streams</option>
+          {streams.map(item => <option key={item} value={item}>{streamNames[item] || item}</option>)}
+        </select>
+        <select value={examId} onChange={(event) => { setExamId(event.target.value); }} className="rounded-md border px-3 py-2 md:col-span-2">
           <option value="">Select exam assessment</option>
           {visibleExams.map((exam) => <option key={exam.id} value={exam.id}>{assessmentLabel(exam)}</option>)}
         </select>
-        {configuredSubjects.length ? <select value={subject} onChange={(event) => { setSubject(event.target.value); }} className="rounded-md border px-3 py-2"><option value="">Select configured subject</option>{configuredSubjects.map(item => <option key={item} value={item}>{item}</option>)}</select> : <input value={subject} onChange={(event) => { setSubject(event.target.value); }} placeholder="Subject (configure class subjects for a controlled list)" className="rounded-md border px-3 py-2" />}
+        <select value={subject} onChange={(event) => { setSubject(event.target.value); }} disabled={!configuredSubjects.length} className="rounded-md border px-3 py-2 disabled:cursor-not-allowed disabled:bg-slate-100">
+          <option value="">{configuredSubjects.length ? "Select configured subject" : "No subjects configured for this class"}</option>
+          {configuredSubjects.map(item => <option key={item} value={item}>{item}</option>)}
+        </select>
         <button disabled={!selectedExam || !subject.trim() || loading} onClick={loadExistingMarks} className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-primary disabled:opacity-50">Load Marks</button>
       </section>
       <section className="gradebook-results table-container">
         <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
           <h2 className="flex items-center gap-2 font-semibold"><ClipboardCheck size={18} /> Subject results</h2>
-          <button disabled={!selectedExam || !subject.trim() || loading || !students.length} onClick={saveMarks} className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-50"><Save size={16} /> Save Marks</button>
+          <button disabled={!canSaveMarks} onClick={saveMarks} title={canSaveMarks ? "Save entered marks" : "Select an assessment and subject, load learners, then enter at least one mark"} className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold text-white transition-colors ${canSaveMarks ? "bg-primary hover:bg-blue-800" : "cursor-not-allowed bg-slate-300 text-slate-500"}`}><Save size={16} /> Save Marks</button>
         </div>
         <table className="min-w-full text-left text-sm">
           <thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="whitespace-nowrap px-4 py-3">Student</th><th className="w-28 whitespace-nowrap px-4 py-3">Project 1</th><th className="w-28 whitespace-nowrap px-4 py-3">Project 2</th><th className="w-28 whitespace-nowrap px-4 py-3">Test 1</th><th className="w-28 whitespace-nowrap px-4 py-3">Test 2</th><th className="w-28 whitespace-nowrap px-4 py-3">Class score</th><th className="w-28 whitespace-nowrap px-4 py-3">Exam score</th><th className="w-28 whitespace-nowrap px-4 py-3">Final score</th></tr></thead>
