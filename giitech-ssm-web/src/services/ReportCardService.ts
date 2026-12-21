@@ -63,6 +63,7 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
     classTeacherName = String(teacherData.displayName || teacherData.name || teacherData.fullName || "");
   }
   const requestedLevel = inferEducationLevel(studentData.educationLevel) || inferEducationLevel(classData.educationLevel) || inferEducationLevel(className) || "shs";
+  const overallRankingLevel = ["shs", "shts", "nvt"].includes(requestedLevel);
   const gradingConfiguration = await getGradingConfiguration(requestedLevel);
 
   const termName = filters.term || "All terms";
@@ -178,6 +179,9 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
     departmentName: studentData.departmentName || studentData.department || departmentId || "Not assigned",
     termName,
     academicYear: filters.academicYear || "All academic years",
+    gradingBands: gradingConfiguration.bands,
+    classScoreWeight: gradingConfiguration.classScoreWeight,
+    examScoreWeight: gradingConfiguration.examScoreWeight,
     subjects,
     average: subjects.length ? totalMarks / subjects.length : 0,
     gpa,
@@ -187,7 +191,7 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
       class: ranking ? { position: ranking.rank, total: classRankings.length } : null,
       stream: streamRanking ? { position: streamRanking.rank, total: streamRankings.length } : null,
       department: departmentRanking ? { position: departmentRanking.rank, total: departmentRankings.length } : null,
-      overall: overallRanking ? { position: overallRanking.rank, total: overallRankings.length } : null,
+    overall: overallRankingLevel && overallRanking ? { position: overallRanking.rank, total: overallRankings.length } : null,
     },
     interests: comments?.interests || studentData.interests || studentData.interest || "",
     strengths: comments?.strengths || comments?.interests || "",

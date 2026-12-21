@@ -157,9 +157,10 @@ const SharedLayout = () => {
     ];
     const records = new Map<string, Record<string, unknown>>();
     const updateCount = () => setNotificationUnreadCount([...records.values()].filter((notification) => {
-      const readBy = Array.isArray(notification.readBy) ? notification.readBy.map(normalizeEmail) : [];
+      const readBy = Array.isArray(notification.readBy) ? notification.readBy.map(String).map(normalizeEmail) : [];
       const linkedAnnouncementExists = !notification.sourceAnnouncementId || notification.recipientUserId === user.uid || liveAnnouncementIds.has(String(notification.sourceAnnouncementId));
-      return linkedAnnouncementExists && notification.active !== false && notification.read !== true && !readBy.includes(normalizeEmail(user.email)) && !localReadNotificationIds.has(String(notification.id || ""));
+      const readByUser = readBy.includes(normalizeEmail(user.email)) || readBy.includes(normalizeEmail(user.uid));
+      return linkedAnnouncementExists && notification.active !== false && notification.read !== true && !readByUser && !localReadNotificationIds.has(String(notification.id || ""));
     }).length);
     const unsubscribers = notificationQueries.map((notificationsQuery) => onSnapshot(
       notificationsQuery,
