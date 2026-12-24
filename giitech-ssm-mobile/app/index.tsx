@@ -690,11 +690,6 @@ const adminTools = [
     "Review payroll, loans, repayments, and welfare records.",
     "./admin/staff-finance",
   ],
-  [
-    "SSNIT compliance",
-    "Review contributions and remittance status.",
-    "./admin/ssnit",
-  ],
 ] as const;
 
 const superAdminTools = [
@@ -2088,7 +2083,6 @@ export default function Index() {
                       "Student rankings",
                       "Staff movement report",
                       "Staff finance report",
-                      "SSNIT compliance",
                     ].includes(label),
                   )}
                   onOpen={openRoute}

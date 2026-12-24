@@ -8,7 +8,7 @@ const friendlyAuthError = (value: unknown, fallback: string) => {
   if (code === "auth/too-many-requests") return "Too many sign-in attempts. Please wait a few minutes and try again, or use Forgot password if you need to reset your access.";
   if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") return "The School ID, email, or password is not correct.";
   if (code === "auth/invalid-email") return "Enter a valid School ID or email address.";
-  if (code === "auth/network-request-failed" || (value instanceof Error && /internet|network|offline|reach firebase/i.test(value.message))) return "Unable to connect to the school portal. Check your internet connection and try again.";
+  if (code === "auth/network-request-failed" || (value instanceof Error && /internet|network|offline|reach (firebase|the authentication service)|connection|connect/i.test(value.message))) return "Unable to connect to the school portal. Check your internet connection and try again.";
   return fallback;
 };
 
