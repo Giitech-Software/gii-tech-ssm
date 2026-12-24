@@ -158,6 +158,7 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
   return {
     schoolName: String(tenantData.schoolName || "ASTEM-SSM"),
     schoolLogoUrl: String(tenantData.logoUrl || ""),
+    schoolLogoStoragePath: String(tenantData.logoStoragePath || `tenants/${TENANT_ID}/branding/logo`),
     schoolCode: String(tenantData.schoolCode || tenantData.code || ""),
     schoolContactEmail: String(tenantData.contactEmail || tenantData.email || ""),
     schoolPhone: String(tenantData.phone || tenantData.contactPhone || ""),
@@ -166,6 +167,7 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
     schoolHeadTitle: String(tenantData.headTitle || "Head of School"),
     schoolMotto: String(tenantData.schoolMotto || tenantData.motto || ""),
     schoolSignatureUrl: String(tenantData.signatureUrl || ""),
+    schoolSignatureStoragePath: String(tenantData.signatureStoragePath || `tenants/${TENANT_ID}/branding/signature`),
     schoolSignatureContentType: String(tenantData.signatureContentType || "image/png"),
     educationLevel: gradingConfiguration.educationLevel || "shs",
     studentName: studentData.displayName || studentData.name || studentData.studentName || "Unknown",
@@ -173,6 +175,7 @@ export const fetchReportCardData = async (studentId: string, filters: ReportCard
     studentEmail: studentData.email || studentData.contactEmail || "",
     studentPhone: studentData.phone || studentData.contactPhone || "",
     studentPhotoUrl: studentData.photoUrl || studentData.profilePhotoUrl || studentData.avatarUrl || "",
+    studentPhotoStoragePath: String(studentData.photoStoragePath || `students/${studentDoc.id}/profile-photo`),
     className,
     classTeacherName,
     streamName: studentData.streamName || studentData.stream || streamId || "Not assigned",

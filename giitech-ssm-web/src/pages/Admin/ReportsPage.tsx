@@ -10,8 +10,8 @@ import {
 
 const reports = [
   {
-    title: "Student Report",
-    description: "View and manage detailed student reports and profiles.",
+    title: "Learner Enrollment Report",
+    description: "Review enrolled learners by department, class, stream, or individual learner.",
     icon: <FileText className="text-blue-600" size={36} />,
     path: "/admin/reports/student",
     color: "#2563EB",

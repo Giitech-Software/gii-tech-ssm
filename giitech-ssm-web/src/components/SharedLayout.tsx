@@ -205,6 +205,7 @@ const SharedLayout = () => {
     { to: "/admin/create-student", label: "Create Student", icon: <UserPlus size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/staff", label: "Staff", icon: <Users size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/staff-payroll-print", label: "Print Staff Payroll", icon: <FileText size={18} />, roles: ["superadmin", "admin"] },
+    { to: "/admin/staff-payroll-publishing", label: "Publish Staff Payroll", icon: <Send size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/create-staff", label: "Create Staff", icon: <UserPlus size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/signup-requests", label: "Signup Requests", icon: <ClipboardCheck size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/student-attendance", label: "Student Attendance", icon: <CalendarCheck2 size={18} />, roles: ["superadmin", "admin"] },
@@ -256,8 +257,6 @@ const SharedLayout = () => {
   { to: "/admin/staff-finance", label: "Staff Financial Records", icon: <WalletCards size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/staff-loan-repayments", label: "Staff Loan Repayments", icon: <WalletCards size={18} />, roles: ["superadmin", "admin"] },
     { to: "/admin/staff-finance-reports", label: "Staff Finance Reports", icon: <FileBarChart2 size={18} />, roles: ["superadmin", "admin"] },
-    { to: "/admin/ssnit-report", label: "SSNIT Contribution Report", icon: <FileBarChart2 size={18} />, roles: ["superadmin", "admin"] },
-    { to: "/admin/ssnit-remittance", label: "SSNIT Remittance Tracking", icon: <ShieldCheck size={18} />, roles: ["superadmin", "admin"] },
     { to: "/superadmin/users", label: "User Management", icon: <UserCog size={18} />, roles: ["superadmin"] },
     { to: "/superadmin/create-user", label: "Create User", icon: <UserPlus size={18} />, roles: ["superadmin"] },
     { to: "/admin/create-user", label: "Create User", icon: <UserPlus size={18} />, roles: ["admin"] },
@@ -287,6 +286,7 @@ const SharedLayout = () => {
     { to: "/student/materials", label: "Learning Materials", icon: <BookOpen size={18} />, roles: ["student"] },
     { to: "/student/submissions", label: "Submissions", icon: <UploadCloud size={18} />, roles: ["student"] },
     { to: "/student/grades", label: "My Grades", icon: <ClipboardList size={18} />, roles: ["student"] },
+    { to: "/student/reports", label: "My Report Cards", icon: <FileText size={18} />, roles: ["student"] },
     { to: "/student/attendance", label: "My Attendance", icon: <Calendar size={18} />, roles: ["student"] },
     { to: "/student/library", label: "My Library", icon: <LibraryBig size={18} />, roles: ["student"] },
     { to: "/teacher/library", label: "My Library", icon: <LibraryBig size={18} />, roles: ["teacher"] },
@@ -385,7 +385,7 @@ const SharedLayout = () => {
           {renderAdminGroup("technical", "SHTS / NVTI operations", <Wrench size={18} />, visibleItems.filter(item => item.label.startsWith("SHTS & NVTI") || item.label === "Apprenticeship Management"))}
           {renderAdminGroup("communications", "Communications", <Megaphone size={18} />, visibleItems.filter(item => ["Notices & announcements", "Bulk SMS / WhatsApp", "Messaging Configuration", "Activity Logs"].includes(item.label)))}
           {renderAdminGroup("learning", "Teaching & learning", <BookOpen size={18} />, visibleItems.filter(item => ["Student Promotion", "Learner Progress", "Classwork and Homework", "Tests and Assessment Summary", "Exam/Test Score Entry", "Learner Gradebook", "Student Submissions", "Assignment Grades", "Report Approval & Locking", "Report Publishing"].includes(item.label)))}
-          {renderAdminGroup("reports", "Reports & insights", <BarChart3 size={18} />, visibleItems.filter(item => ["Reports", "Institutional Analytics", "Student Rankings", "Staff Finance Reports", "SSNIT Contribution Report", "SSNIT Remittance Tracking"].includes(item.label)))}
+          {renderAdminGroup("reports", "Reports & insights", <BarChart3 size={18} />, visibleItems.filter(item => ["Reports", "Institutional Analytics", "Student Rankings", "Staff Finance Reports"].includes(item.label)))}
           {renderAdminGroup("attendance", "Attendance", <CalendarCheck2 size={18} />, visibleItems.filter(item => ["Student Attendance", "Staff Attendance", "Attendance Administration"].includes(item.label)))}
           {renderAdminGroup("library", "School Library", <LibraryBig size={18} />, visibleItems.filter(item => ["Catalogue", "Add a book", "Issue a book", "Borrowing activity"].includes(item.label)))}
           {renderAdminGroup("operations", "Finance & operations", <WalletCards size={18} />, visibleItems.filter(item => ["Payment Intents", "Fee Structures", "Student Ledger", "Staff Financial Records", "Staff Loan Repayments"].includes(item.label)))}

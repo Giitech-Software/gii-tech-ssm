@@ -3,15 +3,44 @@ import React, { useEffect, useState } from "react";
 import { fetchStudents } from "../../../services/StudentService";
 import { getDepartments } from "../../../services/departmentService";
 import { fetchAcademicOptions, matchesAcademicOption } from "../../../services/DirectoryService";
+import type { AcademicOption } from "../../../services/DirectoryService";
 import { exportToCSV, exportToPDF } from "./utils/reportExports";
 import type { ReportColumn } from "./utils/reportExports";
 
+type DirectoryRow = {
+  [key: string]: unknown;
+  id?: string;
+  studentId?: string;
+  name?: string;
+  displayName?: string;
+  studentName?: string;
+  gender?: string;
+  classId?: string;
+  class?: string;
+  className?: string;
+  classLabel?: string;
+  streamId?: string;
+  stream?: string;
+  streamName?: string;
+  streamLabel?: string;
+  departmentId?: string;
+  department?: string;
+  departmentName?: string;
+};
+type AcademicRow = AcademicOption & Record<string, unknown>;
+
+const firstText = (...values: unknown[]) => values.find((value) => typeof value === "string" && value.trim())?.toString().trim() || "";
+const rowOf = (value: unknown) => value && typeof value === "object" ? value as Record<string, unknown> : undefined;
+const departmentLabel = (value: unknown) => { const row = rowOf(value); return firstText(row?.name, row?.departmentName, row?.department) || "Unnamed department"; };
+const classLabel = (value: unknown) => { const row = rowOf(value); return firstText(row?.name, row?.className, row?.class, row?.classLabel) || "Unnamed class"; };
+const streamLabel = (value: unknown) => { const row = rowOf(value); return firstText(row?.name, row?.streamName, row?.stream, row?.streamLabel) || "Unnamed stream"; };
+
 const StudentReport: React.FC = () => {
-  const [students, setStudents] = useState<any[]>([]);
-  const [filtered, setFiltered] = useState<any[]>([]);
-  const [departments, setDepartments] = useState<any[]>([]);
-  const [classes, setClasses] = useState<any[]>([]);
-  const [streams, setStreams] = useState<any[]>([]);
+  const [students, setStudents] = useState<DirectoryRow[]>([]);
+  const [filtered, setFiltered] = useState<DirectoryRow[]>([]);
+  const [departments, setDepartments] = useState<AcademicRow[]>([]);
+  const [classes, setClasses] = useState<AcademicRow[]>([]);
+  const [streams, setStreams] = useState<AcademicRow[]>([]);
 
   const [selectedDept, setSelectedDept] = useState("");
   const [selectedClass, setSelectedClass] = useState("");
@@ -30,9 +59,9 @@ const StudentReport: React.FC = () => {
           fetchAcademicOptions(),
         ]);
         setStudents(stds);
-        setDepartments(depts);
-        setClasses(academicOptions.classes);
-        setStreams(academicOptions.streams);
+        setDepartments(depts as AcademicRow[]);
+        setClasses(academicOptions.classes as AcademicRow[]);
+        setStreams(academicOptions.streams as AcademicRow[]);
         setFiltered(stds);
       } catch (error) {
         console.error("Error loading student report:", error);
@@ -46,12 +75,13 @@ const StudentReport: React.FC = () => {
 
   // Apply filters and search
   useEffect(() => {
-    const matchesOption = (record: any, selectedValue: string, options: any[], idKeys: string[]) => {
+    const matchesOption = (record: unknown, selectedValue: string, options: AcademicRow[], idKeys: string[]) => {
       if (!selectedValue) return true;
       const option = options.find((item) => idKeys.some((key) => String(item?.[key] || "") === selectedValue));
       const accepted = new Set([selectedValue, ...idKeys.map((key) => String(option?.[key] || "")).filter(Boolean)]);
       if (record !== null && typeof record !== "object") return accepted.has(String(record));
-      return idKeys.some((key) => accepted.has(String(record?.[key] || ""))) || accepted.has(String(record?.className || record?.streamName || ""));
+      const recordObject = record as DirectoryRow;
+      return idKeys.some((key) => accepted.has(String(recordObject?.[key] || ""))) || accepted.has(String(recordObject?.className || recordObject?.streamName || ""));
     };
     let result = students;
     if (selectedDept) result = result.filter((s) => matchesOption(s.departmentId || s.department, selectedDept, departments, ["departmentId", "id", "name", "department"]));
@@ -66,30 +96,32 @@ const StudentReport: React.FC = () => {
       );
     }
     setFiltered(result);
-  }, [classes, streams, students, selectedDept, selectedClass, selectedStream, search]);
+  }, [classes, departments, streams, students, selectedDept, selectedClass, selectedStream, search]);
 
-  const classId = (value: any) => String(value?.classId || value?.id || "");
-  const className = (value: any) => String(value?.name || value?.className || value?.class || value?.classId || value?.id || "");
-  const optionMatches = (value: any, selected: string, options: any[], keys: string[]) => {
+  const classId = (value: unknown) => { const row = rowOf(value); return String(row?.classId || row?.id || ""); };
+  const className = (value: unknown) => classLabel(value);
+  const optionMatches = (value: unknown, selected: string, options: AcademicRow[], keys: string[]) => {
     if (!selected) return true;
     const option = options.find((item) => keys.some((key) => String(item?.[key] || "") === selected));
     const accepted = new Set([selected, ...keys.map((key) => String(option?.[key] || "")).filter(Boolean)]);
     return accepted.has(String(value || ""));
   };
-  const availableClasses = Array.from(new Map([
-    ...classes.map((item) => [classId(item), item] as const),
-    ...students.filter((student) => !selectedDept || String(student.departmentId || student.department || "") === selectedDept).map((student) => {
+  const classEntries: [string, AcademicRow][] = [
+    ...classes.map((item): [string, AcademicRow] => [classId(item), item]),
+    ...students.filter((student) => !selectedDept || matchesAcademicOption(student.departmentId || student.department, selectedDept, departments)).map((student): [string, AcademicRow] => {
       const value = String(student.classId || student.class || student.className || "");
-      return [value, { classId: value, name: String(student.className || student.class || student.classId || "") }] as const;
+      return [value, { id: value, classId: value, name: classLabel(student) } as AcademicRow];
     }),
-  ].filter(([id]) => Boolean(id))).values()).filter((item) => !selectedDept || students.some((student) => matchesAcademicOption(student.departmentId || student.department, selectedDept, departments) && matchesAcademicOption(student.classId || student.class || student.className, classId(item), classes)));
+  ].filter(([id]) => Boolean(id));
+  const availableClasses = Array.from(new Map<string, AcademicRow>(classEntries).values()).filter((item) => !selectedDept || students.some((student) => matchesAcademicOption(student.departmentId || student.department, selectedDept, departments) && matchesAcademicOption(student.classId || student.class || student.className, classId(item), classes)));
 
-  const studentStreamOptions = Array.from(new Map(students
+  const studentStreamEntries: [string, AcademicRow][] = students
     .filter((student) => (!selectedDept || optionMatches(student.departmentId || student.department, selectedDept, departments, ["departmentId", "id", "name", "department"])) && (!selectedClass || optionMatches(String(student.classId || student.class || student.className || ""), selectedClass, classes, ["classId", "id", "name", "className"])))
-    .map((student) => {
+    .map((student): [string, AcademicRow] => {
       const value = String(student.streamId || student.stream || student.streamName || "");
-      return [value, { streamId: value, name: String(student.streamName || student.stream || student.streamId || ""), classId: String(student.classId || student.class || student.className || "") }] as const;
-    }).filter(([value]) => Boolean(value)))).values();
+      return [value, { id: value, streamId: value, name: streamLabel(student), classId: String(student.classId || student.class || student.className || "") } as AcademicRow];
+    }).filter(([value]) => Boolean(value));
+  const studentStreamOptions = Array.from(new Map<string, AcademicRow>(studentStreamEntries).values());
   const availableStreams = [...streams, ...studentStreamOptions].filter((stream, index, list) => list.findIndex((item) => String(item.streamId || item.id || item.name) === String(stream.streamId || stream.id || stream.name)) === index).filter((stream) => {
     const streamClassId = String(stream.classId || stream.class || "");
     const streamClassMatches = !selectedClass || optionMatches(streamClassId, selectedClass, classes, ["classId", "id", "name", "className"]);
@@ -100,9 +132,9 @@ const StudentReport: React.FC = () => {
     { key: "studentId", label: "Student ID", value: (row) => row.studentId || row.id || "-" },
     { key: "name", label: "Name", value: (row) => row.name || row.displayName || row.studentName || "-" },
     { key: "gender", label: "Sex", value: (row) => row.gender || "-" },
-    { key: "department", label: "Department", value: (row) => departments.find((d) => [d.departmentId, d.id, d.name].filter(Boolean).map(String).includes(String(row.departmentId || row.department)))?.name || row.department || "-" },
-    { key: "class", label: "Class", value: (row) => className(classes.find((item) => [item.classId, item.id, item.name].filter(Boolean).map(String).includes(String(row.classId || row.class || row.className)))) || row.className || row.class || row.classId || "-" },
-    { key: "stream", label: "Stream", value: (row) => streams.find((item) => [item.streamId, item.id, item.name].filter(Boolean).map(String).includes(String(row.streamId || row.stream || row.streamName)))?.name || row.streamName || row.stream || "-" },
+    { key: "department", label: "Department", value: (row) => departmentLabel(departments.find((d) => [d.departmentId, d.id, d.name].filter(Boolean).map(String).includes(String(row.departmentId || row.department)))) },
+    { key: "class", label: "Class", value: (row) => className(classes.find((item) => [item.classId, item.id, item.name].filter(Boolean).map(String).includes(String(row.classId || row.class || row.className)))) },
+    { key: "stream", label: "Stream", value: (row) => streamLabel(streams.find((item) => [item.streamId, item.id, item.name].filter(Boolean).map(String).includes(String(row.streamId || row.stream || row.streamName)))) },
   ];
 
   if (loading)
@@ -110,7 +142,7 @@ const StudentReport: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      <header><p className="eyebrow">Insights and reporting</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Student report</h1><p className="mt-2 text-sm text-slate-500">Filter enrollment records by department, class, stream, or learner.</p></header>
+      <header><p className="eyebrow">Insights and reporting</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Learner enrollment report</h1><p className="mt-2 text-sm text-slate-500">Review enrolled learners by department, class, stream, or individual learner.</p></header>
 
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       {/* Filters */}
@@ -123,7 +155,7 @@ const StudentReport: React.FC = () => {
           <option value="">All Departments</option>
           {departments.map((d) => (
             <option key={d.departmentId || d.id || d.name} value={d.departmentId || d.id || d.name}>
-              {d.name || d.departmentName || d.department || d.departmentId || d.id}
+              {departmentLabel(d)}
             </option>
           ))}
         </select>
@@ -149,7 +181,7 @@ const StudentReport: React.FC = () => {
           <option value="">All Streams</option>
           {availableStreams.map((s) => (
               <option key={s.streamId || s.id || s.name} value={s.streamId || s.id || s.name}>
-                {s.name || s.streamName || s.stream || s.streamId || s.id}
+                {streamLabel(s)}
               </option>
             ))}
         </select>
@@ -168,13 +200,13 @@ const StudentReport: React.FC = () => {
         <p className="text-sm text-slate-500">Showing <strong className="text-slate-700">{displayedStudents.length}</strong> of {students.length} learners</p>
         <div className="flex flex-wrap gap-2">
         <button
-          onClick={() => exportToCSV(displayedStudents, "Student_Report", reportColumns)}
+          onClick={() => exportToCSV(displayedStudents, "Learner_Enrollment_Report", reportColumns)}
           className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
         >
           Export CSV
         </button>
         <button
-          onClick={() => exportToPDF(displayedStudents, "Student_Report", reportColumns, "Student enrollment directory")}
+          onClick={() => exportToPDF(displayedStudents, "Learner_Enrollment_Report", reportColumns, "Learner enrollment report")}
           className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
         >
           Export PDF
@@ -186,7 +218,7 @@ const StudentReport: React.FC = () => {
         <table className="min-w-full text-sm">
           <thead className="bg-slate-100 text-slate-700">
             <tr className="text-xs uppercase tracking-wide">
-              <th className="p-2 border text-left">Student ID</th>
+              <th className="p-2 border text-left">Learner ID</th>
               <th className="p-2 border text-left">Name</th>
               <th className="p-2 border text-left">Gender</th>
               <th className="p-2 border text-left">Department</th>
@@ -208,13 +240,13 @@ const StudentReport: React.FC = () => {
                   <td className="p-2 border">{s.name || s.displayName || s.studentName || "-"}</td>
                   <td className="p-2 border">{s.gender || "—"}</td>
                   <td className="p-2 border">
-                    {departments.find((d) => (d.departmentId || d.id) === (s.departmentId || s.department))?.name || s.department || "-"}
+                    {departmentLabel(departments.find((d) => (d.departmentId || d.id) === (s.departmentId || s.department)))}
                   </td>
                   <td className="p-2 border">
                     {className(classes.find((c) => classId(c) === s.classId) || { classId: s.classId }) || "-"}
                   </td>
                   <td className="p-2 border">
-                    {streams.find((st) => (st.streamId || st.id) === (s.streamId || s.stream))?.name || s.stream || "-"}
+                    {streamLabel(streams.find((st) => (st.streamId || st.id) === (s.streamId || s.stream)))}
                   </td>
                 </tr>
               ))

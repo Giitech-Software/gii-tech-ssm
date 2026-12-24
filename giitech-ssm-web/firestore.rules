@@ -363,25 +363,24 @@ service cloud.firestore {
 
     match /staffPayroll/{recordId} {
       allow read: if isAdminStaff() || (isStaff() && resource.data.staffId == request.auth.uid);
-      allow write: if isAdminStaff();
+      allow create: if isAdminStaff() && sameTenant(request.resource.data);
+      allow update: if isAdminStaff() && sameTenant(request.resource.data);
+      allow delete: if false;
     }
 
     match /staffLoans/{recordId} {
       allow read: if isAdminStaff() || (isStaff() && resource.data.staffId == request.auth.uid);
-      allow create: if isAdminStaff();
-      allow update: if isAdminStaff();
+      allow create: if isAdminStaff() && sameTenant(request.resource.data);
+      allow update: if isAdminStaff() && sameTenant(request.resource.data);
       allow delete: if false;
     }
 
     match /staffWelfare/{recordId} {
       allow read: if isAdminStaff() || (isStaff() && resource.data.staffId == request.auth.uid);
-      allow create: if isAdminStaff() || (isStaff() && request.resource.data.staffId == request.auth.uid);
-      allow update: if isAdminStaff();
+      allow create: if (isAdminStaff() && sameTenant(request.resource.data)) ||
+        (isStaff() && request.resource.data.staffId == request.auth.uid && sameTenant(request.resource.data));
+      allow update: if isAdminStaff() && sameTenant(request.resource.data);
       allow delete: if false;
-    }
-
-    match /ssnitRemittances/{periodId} {
-      allow read, write: if isAdminStaff();
     }
 
     match /paymentIntents/{intentId} {

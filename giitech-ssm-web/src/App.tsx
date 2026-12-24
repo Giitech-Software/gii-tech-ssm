@@ -45,6 +45,7 @@ import TeacherDashboard from "./pages/Teacher/TeacherDashboard";
 import StudentDashboard from "./pages/Student/StudentDashboard";
 import ParentDashboard from "./pages/Parent/ParentDashboard";
 import StudentGradesPage from "./pages/Student/StudentGradesPage";
+import StudentReportsPage from "./pages/Student/StudentReportsPage";
 import StudentAttendancePage from "./pages/Student/StudentAttendancePage";
 import AssignmentsListPage from "./pages/Student/AssignmentsListPage";
 import SubmissionsPage from "./pages/Student/SubmissionsPage";
@@ -99,10 +100,9 @@ import StaffFinancePage from "./pages/Admin/StaffFinancePage";
 import StaffLoanRepaymentsPage from "./pages/Admin/StaffLoanRepaymentsPage";
 import StaffFinanceSelfServicePage from "./pages/Staff/StaffFinancePage";
 import StaffFinanceReportPage from "./pages/Admin/StaffFinanceReportPage";
+import StaffPayrollPublishingPage from "./pages/Admin/StaffPayrollPublishingPage";
 import StaffPayslipsPage from "./pages/Staff/StaffPayslipsPage";
 import StaffPayrollPrintPage from "./pages/Admin/StaffPayrollPrintPage";
-import SsnitReportPage from "./pages/Admin/SsnitReportPage";
-import SsnitRemittancePage from "./pages/Admin/SsnitRemittancePage";
 import StaffAttendanceSettingsPage from "./pages/Admin/StaffAttendanceSettingsPage";
 import StaffQrIdentityPage from "./pages/Admin/StaffQrIdentityPage";
 import StaffMovementReportPage from "./pages/Admin/StaffMovementReportPage";
@@ -285,8 +285,7 @@ export default function App() {
               <Route path="admin/staff-finance" element={<StaffFinancePage />} />
               <Route path="admin/staff-loan-repayments" element={<StaffLoanRepaymentsPage />} />
               <Route path="admin/staff-finance-reports" element={<StaffFinanceReportPage />} />
-              <Route path="admin/ssnit-report" element={<SsnitReportPage />} />
-              <Route path="admin/ssnit-remittance" element={<SsnitRemittancePage />} />
+              <Route path="admin/staff-payroll-publishing" element={<StaffPayrollPublishingPage />} />
               <Route path="admin/staff-attendance-settings" element={<StaffAttendanceSettingsPage />} />
               <Route path="admin/staff-qr-identities" element={<StaffQrIdentityPage />} />
               <Route path="admin/staff-movement-report" element={<StaffMovementReportPage />} />
@@ -325,6 +324,7 @@ export default function App() {
               <Route path="student/materials" element={<LearningMaterialsPage />} />
               <Route path="student/submissions" element={<SubmissionsPage />} />
               <Route path="student/grades" element={<StudentGradesPage />} />
+              <Route path="student/reports" element={<StudentReportsPage />} />
               <Route path="student/attendance" element={<StudentAttendancePage />} />
               <Route path="student/library" element={<LibraryRecordsPage />} />
             </Route>

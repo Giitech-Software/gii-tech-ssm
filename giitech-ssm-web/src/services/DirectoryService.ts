@@ -97,10 +97,31 @@ export async function fetchStudentDirectory(): Promise<StudentDirectoryRecord[]>
 }
 
 export async function fetchStaffDirectory(): Promise<StaffDirectoryRecord[]> {
-  const [teachersResult, staffResult] = await Promise.allSettled([getDocs(query(collection(db, "teachers"), where("tenantId", "==", TENANT_ID))), getDocs(query(collection(db, "staff"), where("tenantId", "==", TENANT_ID)))]);
+  const [teachersResult, staffResult, usersResult] = await Promise.allSettled([
+    getDocs(query(collection(db, "teachers"), where("tenantId", "==", TENANT_ID))),
+    getDocs(query(collection(db, "staff"), where("tenantId", "==", TENANT_ID))),
+    getDocs(query(collection(db, "users"), where("tenantId", "==", TENANT_ID))),
+  ]);
+  const userProfiles = usersResult.status === "fulfilled"
+    ? mapDocs<Record<string, unknown>>(usersResult.value)
+    : [];
+  const linkedStaffRecord = (item: StaffDirectoryRecord): StaffDirectoryRecord => {
+    const identifiers = [item.id, item.staffId, item.teacherId, item.email].filter(Boolean).map(normalized);
+    const profile = userProfiles.find((candidate) => {
+      const profileIdentifiers = [candidate.id, candidate.uid, candidate.userId, candidate.staffId, candidate.teacherId, candidate.email]
+        .filter(Boolean)
+        .map(normalized);
+      return identifiers.some((identifier) => profileIdentifiers.includes(identifier));
+    });
+    return {
+      ...item,
+      userId: item.userId || String(profile?.uid || profile?.userId || profile?.id || "") || undefined,
+      email: item.email || String(profile?.email || "") || undefined,
+    };
+  };
   const records = [
-    ...(teachersResult.status === "fulfilled" ? mapDocs<StaffDirectoryRecord>(teachersResult.value).map(item => ({ ...item, collectionName: "teachers" as const })) : []),
-    ...(staffResult.status === "fulfilled" ? mapDocs<StaffDirectoryRecord>(staffResult.value).map(item => ({ ...item, collectionName: "staff" as const, teacherId: item.teacherId || item.staffId || item.id })) : []),
+    ...(teachersResult.status === "fulfilled" ? mapDocs<StaffDirectoryRecord>(teachersResult.value).map(item => linkedStaffRecord({ ...item, collectionName: "teachers" as const })) : []),
+    ...(staffResult.status === "fulfilled" ? mapDocs<StaffDirectoryRecord>(staffResult.value).map(item => linkedStaffRecord({ ...item, collectionName: "staff" as const, teacherId: item.teacherId || item.staffId || item.id })) : []),
   ];
   if (!records.length) {
     let users;

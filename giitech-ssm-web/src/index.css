@@ -1442,7 +1442,7 @@ main.mx-auto.max-w-6xl.space-y-6 > section.surface:nth-of-type(1) > div.mt-4.max
 
 .student-rankings-page .student-rankings-panel table th,
 .student-rankings-page .student-rankings-panel table td {
-  padding: 0.75rem 1rem;
+  padding: 0.45rem 0.65rem;
 }
 
 .student-rankings-page .student-rankings-panel table th {
@@ -1493,67 +1493,6 @@ main.mx-auto.max-w-6xl.space-y-6 > section.surface:nth-of-type(1) > div.mt-4.max
   .staff-finance-report-page .staff-finance-payroll table {
     min-width: 680px;
   }
-}
-
-/* SSNIT compliance: visible schedule and period control. */
-.ssnit-report-page .ssnit-report-schedule {
-  border: 3px solid #059669 !important;
-  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
-}
-
-.ssnit-report-page .ssnit-report-schedule select {
-  border: 2px solid #059669;
-}
-
-.ssnit-report-page .ssnit-report-schedule select:focus {
-  border-color: #059669;
-  box-shadow: 0 0 0 3px rgb(52 211 153 / 0.18);
-}
-
-.ssnit-report-page .ssnit-report-schedule thead {
-  background: #ecfdf5;
-}
-
-.ssnit-report-page .ssnit-report-schedule th {
-  border-bottom: 2px solid #059669;
-  color: #065f46;
-}
-
-.ssnit-report-page .ssnit-report-schedule tbody tr {
-  border-bottom: 1px solid #d1fae5;
-}
-
-main.min-h-screen.bg-slate-50.p-4.md\:p-8 > div.mx-auto.max-w-5xl.space-y-6 > section.divide-y > div {
-  margin: 0.75rem;
-  border: 3px solid #059669;
-  border-radius: 0.75rem;
-  background: #fff;
-}
-
-main.min-h-screen.bg-slate-50.p-4.md\:p-8 > div.mx-auto.max-w-6xl.space-y-6 > section.divide-y > p {
-  margin: 0.75rem;
-  border: 3px solid #16a34a;
-  border-radius: 0.75rem;
-  background: #fff;
-}
-
-main.mx-auto.max-w-7xl.space-y-6 > section.surface.p-5:has(h2) {
-  border: 3px solid #7c3aed !important;
-  border-radius: 0.75rem;
-  background: #fff;
-  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
-}
-
-main.mx-auto.max-w-7xl.space-y-6 > section:nth-of-type(3) {
-  border: 3px solid #7c3aed !important;
-  border-radius: 0.75rem;
-  background: #fff;
-  box-shadow: 0 6px 18px rgb(15 23 42 / 0.06);
-}
-
-main.mx-auto.max-w-7xl.space-y-6 > div.grid.gap-6 > .analytics-analysis-card:nth-child(2) {
-  border: 3px solid #7c3aed !important;
-  border-radius: 0.75rem;
 }
 
 /* Payment intents: finance reconciliation surface. */
@@ -2193,6 +2132,52 @@ main.mx-auto.max-w-7xl.space-y-6 section.surface:has(h2.font-black.text-dark) > 
   box-shadow: 0 4px 12px rgb(15 23 42 / 0.04);
 }
 
+@media (max-width: 640px) {
+  .institutional-analytics-page,
+  .institutional-analytics-page .institutional-analytics-cards,
+  .institutional-analytics-page .analytics-analysis-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .institutional-analytics-page {
+    overflow-x: hidden;
+  }
+
+  .institutional-analytics-page .institutional-analytics-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .institutional-analytics-page .analytics-analysis-card {
+    padding: 0.75rem !important;
+  }
+
+  .institutional-analytics-page .analytics-bar-summary {
+    display: block;
+    min-width: 0;
+  }
+
+  .institutional-analytics-page .analytics-bar-label {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .institutional-analytics-page .analytics-bar-values {
+    display: block;
+    margin-top: 0.25rem;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: left;
+    white-space: normal;
+  }
+}
+
 .grid > .analytics-analysis-card:nth-child(1) .analytics-empty-state {
   border-color: #93c5fd;
   background: #eff6ff;
@@ -2212,14 +2197,6 @@ main.mx-auto.max-w-7xl.space-y-6 section.surface:has(h2.font-black.text-dark) > 
   border-color: #fcd34d;
   background: #fffbeb;
 }
-
-
-@media (max-width: 640px) {
-  .ssnit-report-page .ssnit-report-schedule table {
-    min-width: 760px;
-  }
-}
-
 
 @media (max-width: 640px) {
   .student-rankings-page .student-rankings-panel {
@@ -2576,4 +2553,24 @@ main.mx-auto.max-w-6xl.space-y-6 section.surface > div.mt-6 > p.mt-1.text-xs.tex
   content: "Choose Staff ID, facial, QR, or biometric verification.";
   display: block;
   font-size: 0.875rem;
+}
+
+@media (max-width: 640px) {
+  [role="dialog"][aria-label$=" report"] > div > div.mb-3 {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  [role="dialog"][aria-label$=" report"] > div > div.mb-3 > div:last-child {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  [role="dialog"][aria-label$=" report"] > div > div.mb-3 > div:last-child > button {
+    min-width: 0;
+    flex: 1 1 0%;
+    justify-content: center;
+  }
 }

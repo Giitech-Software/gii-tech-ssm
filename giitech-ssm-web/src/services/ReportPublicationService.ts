@@ -21,13 +21,17 @@ export interface PublishedStudentReport {
   studentPhotoUrl?: string;
   schoolName?: string;
   schoolLogoUrl?: string;
+  schoolLogoStoragePath?: string;
   schoolCode?: string;
   schoolContactEmail?: string;
   schoolPhone?: string;
   schoolAddress?: string;
+  schoolMotto?: string;
   schoolHeadName?: string;
   schoolHeadTitle?: string;
   schoolSignatureUrl?: string;
+  schoolSignatureStoragePath?: string;
+  studentPhotoStoragePath?: string;
   classTeacherName?: string;
   streamName?: string;
   departmentName?: string;
@@ -36,10 +40,16 @@ export interface PublishedStudentReport {
   academicYear: string;
   term: string;
   subjects: PublishedSubject[];
+  gradingBands?: { grade: string; label: string; min: number; max: number; points: number }[];
+  classScoreWeight?: number;
+  examScoreWeight?: number;
   averageGrade: number;
   gpa?: number;
   positions?: { class: { position: number; total: number } | null; stream: { position: number; total: number } | null; department: { position: number; total: number } | null; overall: { position: number; total: number } | null };
   interests?: string;
+  strengths?: string;
+  weaknesses?: string;
+  interventions?: string;
   conductRemark?: string;
   attendanceRemark?: string;
   nextSteps?: string;
@@ -78,13 +88,17 @@ export async function publishStudentReport(
     studentPhotoUrl: reportCard.studentPhotoUrl,
     schoolName: reportCard.schoolName,
     schoolLogoUrl: reportCard.schoolLogoUrl,
+    schoolLogoStoragePath: reportCard.schoolLogoStoragePath,
     schoolCode: reportCard.schoolCode,
     schoolContactEmail: reportCard.schoolContactEmail,
     schoolPhone: reportCard.schoolPhone,
     schoolAddress: reportCard.schoolAddress,
+    schoolMotto: reportCard.schoolMotto,
     schoolHeadName: reportCard.schoolHeadName,
     schoolHeadTitle: reportCard.schoolHeadTitle,
     schoolSignatureUrl: reportCard.schoolSignatureUrl,
+    schoolSignatureStoragePath: reportCard.schoolSignatureStoragePath,
+    studentPhotoStoragePath: reportCard.studentPhotoStoragePath,
     classTeacherName: reportCard.classTeacherName,
     streamName: reportCard.streamName,
     departmentName: reportCard.departmentName,
@@ -93,10 +107,16 @@ export async function publishStudentReport(
     academicYear,
     term,
     subjects: reportCard.subjects,
+    gradingBands: reportCard.gradingBands,
+    classScoreWeight: reportCard.classScoreWeight,
+    examScoreWeight: reportCard.examScoreWeight,
     averageGrade: reportCard.average,
     gpa: reportCard.gpa,
     positions: reportCard.positions,
     interests: reportCard.interests,
+    strengths: reportCard.strengths,
+    weaknesses: reportCard.weaknesses,
+    interventions: reportCard.interventions,
     conductRemark: reportCard.conductRemark,
     attendanceRemark: reportCard.attendanceRemark,
     nextSteps: reportCard.nextSteps,

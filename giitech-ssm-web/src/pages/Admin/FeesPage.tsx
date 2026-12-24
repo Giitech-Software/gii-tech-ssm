@@ -64,23 +64,40 @@ const FeesPage: React.FC = () => {
     }
   }, [success, error]);
 
-  // 🔹 Filter classes by department
-  const filteredClasses = selectedDepartment
-    ? classes.filter((cls) => cls.departmentId === selectedDepartment)
-    : classes;
+  const idOf = (item: any) => String(item?.classId || item?.id || "");
+  const departmentIdOf = (item: any) => String(item?.departmentId || item?.department || item?.departmentName || "");
+  const streamIdOf = (item: any) => String(item?.streamId || item?.id || "");
+  const sameOption = (left: unknown, right: unknown) => String(left || "").trim() === String(right || "").trim();
+  const classesForDepartment = (departmentId: string) => classes.filter((cls) => !departmentId || sameOption(departmentIdOf(cls), departmentId));
+  const streamsForClass = (classId: string) => classId ? streams.filter((stream) => sameOption(stream.classId, classId)) : [];
+  const filteredClasses = classesForDepartment(selectedDepartment);
+  const filteredStreams = streamsForClass(selectedClass);
+  const selectedDepartmentRecord = departments.find((dept) => sameOption(dept.departmentId || dept.id, selectedDepartment));
+  const selectedClassRecord = classes.find((cls) => sameOption(idOf(cls), selectedClass));
+  const selectedStreamRecord = streams.find((stream) => sameOption(streamIdOf(stream), selectedStream));
 
   // 🔹 Add fee
   const handleAddFee = async () => {
     try {
-      if (!name || !amount || !selectedClass)
-        throw new Error("Please fill all required fields.");
+      if (!name || !amount || !selectedDepartment)
+        throw new Error("Enter a fee name, amount, and department.");
+      if (selectedStream !== "none" && !selectedClass)
+        throw new Error("Select a class before selecting a stream.");
 
       const streamValue = selectedStream === "none" ? undefined : selectedStream;
 
-      await addFee(name, parseFloat(amount), selectedClass, streamValue);
+      await addFee(name, parseFloat(amount), {
+        departmentId: selectedDepartment,
+        departmentName: selectedDepartmentRecord?.name || "",
+        classId: selectedClass || undefined,
+        className: selectedClassRecord?.name || "",
+        streamId: streamValue,
+        streamName: selectedStreamRecord?.name || "",
+      });
       setSuccess("✅ Fee added successfully!");
       setName("");
       setAmount("");
+      setSelectedDepartment("");
       setSelectedClass("");
       setSelectedStream("none");
 
@@ -109,6 +126,7 @@ const FeesPage: React.FC = () => {
     setEditData({
       name: fee.name,
       amount: fee.amount,
+      departmentId: fee.departmentId || "",
       classId: fee.classId,
       streamId: fee.streamId || "none",
     });
@@ -121,8 +139,12 @@ const FeesPage: React.FC = () => {
       await updateFee(editFeeId, {
         name: editData.name,
         amount: parseFloat(editData.amount),
-        classId: editData.classId,
+        departmentId: editData.departmentId || null,
+        departmentName: departments.find((dept) => sameOption(dept.departmentId || dept.id, editData.departmentId))?.name || "",
+        classId: editData.classId || null,
+        className: classes.find((cls) => sameOption(idOf(cls), editData.classId))?.name || "",
         streamId: editData.streamId === "none" ? null : editData.streamId,
+        streamName: streams.find((stream) => sameOption(streamIdOf(stream), editData.streamId))?.name || "",
       });
       setSuccess("✅ Fee updated successfully!");
       setEditFeeId(null);
@@ -164,13 +186,14 @@ const FeesPage: React.FC = () => {
             onChange={(e) => {
               setSelectedDepartment(e.target.value);
               setSelectedClass("");
+              setSelectedStream("none");
             }}
             className="min-w-0 w-full rounded border p-2"
           >
             <option value="">Select Department</option>
             {departments.map((dept) => (
               <option key={dept.id} value={dept.departmentId || dept.id}>
-                {dept.departmentId || dept.id} — {dept.name}
+                {dept.name}
               </option>
             ))}
           </select>
@@ -178,11 +201,12 @@ const FeesPage: React.FC = () => {
           <select
             value={selectedClass}
             onChange={(e) => setSelectedClass(e.target.value)}
+            disabled={!selectedDepartment}
             className="min-w-0 w-full rounded border p-2"
           >
             <option value="">Select Class</option>
             {filteredClasses.map((cls) => (
-              <option key={cls.classId} value={cls.classId}>
+              <option key={idOf(cls)} value={idOf(cls)}>
                 {cls.name}
               </option>
             ))}
@@ -191,11 +215,12 @@ const FeesPage: React.FC = () => {
           <select
             value={selectedStream}
             onChange={(e) => setSelectedStream(e.target.value)}
+            disabled={!selectedClass}
             className="min-w-0 w-full rounded border p-2 sm:col-span-2 xl:col-span-1"
           >
             <option value="none">– (No Stream)</option>
-            {streams.map((str) => (
-              <option key={str.streamId} value={str.streamId}>
+            {filteredStreams.map((str) => (
+              <option key={streamIdOf(str)} value={streamIdOf(str)}>
                 {str.name}
               </option>
             ))}
@@ -220,6 +245,7 @@ const FeesPage: React.FC = () => {
               <th className="p-2 border">Fee ID</th>
               <th className="p-2 border">Name</th>
               <th className="p-2 border">Amount</th>
+              <th className="p-2 border">Department</th>
               <th className="p-2 border">Class</th>
               <th className="p-2 border">Stream</th>
               <th className="p-2 border">Actions</th>
@@ -228,7 +254,7 @@ const FeesPage: React.FC = () => {
           <tbody>
             {fees.length === 0 ? (
               <tr>
-                <td colSpan={6} className="p-3 text-center text-slate-500">
+                <td colSpan={7} className="p-3 text-center text-slate-500">
                   No fees found.
                 </td>
               </tr>
@@ -259,17 +285,31 @@ const FeesPage: React.FC = () => {
                       </td>
                       <td className="p-2 border">
                         <select
-                          value={editData.classId}
+                          value={editData.departmentId || ""}
+                          onChange={(e) => setEditData({ ...editData, departmentId: e.target.value, classId: "", streamId: "none" })}
+                          className="border p-1 rounded w-full"
+                        >
+                          <option value="">Select Department</option>
+                          {departments.map((dept) => (
+                            <option key={dept.id} value={dept.departmentId || dept.id}>{dept.name}</option>
+                          ))}
+                        </select>
+                      </td>
+                      <td className="p-2 border">
+                        <select
+                          value={editData.classId || ""}
                           onChange={(e) =>
                             setEditData({
                               ...editData,
                               classId: e.target.value,
+                              streamId: "none",
                             })
                           }
                           className="border p-1 rounded w-full"
                         >
-                          {classes.map((cls) => (
-                            <option key={cls.classId} value={cls.classId}>
+                          <option value="">All classes</option>
+                          {classesForDepartment(editData.departmentId || "").map((cls) => (
+                            <option key={idOf(cls)} value={idOf(cls)}>
                               {cls.name}
                             </option>
                           ))}
@@ -287,8 +327,8 @@ const FeesPage: React.FC = () => {
                           className="border p-1 rounded w-full"
                         >
                           <option value="none">– (No Stream)</option>
-                          {streams.map((str) => (
-                            <option key={str.streamId} value={str.streamId}>
+                          {streamsForClass(editData.classId || "").map((str) => (
+                            <option key={streamIdOf(str)} value={streamIdOf(str)}>
                               {str.name}
                             </option>
                           ))}
@@ -315,12 +355,14 @@ const FeesPage: React.FC = () => {
                       <td className="p-2 border">{fee.name}</td>
                       <td className="p-2 border">{fee.amount}</td>
                       <td className="p-2 border">
-                        {classes.find((cls) => cls.classId === fee.classId)?.name ||
-                          "-"}
+                        {departments.find((dept) => sameOption(dept.departmentId || dept.id, fee.departmentId))?.name || fee.departmentName || "-"}
                       </td>
                       <td className="p-2 border">
-                        {streams.find((s) => s.streamId === fee.streamId)?.name ||
-                          "–"}
+                        {classes.find((cls) => cls.classId === fee.classId)?.name ||
+                          classes.find((cls) => idOf(cls) === fee.classId)?.name || fee.className || "All classes"}
+                      </td>
+                      <td className="p-2 border">
+                        {streams.find((s) => streamIdOf(s) === fee.streamId)?.name || fee.streamName || "–"}
                       </td>
                       <td className="p-2 border text-center">
                         <button

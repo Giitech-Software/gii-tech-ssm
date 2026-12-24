@@ -36,6 +36,25 @@ export function isInstructionalDate(date: string, term?: AcademicTerm) {
   return !!term && dateInRange(date, term.startDate, term.endDate) && !(term.holidays || []).includes(date);
 }
 
+export function isTermOpenDate(date: string, term: AcademicTerm) {
+  const weekday = new Date(`${date}T12:00:00`).getDay();
+  return weekday >= 1 && weekday <= 5 && isInstructionalDate(date, term);
+}
+
+export function countTermOpenDays(term: AcademicTerm) {
+  if (!term.startDate || !term.endDate || term.startDate > term.endDate) return 0;
+
+  let openDays = 0;
+  const current = new Date(`${term.startDate}T12:00:00`);
+  const end = new Date(`${term.endDate}T12:00:00`);
+  while (current <= end) {
+    const date = localDateString(current);
+    if (isTermOpenDate(date, term)) openDays += 1;
+    current.setDate(current.getDate() + 1);
+  }
+  return openDays;
+}
+
 export function resolveAttendanceTerm(date: string, calendar: AttendanceCalendar) {
   const term = calendar.terms.find(item => isInstructionalDate(date, item));
   if (!term) return undefined;

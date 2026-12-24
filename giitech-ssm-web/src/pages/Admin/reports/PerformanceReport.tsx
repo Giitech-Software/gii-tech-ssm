@@ -7,6 +7,34 @@ import { fetchPerformanceData } from "../../../services/PerformanceService";
 import { exportToCSV, exportToPDF } from "./utils/reportExports";
 import type { ReportColumn } from "./utils/reportExports";
 
+type LookupRecord = Record<string, unknown>;
+
+const asRecord = (value: unknown): LookupRecord => (
+  value && typeof value === "object" ? value as LookupRecord : {}
+);
+
+const firstText = (...values: unknown[]) => values.find(
+  (value): value is string => typeof value === "string" && value.trim().length > 0,
+)?.trim();
+
+const classLabel = (value: unknown) => {
+  const record = asRecord(value);
+  return firstText(record.name, record.className, record.class, record.label) || "Unnamed class";
+};
+
+const studentLabel = (value: unknown) => {
+  const record = asRecord(value);
+  const combinedName = [record.firstName, record.lastName]
+    .filter((part): part is string => typeof part === "string" && part.trim().length > 0)
+    .join(" ");
+  return firstText(record.name, record.displayName, record.studentName, record.fullName, combinedName) || "Unnamed learner";
+};
+
+const examLabel = (value: unknown) => {
+  const record = asRecord(value);
+  return firstText(record.name, record.title, record.examName, record.label) || "Unnamed examination";
+};
+
 const PerformanceReport: React.FC = () => {
   const [classes, setClasses] = useState<any[]>([]);
   const [students, setStudents] = useState<any[]>([]);
@@ -31,7 +59,14 @@ const PerformanceReport: React.FC = () => {
         const classMap = new Map<string, any>();
         [...(classData as any[]), ...(studentData as any[]).map((student) => ({ classId: student.classId, name: student.className || student.class }))].forEach((item: any) => {
           const id = String(item.classId || item.id || "");
-          if (id) classMap.set(id, { ...item, classId: id, name: item.name || item.className || item.class || id });
+          if (id) {
+            const existingClass = classMap.get(id);
+            classMap.set(id, {
+              ...item,
+              classId: id,
+              name: firstText(classLabel(item) === "Unnamed class" ? "" : classLabel(item), existingClass?.name) || "Unnamed class",
+            });
+          }
         });
         setClasses([...classMap.values()]);
         setStudents(studentData);
@@ -100,7 +135,7 @@ const PerformanceReport: React.FC = () => {
           <option value="">Select Class</option>
           {classes.map((cls) => (
             <option key={cls.classId || cls.id} value={cls.classId || cls.id}>
-              {cls.name || cls.className || cls.class || cls.classId || cls.id}
+              {classLabel(cls)}
             </option>
           ))}
         </select>
@@ -115,7 +150,7 @@ const PerformanceReport: React.FC = () => {
           <option value="">All Students</option>
           {filteredStudents.map((s) => (
               <option key={s.studentId || s.id} value={s.studentId || s.id}>
-              {s.name || s.displayName || s.studentName || s.studentId || s.id}
+              {studentLabel(s)}
             </option>
           ))}
         </select>
@@ -129,7 +164,7 @@ const PerformanceReport: React.FC = () => {
           <option value="">Select Exam</option>
           {exams.map((ex) => (
             <option key={ex.id} value={ex.id}>
-              {ex.name}
+              {examLabel(ex)}
             </option>
           ))}
         </select>
@@ -149,7 +184,7 @@ const PerformanceReport: React.FC = () => {
         <div className="surface border border-dashed border-slate-300 p-8 text-center"><p className="font-bold text-slate-700">No performance data found</p><p className="mt-1 text-sm text-slate-500">Select a class and exam with recorded marks, then generate the report.</p></div>
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-bold text-slate-700">Performance results</p><p className="text-sm text-slate-500">{performance.length} record{performance.length === 1 ? "" : "s"} · {selectedClassOption?.name || selectedClass}</p></div><div className="flex flex-wrap gap-2"><button onClick={() => exportToCSV(performance, "Performance_Report", reportColumns)} className="rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">Export CSV</button><button onClick={() => exportToPDF(performance, "Performance_Report", reportColumns, `Class: ${selectedClassOption?.name || selectedClass} · Examination performance`)} className="rounded-lg bg-red-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-red-700">Export PDF</button></div></div>
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-bold text-slate-700">Performance results</p><p className="text-sm text-slate-500">{performance.length} record{performance.length === 1 ? "" : "s"} · {selectedClassOption ? classLabel(selectedClassOption) : "Selected class"}</p></div><div className="flex flex-wrap gap-2"><button onClick={() => exportToCSV(performance, "Performance_Report", reportColumns)} className="rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">Export CSV</button><button onClick={() => exportToPDF(performance, "Performance_Report", reportColumns, `Class: ${selectedClassOption ? classLabel(selectedClassOption) : "Selected class"} · Examination performance`)} className="rounded-lg bg-red-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-red-700">Export PDF</button></div></div>
           <div className="table-container"><table className="min-w-full text-sm">
             <thead className="bg-slate-100 text-slate-700">
               <tr className="text-xs uppercase tracking-wide">

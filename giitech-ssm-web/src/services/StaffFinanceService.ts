@@ -1,10 +1,17 @@
-import { addDoc, collection, doc, getDocs, limit, orderBy, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
+import { addDoc, collection, doc, getDocs, limit, orderBy, query, runTransaction, serverTimestamp, updateDoc, where } from "firebase/firestore";
 import { db } from "../firebaseConfig";
+import { TENANT_ID } from "../config/tenant";
 
-export type StaffPayroll = { id: string; staffId: string; staffName: string; period: string; grossSalary: number; allowance?: number; deductions: number; taxIdentificationNumber?: string; ssnitNumber?: string; welfareDeduction?: number; taxDeduction?: number; ssnitEmployeeRate?: number; ssnitEmployerRate?: number; ssnitEmployeeDeduction?: number; ssnitEmployerContribution?: number; ssnitTotal?: number; deductionsTotal?: number; netSalary: number; status: "draft" | "approved" | "paid"; paidAt?: unknown };
-export type StaffLoan = { id: string; staffId: string; staffName: string; principal: number; balance: number; installment: number; purpose: string; status: "pending" | "active" | "settled" | "declined" };
-export type StaffWelfare = { id: string; staffId: string; staffName: string; type: "contribution" | "claim"; amount: number; period: string; status: "pending" | "approved" | "paid" | "rejected"; notes?: string };
+export type StaffPayroll = { id: string; tenantId?: string; staffId: string; staffName: string; period: string; grossSalary: number; allowance?: number; deductions: number; taxIdentificationNumber?: string; ssnitNumber?: string; welfareDeduction?: number; taxDeduction?: number; ssnitEmployeeRate?: number; ssnitEmployerRate?: number; ssnitEmployeeDeduction?: number; ssnitEmployerContribution?: number; ssnitTotal?: number; deductionsTotal?: number; netSalary: number; status: "draft" | "approved" | "paid"; published?: boolean; publishedAt?: unknown; publishedBy?: string; approvedBy?: string; approvedAt?: unknown; paidAt?: unknown };
+export type StaffLoan = { id: string; tenantId?: string; staffId: string; staffName: string; principal: number; balance: number; installment: number; purpose: string; status: "pending" | "active" | "settled" | "declined" };
+export type StaffWelfare = { id: string; tenantId?: string; staffId: string; staffName: string; type: "contribution" | "claim"; amount: number; period: string; status: "pending" | "approved" | "paid" | "rejected"; notes?: string };
 export type StaffFinanceData = { payroll: StaffPayroll[]; loans: StaffLoan[]; welfare: StaffWelfare[] };
+
+export const isStaffFinanceRecordForTenant = (item: { tenantId?: string }) =>
+  !item.tenantId || item.tenantId === TENANT_ID;
+
+export const isStaffPayrollVisibleToStaff = (item: Pick<StaffPayroll, "status" | "published">) =>
+  ["approved", "paid"].includes(item.status) && item.published !== false;
 
 export async function fetchStaffFinance(): Promise<StaffFinanceData> {
   const [payroll, loans, welfare] = await Promise.all([
@@ -13,9 +20,9 @@ export async function fetchStaffFinance(): Promise<StaffFinanceData> {
     getDocs(query(collection(db, "staffWelfare"), orderBy("createdAt", "desc"))),
   ]);
   return {
-    payroll: payroll.docs.map((item) => ({ id: item.id, ...item.data() })) as StaffPayroll[],
-    loans: loans.docs.map((item) => ({ id: item.id, ...item.data() })) as StaffLoan[],
-    welfare: welfare.docs.map((item) => ({ id: item.id, ...item.data() })) as StaffWelfare[],
+    payroll: (payroll.docs.map((item) => ({ id: item.id, ...item.data() })) as StaffPayroll[]).filter(isStaffFinanceRecordForTenant),
+    loans: (loans.docs.map((item) => ({ id: item.id, ...item.data() })) as StaffLoan[]).filter(isStaffFinanceRecordForTenant),
+    welfare: (welfare.docs.map((item) => ({ id: item.id, ...item.data() })) as StaffWelfare[]).filter(isStaffFinanceRecordForTenant),
   };
 }
 
@@ -40,24 +47,63 @@ export async function createStaffPayroll(input: Omit<StaffPayroll, "id" | "netSa
   const welfareDeduction = Math.max(0, Number(input.welfareDeduction || 0));
   const deductionsTotal = input.deductions + taxDeduction + employeeDeduction + welfareDeduction;
   const allowance = Number(input.allowance || 0);
-  await addDoc(collection(db, "staffPayroll"), { ...input, allowance, period, taxDeduction, welfareDeduction, ssnitEmployeeRate: employeeRate, ssnitEmployerRate: employerRate, ssnitEmployeeDeduction: employeeDeduction, ssnitEmployerContribution: employerContribution, ssnitTotal: employeeDeduction + employerContribution, deductionsTotal, netSalary: input.grossSalary + allowance - deductionsTotal, status: "draft", createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  await addDoc(collection(db, "staffPayroll"), { ...input, tenantId: TENANT_ID, allowance, period, taxDeduction, welfareDeduction, ssnitEmployeeRate: employeeRate, ssnitEmployerRate: employerRate, ssnitEmployeeDeduction: employeeDeduction, ssnitEmployerContribution: employerContribution, ssnitTotal: employeeDeduction + employerContribution, deductionsTotal, netSalary: input.grossSalary + allowance - deductionsTotal, status: "draft", published: false, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
 }
 
 export async function createStaffLoan(input: Omit<StaffLoan, "id" | "balance" | "status">) {
-  await addDoc(collection(db, "staffLoans"), { ...input, balance: input.principal, status: "pending", createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  await addDoc(collection(db, "staffLoans"), { ...input, tenantId: TENANT_ID, balance: input.principal, status: "pending", createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
 }
 
 export async function createStaffWelfare(input: Omit<StaffWelfare, "id" | "status">) {
-  await addDoc(collection(db, "staffWelfare"), { ...input, status: "pending", createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  await addDoc(collection(db, "staffWelfare"), { ...input, tenantId: TENANT_ID, status: "pending", createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
 }
 
 export async function updateStaffFinanceStatus(collectionName: "staffPayroll" | "staffLoans" | "staffWelfare", id: string, status: string, actorId: string) {
-  await updateDoc(doc(db, collectionName, id), { status, approvedBy: actorId, approvedAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  const update = { status, tenantId: TENANT_ID, approvedBy: actorId, approvedAt: serverTimestamp(), updatedAt: serverTimestamp() };
+  await updateDoc(doc(db, collectionName, id), update);
+}
+
+export async function publishStaffPayroll(id: string, published: boolean, actorId: string) {
+  await updateDoc(doc(db, "staffPayroll", id), {
+    tenantId: TENANT_ID,
+    published,
+    publishedAt: published ? serverTimestamp() : null,
+    publishedBy: published ? actorId : null,
+    updatedAt: serverTimestamp(),
+  });
 }
 
 export async function recordStaffLoanRepayment(loan: StaffLoan, amount: number, actorId: string) {
-  if (amount <= 0 || amount > loan.balance) throw new Error("Repayment must be greater than zero and not exceed the balance.");
-  const remaining = Math.max(0, loan.balance - amount);
-  await addDoc(collection(db, "staffLoanRepayments"), { loanId: loan.id, staffId: loan.staffId, staffName: loan.staffName, amount, recordedBy: actorId, createdAt: serverTimestamp() });
-  await updateDoc(doc(db, "staffLoans", loan.id), { balance: remaining, status: remaining === 0 ? "settled" : "active", updatedAt: serverTimestamp() });
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new Error("Repayment must be greater than zero.");
+  }
+
+  const loanRef = doc(db, "staffLoans", loan.id);
+  const repaymentRef = doc(collection(db, "staffLoanRepayments"));
+  await runTransaction(db, async (transaction) => {
+    const snapshot = await transaction.get(loanRef);
+    if (!snapshot.exists()) throw new Error("This staff loan no longer exists.");
+    const current = snapshot.data() as StaffLoan;
+    if (current.tenantId && current.tenantId !== TENANT_ID) throw new Error("This loan belongs to another school.");
+    if (current.status !== "active") throw new Error("Only active loans can receive repayments.");
+
+    const currentBalance = Number(current.balance || 0);
+    if (amount > currentBalance) throw new Error("Repayment cannot exceed the current outstanding balance.");
+    const remaining = Math.max(0, currentBalance - amount);
+    transaction.set(repaymentRef, {
+      tenantId: TENANT_ID,
+      loanId: loan.id,
+      staffId: current.staffId || loan.staffId,
+      staffName: current.staffName || loan.staffName,
+      amount,
+      recordedBy: actorId,
+      createdAt: serverTimestamp(),
+    });
+    transaction.update(loanRef, {
+      tenantId: TENANT_ID,
+      balance: remaining,
+      status: remaining === 0 ? "settled" : "active",
+      updatedAt: serverTimestamp(),
+    });
+  });
 }

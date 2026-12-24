@@ -1,6 +1,8 @@
 import { collection, doc, getDocs, query, where, serverTimestamp, writeBatch } from "firebase/firestore";
 import { db } from "../firebaseConfig";
 import { TENANT_ID } from "../config/tenant";
+import { countTermOpenDays } from "./AttendancePeriodService";
+import type { AcademicTerm } from "./AcademicYearService";
 
 // 🔹 Firestore structure example:
 // attendance → { studentId, studentName, classId, date, present: true/false }
@@ -8,15 +10,24 @@ import { TENANT_ID } from "../config/tenant";
 /**
  * Fetch summarized attendance for a given class
  */
-export const fetchAttendanceSummary = async (classId: string) => {
+export const fetchAttendanceSummary = async (classId: string, term?: AcademicTerm) => {
   try {
     const q = query(collection(db, "attendance"), where("tenantId", "==", TENANT_ID));
     const snapshot = await getDocs(q);
     const records: any[] = [];
 
     snapshot.forEach((doc) => {
-      if (doc.data().classId !== classId) return;
-      records.push({ id: doc.id, ...doc.data() });
+      const data = doc.data();
+      if (data.classId !== classId) return;
+      if (term) {
+        const date = String(data.date || "");
+        const recordTerm = String(data.termId || data.term || "");
+        const matchesTerm = (date >= term.startDate && date <= term.endDate)
+          || recordTerm === term.id
+          || recordTerm.toLowerCase() === term.name.toLowerCase();
+        if (!matchesTerm) return;
+      }
+      records.push({ id: doc.id, ...data });
     });
 
     // 🔹 Group by student
@@ -29,13 +40,27 @@ export const fetchAttendanceSummary = async (classId: string) => {
           studentName: r.studentName || "Unknown",
           present: 0,
           total: 0,
+          countedDates: new Set<string>(),
         };
       }
+      const attendanceDate = String(r.date || r.id || "");
+      if (summary[sid].countedDates.has(attendanceDate)) continue;
+      summary[sid].countedDates.add(attendanceDate);
       summary[sid].total += 1;
       if (normaliseStatus(r) === "Present" || normaliseStatus(r) === "Late") summary[sid].present += 1;
     }
 
-    return Object.values(summary);
+    const termOpenDays = term ? countTermOpenDays(term) : 0;
+    return Object.values(summary).map((row: any) => {
+      const summaryRow = { ...row };
+      delete summaryRow.countedDates;
+      return {
+        ...summaryRow,
+        total: term ? termOpenDays : row.total,
+        absent: Math.max(0, (term ? termOpenDays : row.total) - Number(row.present || 0)),
+        termOpenDays: term ? termOpenDays : undefined,
+      };
+    });
   } catch (error) {
     console.error("❌ Error fetching attendance summary:", error);
     return [];

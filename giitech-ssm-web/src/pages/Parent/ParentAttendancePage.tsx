@@ -6,7 +6,7 @@ import {
   fetchAttendanceByStudentIds,
   fetchStudentProfilesByIds,
 } from "../../services/AcademicRecordService";
-import { exportToCSV, exportToPDF } from "../Admin/reports/utils/reportExports";
+import { exportToCSV, exportToPDF, type ReportColumn } from "../Admin/reports/utils/reportExports";
 import {
   BarChart,
   Bar,
@@ -90,6 +90,17 @@ export default function ParentAttendancePage() {
     };
   });
 
+  const studentForRecord = (record: AttendanceRecord) =>
+    students.find((student) => String(student.id) === String(record.studentId));
+  const attendanceColumns: ReportColumn[] = [
+    { key: "studentName", label: "Student", value: (row) => studentForRecord(row)?.displayName || row.studentId || "-" },
+    { key: "studentId", label: "Student ID", value: (row) => row.studentId || "-" },
+    { key: "className", label: "Class", value: (row) => studentForRecord(row)?.className || "-" },
+    { key: "stream", label: "Stream", value: (row) => studentForRecord(row)?.stream || "-" },
+    { key: "date", label: "Date", value: (row) => row.date ? formatUiDate(`${row.date}T00:00:00`) : "-" },
+    { key: "status", label: "Attendance status", value: (row) => row.status || "-" },
+  ];
+
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       {/* Header */}
@@ -104,13 +115,13 @@ export default function ParentAttendancePage() {
 
         <div className="flex gap-3">
           <button
-            onClick={() => exportToCSV(attendance, "AttendanceRecords")}
+            onClick={() => exportToCSV(attendance, "Parent_Attendance_Register", attendanceColumns)}
             className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
           >
             <FileDown size={18} /> CSV
           </button>
           <button
-            onClick={() => exportToPDF(attendance, "AttendanceRecords")}
+            onClick={() => exportToPDF(attendance, "Parent_Attendance_Register", attendanceColumns, "Attendance register for linked learners")}
             className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-dark"
           >
             <FileText size={18} /> PDF

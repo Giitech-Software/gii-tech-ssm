@@ -14,7 +14,9 @@ export interface StudentCharge {
   academicYear: string;
   term: string;
   dueDate?: string;
+  departmentId?: string;
   classId?: string;
+  streamId?: string;
   sourceFeeId?: string;
   createdBy?: string;
   createdAt?: Timestamp | string;
@@ -49,6 +51,30 @@ export type NewFeePayment = Omit<FeePayment, "id" | "receiptNumber" | "createdAt
 export interface BulkChargeResult {
   created: number;
   skipped: number;
+}
+
+const normalized = (value: unknown) => String(value ?? "").trim().toLowerCase();
+
+const matchesScope = (studentValues: unknown[], feeValues: unknown[]) => {
+  const studentOptions = studentValues.filter(Boolean).map(normalized);
+  const feeOptions = feeValues.filter(Boolean).map(normalized);
+  return !feeOptions.length || feeOptions.some((value) => studentOptions.includes(value));
+};
+
+export function feeAppliesToStudent(fee: FeeStructure, student: StudentDirectoryRecord) {
+  const departmentMatches = matchesScope(
+    [student.departmentId, student.department],
+    [fee.departmentId, fee.departmentName],
+  );
+  const classMatches = matchesScope(
+    [student.classId, student.class, student.className],
+    [fee.classId, fee.className],
+  );
+  const streamMatches = matchesScope(
+    [student.streamId, student.stream, (student as StudentDirectoryRecord & { streamName?: string }).streamName],
+    [fee.streamId, fee.streamName],
+  );
+  return departmentMatches && classMatches && streamMatches;
 }
 
 const toMillis = (value?: Timestamp | string) =>
@@ -112,9 +138,7 @@ export async function assignFeeStructureToStudents(
   const charges = await fetchStudentCharges();
   const matchingStudents = students.filter((student) => {
     const active = (student.status || "active") !== "archived";
-    const sameClass = student.classId === fee.classId;
-    const studentStream = student.streamId || student.stream;
-    return active && sameClass && (!fee.streamId || studentStream === fee.streamId);
+    return active && feeAppliesToStudent(fee, student);
   });
   const duplicates = new Set(
     charges
@@ -134,7 +158,9 @@ export async function assignFeeStructureToStudents(
     batch.set(doc(collection(db, "studentCharges")), {
       studentId: student.studentId,
       studentName: student.displayName,
+      departmentId: student.departmentId || "",
       classId: student.classId,
+      streamId: student.streamId || student.stream || "",
       sourceFeeId: fee.feeId,
       description: fee.name,
       amount: Number(fee.amount),

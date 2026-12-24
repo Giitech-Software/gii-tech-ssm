@@ -3,10 +3,11 @@ import { Download, Mail, MessageCircle, Printer } from "lucide-react";
 import { fetchStudents } from "../../../services/StudentService";
 import { fetchReportCardData } from "../../../services/ReportCardService";
 import { fetchAcademicOptions, matchesAcademicOption } from "../../../services/DirectoryService";
+import ReportCardTemplate from "../../../components/reports/ReportCardTemplate";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import html2canvas from "html2canvas";
 import { formatUiDate } from "../../../utils/dateFormatting";
+import { exportReportCardsWithIndividualLayout as exportSharedReportCardsWithIndividualLayout, printReportCardsWithIndividualLayout as printSharedReportCardsWithIndividualLayout } from "../../../components/reports/reportCardDocument";
 
 const currentAcademicYear = () => {
   const year = new Date().getFullYear();
@@ -30,7 +31,7 @@ const escapePrintHtml = (value: unknown, fallback = "") => {
 const reportCardPrintStyles = `
   @page { size: A4 portrait; margin: 5mm 4mm; }
   * { box-sizing: border-box; }
-  body { font-family: Arial, sans-serif; width: 100%; margin: 0; color: #102a72; font-size: 10.5px; border-top: 4px solid #0b3b9e; }
+  body { font-family: Arial, sans-serif; width: 100%; margin: 0; color: #102a72; font-size: 10.5px; }
   h1 { margin: 1px 0; color: #0b3b9e; font-size: 21px; }
   .report-card { page-break-after: always; }
   .brand { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 2px solid #f5b400; border-top: 6px solid #0b3b9e; border-bottom: 4px solid #f5b400; border-radius: 10px; background: linear-gradient(135deg,#e0f2fe 0%,#ffffff 52%,#fff7d6 100%); padding: 7px 10px; margin-bottom: 7px; }
@@ -117,108 +118,15 @@ const buildReportCardPrintSection = (data: any) => {
   </section>`;
 };
 
-const imageUrlToDataUrl = async (url: unknown) => {
-  const source = String(url || "");
-  if (!source || source.startsWith("data:")) return source;
-  try {
-    const response = await fetch(source, { mode: "cors" });
-    if (!response.ok) return source;
-    const blob = await response.blob();
-    return await new Promise<string>((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || source));
-      reader.onerror = () => resolve(source);
-      reader.readAsDataURL(blob);
-    });
-  } catch {
-    return source;
-  }
-};
-
-const prepareReportForExport = async (report: any) => {
-  const [schoolLogoUrl, studentPhotoUrl, schoolSignatureUrl] = await Promise.all([
-    imageUrlToDataUrl(report.schoolLogoUrl),
-    imageUrlToDataUrl(report.studentPhotoUrl),
-    imageUrlToDataUrl(report.schoolSignatureUrl),
-  ]);
-  return { ...report, schoolLogoUrl, studentPhotoUrl, schoolSignatureUrl };
-};
-
-const buildReportCardDocument = (reports: any[], title: string, additionalStyles = "") =>
-  `<html><head><title>${escapePrintHtml(title)}</title><style>${reportCardPrintStyles}${additionalStyles}</style></head><body>${reports.map(buildReportCardPrintSection).join("")}</body></html>`;
+void reportCardPrintStyles;
+void buildReportCardPrintSection;
 
 const printReportCardsWithIndividualLayout = (reports: any[]) => {
-  const printWindow = window.open("", "_blank");
-  if (!printWindow) {
-    alert("Popup blocked. Please allow popups for this site.");
-    return false;
-  }
-  const title = reports.length === 1 ? `${reports[0]?.studentName || "Student"} - Report Card` : "Student Report Cards";
-  printWindow.document.write(buildReportCardDocument(reports, title));
-  printWindow.document.close();
-  printWindow.focus();
-  setTimeout(() => printWindow.print(), 300);
-  return true;
+  return printSharedReportCardsWithIndividualLayout(reports);
 };
 
-const exportReportCardsWithIndividualLayout = async (reports: any[], filename: string) => {
-  const iframe = document.createElement("iframe");
-  iframe.setAttribute("aria-hidden", "true");
-  iframe.style.position = "fixed";
-  iframe.style.left = "-10000px";
-  iframe.style.top = "0";
-  iframe.style.width = "794px";
-  iframe.style.height = "1123px";
-  iframe.style.border = "0";
-  iframe.style.pointerEvents = "none";
-  document.body.appendChild(iframe);
-
-  try {
-    const exportReports = await Promise.all(reports.map(prepareReportForExport));
-    const title = exportReports.length === 1 ? `${exportReports[0]?.studentName || "Student"} - Report Card` : "Student Report Cards";
-    const exportStyles = `html, body { width: 794px; min-height: 1123px; margin: 0; padding: 0; background: #fff; } body { padding: 19px 15px; border-top: 4px solid #0b3b9e; } .report-card { width: 764px; min-height: 1085px; border-top: 0; }`;
-    const html = buildReportCardDocument(exportReports, title, exportStyles);
-    const frameDocument = iframe.contentDocument;
-    if (!frameDocument) throw new Error("Unable to create the report export document.");
-    frameDocument.open();
-    frameDocument.write(html);
-    frameDocument.close();
-
-    await new Promise<void>((resolve) => {
-      const images = Array.from(frameDocument.images);
-      if (!images.length) return resolve();
-      let remaining = images.length;
-      const done = () => { remaining -= 1; if (remaining <= 0) resolve(); };
-      images.forEach((image) => {
-        if (image.complete) done();
-        else {
-          image.addEventListener("load", done, { once: true });
-          image.addEventListener("error", done, { once: true });
-        }
-      });
-    });
-    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-
-    const sections = Array.from(frameDocument.querySelectorAll<HTMLElement>(".report-card"));
-    if (!sections.length) throw new Error("No report cards were available for export.");
-    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const pageHeight = doc.internal.pageSize.getHeight();
-
-    for (const [index, section] of sections.entries()) {
-      if (index) doc.addPage();
-      const canvas = await html2canvas(section, { backgroundColor: "#ffffff", scale: 2, useCORS: true, logging: false, width: section.scrollWidth, height: section.scrollHeight, windowWidth: section.scrollWidth });
-      const imageData = canvas.toDataURL("image/jpeg", 0.96);
-      const scale = Math.min(pageWidth / canvas.width, pageHeight / canvas.height);
-      const imageWidth = canvas.width * scale;
-      const imageHeight = canvas.height * scale;
-      doc.addImage(imageData, "JPEG", (pageWidth - imageWidth) / 2, (pageHeight - imageHeight) / 2, imageWidth, imageHeight, undefined, "FAST");
-    }
-    doc.save(filename);
-  } finally {
-    iframe.remove();
-  }
-};
+const exportReportCardsWithIndividualLayout = (reports: any[], filename: string) =>
+  exportSharedReportCardsWithIndividualLayout(reports, filename);
 
 /* const renderProfessionalReportPage = (doc: jsPDF, data: any) => {
   doc.setFillColor(255, 247, 214); doc.rect(0, 0, 210, 31, "F");
@@ -253,6 +161,7 @@ const StudentReportCard: React.FC = () => {
   const [contactEmail, setContactEmail] = useState("");
   const [contactPhone, setContactPhone] = useState("");
   const [studentLoadError, setStudentLoadError] = useState("");
+  const legacyPreviewEnabled = false;
   const [reportScope, setReportScope] = useState<"individual" | "class" | "stream" | "department">("individual");
   const [scopeId, setScopeId] = useState("");
   const [academicOptions, setAcademicOptions] = useState<{ classes: any[]; departments: any[]; streams: any[] }>({ classes: [], departments: [], streams: [] });
@@ -286,7 +195,6 @@ const StudentReportCard: React.FC = () => {
     .filter((student) => matchesAcademicOption(student.streamId || student.stream || student.streamName, filterStream, academicOptions.streams));
 
   const generateBatchPDF = async () => {
-    return handleBatchPrint();
     if (reportScope === "individual") return generatePDF();
     if (!scopeId || !scopedStudents.length) return alert("Select a department, class, or stream with learners first.");
     setLoading(true);
@@ -339,7 +247,7 @@ const StudentReportCard: React.FC = () => {
 
       await exportReportCardsWithIndividualLayout([data], `${data.studentName || "student"}_ReportCard.pdf`);
       return;
-
+      /*
       const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       doc.setFillColor(255, 247, 214); doc.rect(0, 0, 210, 31, "F");
       doc.setFillColor(11, 59, 158); doc.rect(0, 0, 210, 5, "F");
@@ -400,6 +308,7 @@ const StudentReportCard: React.FC = () => {
       if (data.schoolMotto) { doc.setFontSize(8); doc.setFont("helvetica", "italic"); doc.text(data.schoolMotto, doc.internal.pageSize.getWidth() / 2, doc.internal.pageSize.getHeight() - 10, { align: "center" }); doc.setFont("helvetica", "normal"); }
 
       doc.save(`${data.studentName || "student"}_ReportCard.pdf`);
+      */
     } catch (error) {
       console.error("Error generating PDF:", error);
       alert("Failed to generate report card PDF.");
@@ -644,8 +553,8 @@ const StudentReportCard: React.FC = () => {
         </div>
       </section>
 
-      {/* Inline Preview */}
-      {reportData && (
+      {reportData && <ReportCardTemplate report={reportData} />}
+      {legacyPreviewEnabled && reportData && (
         <section className="report-card-preview surface overflow-hidden border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-blue-500 pb-4"><div className="flex min-w-0 items-center gap-3">{reportData.schoolLogoUrl ? <img src={reportData.schoolLogoUrl} alt={`${reportData.schoolName} logo`} className="h-14 w-14 rounded-xl border border-slate-200 bg-white object-contain p-1" /> : <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-400">LOGO</div>}<div><p className="text-xs font-bold uppercase tracking-widest text-primary">{reportData.schoolName}</p><h2 className="mt-1 text-lg font-bold text-dark">Student Report Card</h2><p className="text-xs font-semibold text-slate-500">{educationLabel(reportData.educationLevel)} · {reportData.termName} · {reportData.academicYear}</p><p className="mt-1 text-xs text-slate-500">{[reportData.schoolAddress, reportData.schoolPhone, reportData.schoolContactEmail, reportData.schoolCode].filter(Boolean).join(" · ")}</p></div></div>{reportData.studentPhotoUrl ? <img src={reportData.studentPhotoUrl} alt={`${reportData.studentName} profile`} className="aspect-square h-20 w-20 shrink-0 rounded-xl border-2 border-slate-200 object-cover" /> : <div className="h-20 w-20 rounded-xl border-2 border-dashed border-slate-300 bg-white" aria-label="Student photo placeholder">Student photo</div>}</div>
           <h3 className="mt-4 text-base font-bold text-slate-900">{reportData.studentName}</h3>

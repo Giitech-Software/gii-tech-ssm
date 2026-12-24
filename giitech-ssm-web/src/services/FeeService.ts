@@ -10,23 +10,39 @@ import {
   limit,
   updateDoc,
 } from "firebase/firestore";
+import { TENANT_ID } from "../config/tenant";
 
 export interface FeeStructure {
   id: string;
   feeId: string;
   name: string;
   amount: number;
-  classId: string;
+  departmentId?: string | null;
+  departmentName?: string;
+  classId?: string | null;
+  className?: string;
   streamId?: string | null;
+  streamName?: string;
+  tenantId?: string;
+}
+
+export interface FeeScope {
+  departmentId?: string | null;
+  departmentName?: string;
+  classId?: string | null;
+  className?: string;
+  streamId?: string | null;
+  streamName?: string;
 }
 
 // 🔹 Fetch all fees
 export const fetchFees = async (): Promise<FeeStructure[]> => {
   const querySnapshot = await getDocs(collection(db, "fees"));
-  return querySnapshot.docs.map((doc) => ({
+  const fees = querySnapshot.docs.map((doc) => ({
     id: doc.id,
     ...doc.data(),
   })) as FeeStructure[];
+  return fees.filter((fee) => !fee.tenantId || fee.tenantId === TENANT_ID);
 };
 
 // 🔹 Generate next fee ID (like FEE001, FEE002)
@@ -47,16 +63,20 @@ const generateNextFeeId = async (): Promise<string> => {
 export const addFee = async (
   name: string,
   amount: number,
-  classId: string,
-  streamId?: string
+  scope: FeeScope,
 ) => {
   const nextId = await generateNextFeeId();
   const newFee = {
+    tenantId: TENANT_ID,
     feeId: nextId,
     name,
     amount,
-    classId,
-    streamId: streamId || null,
+    departmentId: scope.departmentId || null,
+    departmentName: scope.departmentName || "",
+    classId: scope.classId || null,
+    className: scope.className || "",
+    streamId: scope.streamId || null,
+    streamName: scope.streamName || "",
     createdAt: new Date(),
   };
   await addDoc(collection(db, "fees"), newFee);
@@ -77,8 +97,12 @@ export const updateFee = async (
   updatedData: {
     name?: string;
     amount?: number;
-    classId?: string;
+    departmentId?: string | null;
+    departmentName?: string;
+    classId?: string | null;
+    className?: string;
     streamId?: string | null;
+    streamName?: string;
   }
 ) => {
   const feesSnapshot = await getDocs(collection(db, "fees"));
@@ -90,6 +114,7 @@ export const updateFee = async (
 
   await updateDoc(doc(db, "fees", target.id), {
     ...updatedData,
+    tenantId: TENANT_ID,
     updatedAt: new Date(),
   });
 };
