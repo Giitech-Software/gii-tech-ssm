@@ -2,6 +2,7 @@ import { addDoc, collection, getDocs, query, serverTimestamp, Timestamp, where, 
 import { db } from "../firebaseConfig";
 import type { FeeStructure } from "./FeeService";
 import type { StudentDirectoryRecord } from "./DirectoryService";
+import { TENANT_ID } from "../config/tenant";
 
 export type PaymentMethod = "cash" | "mobile-money" | "bank-transfer" | "card" | "cheque";
 
@@ -20,6 +21,7 @@ export interface StudentCharge {
   sourceFeeId?: string;
   createdBy?: string;
   createdAt?: Timestamp | string;
+  tenantId?: string;
 }
 
 export interface FeePayment {
@@ -35,6 +37,7 @@ export interface FeePayment {
   term: string;
   receivedBy?: string;
   createdAt?: Timestamp | string;
+  tenantId?: string;
 }
 
 export interface StudentLedgerSummary {
@@ -81,7 +84,7 @@ const toMillis = (value?: Timestamp | string) =>
   value instanceof Timestamp ? value.toMillis() : new Date(value || 0).getTime();
 
 export async function fetchStudentCharges(): Promise<StudentCharge[]> {
-  const snapshot = await getDocs(collection(db, "studentCharges"));
+  const snapshot = await getDocs(query(collection(db, "studentCharges"), where("tenantId", "==", TENANT_ID)));
   return snapshot.docs
     .map((item) => ({ id: item.id, ...item.data() }) as StudentCharge)
     .sort((left, right) => toMillis(right.createdAt) - toMillis(left.createdAt));
@@ -98,7 +101,7 @@ export async function fetchStudentChargesByStudentIds(studentIds: string[]): Pro
   const chunks = chunkIds(studentIds);
   if (!chunks.length) return [];
   const snapshots = await Promise.all(
-    chunks.map((ids) => getDocs(query(collection(db, "studentCharges"), where("studentId", "in", ids))))
+    chunks.map((ids) => getDocs(query(collection(db, "studentCharges"), where("tenantId", "==", TENANT_ID), where("studentId", "in", ids))))
   );
   return snapshots
     .flatMap((snapshot) => snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as StudentCharge))
@@ -106,7 +109,7 @@ export async function fetchStudentChargesByStudentIds(studentIds: string[]): Pro
 }
 
 export async function fetchFeePayments(): Promise<FeePayment[]> {
-  const snapshot = await getDocs(collection(db, "feePayments"));
+  const snapshot = await getDocs(query(collection(db, "feePayments"), where("tenantId", "==", TENANT_ID)));
   return snapshot.docs
     .map((item) => ({ id: item.id, ...item.data() }) as FeePayment)
     .sort((left, right) => toMillis(right.createdAt) - toMillis(left.createdAt));
@@ -116,7 +119,7 @@ export async function fetchFeePaymentsByStudentIds(studentIds: string[]): Promis
   const chunks = chunkIds(studentIds);
   if (!chunks.length) return [];
   const snapshots = await Promise.all(
-    chunks.map((ids) => getDocs(query(collection(db, "feePayments"), where("studentId", "in", ids))))
+    chunks.map((ids) => getDocs(query(collection(db, "feePayments"), where("tenantId", "==", TENANT_ID), where("studentId", "in", ids))))
   );
   return snapshots
     .flatMap((snapshot) => snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as FeePayment))
@@ -124,7 +127,7 @@ export async function fetchFeePaymentsByStudentIds(studentIds: string[]): Promis
 }
 
 export async function createStudentCharge(data: NewStudentCharge) {
-  return addDoc(collection(db, "studentCharges"), { ...data, createdAt: serverTimestamp() });
+  return addDoc(collection(db, "studentCharges"), { ...data, tenantId: TENANT_ID, createdAt: serverTimestamp() });
 }
 
 export async function assignFeeStructureToStudents(
@@ -156,6 +159,7 @@ export async function assignFeeStructureToStudents(
       return;
     }
     batch.set(doc(collection(db, "studentCharges")), {
+      tenantId: TENANT_ID,
       studentId: student.studentId,
       studentName: student.displayName,
       departmentId: student.departmentId || "",
@@ -181,6 +185,7 @@ export async function recordFeePayment(data: NewFeePayment) {
   const receiptNumber = `RCP-${Date.now().toString(36).toUpperCase()}`;
   const created = await addDoc(collection(db, "feePayments"), {
     ...data,
+    tenantId: TENANT_ID,
     receiptNumber,
     createdAt: serverTimestamp(),
   });

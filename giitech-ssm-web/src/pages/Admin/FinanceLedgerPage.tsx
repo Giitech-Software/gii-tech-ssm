@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Banknote, Plus, Printer, ReceiptText, Search, Users, WalletCards } from "lucide-react";
+import { Banknote, ChevronDown, ChevronUp, Download, Plus, Printer, ReceiptText, Search, Users, WalletCards } from "lucide-react";
 import jsPDF from "jspdf";
 import { useAuth } from "../../contexts/AuthContext";
 import { fetchStudentDirectory, type StudentDirectoryRecord } from "../../services/DirectoryService";
@@ -16,6 +16,7 @@ import {
 } from "../../services/FinanceService";
 import { fetchFees, type FeeStructure } from "../../services/FeeService";
 import { logActivity } from "../../utils/firestoreHelpers";
+import { publishStudentFees } from "../../services/StudentFeePublicationService";
 
 const currency = (value: number) => new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS" }).format(value || 0);
 const currentAcademicYear = () => {
@@ -33,10 +34,12 @@ export default function FinanceLedgerPage() {
   const [feeStructures, setFeeStructures] = useState<FeeStructure[]>([]);
   const [selectedStudentId, setSelectedStudentId] = useState("");
   const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState({ department: "", className: "", stream: "" });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [showAllStudents, setShowAllStudents] = useState(false);
   const [chargeForm, setChargeForm] = useState({ description: "", amount: "", academicYear: currentAcademicYear(), term: "Term 1", dueDate: "" });
   const [paymentForm, setPaymentForm] = useState({ amount: "", academicYear: currentAcademicYear(), term: "Term 1", paymentMethod: "cash" as PaymentMethod, reference: "", notes: "" });
   const [bulkForm, setBulkForm] = useState({ feeId: "", academicYear: currentAcademicYear(), term: "Term 1", dueDate: "" });
@@ -66,14 +69,77 @@ export default function FinanceLedgerPage() {
   useEffect(() => { loadData(); }, []);
 
   const summaries = useMemo(() => buildLedgerSummaries(charges, payments), [charges, payments]);
+  const filterOptions = useMemo(() => {
+    const unique = (values: string[]) => [...new Set(values.map((value) => value.trim()).filter(Boolean))].sort((left, right) => left.localeCompare(right));
+    return {
+      departments: unique(students.map((student) => student.department || student.departmentId || "")),
+      classes: unique(students.map((student) => student.className || student.class || student.classId || "")),
+      streams: unique(students.map((student) => student.stream || student.streamId || "")),
+    };
+  }, [students]);
   const filteredSummaries = useMemo(() => {
     const term = search.trim().toLowerCase();
-    return summaries.filter((item) => !term || `${item.studentName} ${item.studentId}`.toLowerCase().includes(term));
-  }, [search, summaries]);
+    const studentById = new Map(students.map((student) => [student.studentId, student]));
+    const matches = (value: string | undefined, selected: string) => !selected || value === selected;
+    return summaries.filter((item) => {
+      const student = studentById.get(item.studentId);
+      return (!term || `${item.studentName} ${item.studentId}`.toLowerCase().includes(term))
+        && matches(student?.department || student?.departmentId, filters.department)
+        && matches(student?.className || student?.class || student?.classId, filters.className)
+        && matches(student?.stream || student?.streamId, filters.stream);
+    });
+  }, [filters, search, students, summaries]);
   const selectedStudent = students.find((student) => student.studentId === selectedStudentId);
   const selectedSummary = summaries.find((item) => item.studentId === selectedStudentId);
   const selectedCharges = charges.filter((item) => item.studentId === selectedStudentId);
   const selectedPayments = payments.filter((item) => item.studentId === selectedStudentId);
+  const displayedSummaries = showAllStudents ? filteredSummaries : filteredSummaries.slice(0, 6);
+
+  const exportLedgerPdf = () => {
+    const doc = new jsPDF();
+    const totalCharged = summaries.reduce((sum, item) => sum + item.charged, 0);
+    const totalCollected = summaries.reduce((sum, item) => sum + item.paid, 0);
+    doc.setFontSize(18); doc.text("ASTEM Smart School Manager", 14, 18);
+    doc.setFontSize(13); doc.text("Student Fee Ledger", 14, 28);
+    doc.setFontSize(10); doc.text(`Generated: ${new Date().toLocaleDateString("en-GH")}`, 14, 36);
+    doc.text(`Total Charged: ${currency(totalCharged)}   Total Collected: ${currency(totalCollected)}   Outstanding: ${currency(totalCharged - totalCollected)}`, 14, 44);
+    displayedSummaries.forEach((item, index) => {
+      const y = 56 + index * 10;
+      doc.text(`${item.studentName} (${item.studentId})`, 14, y);
+      doc.text(`Charged: ${currency(item.charged)}   Collected: ${currency(item.paid)}   Outstanding: ${currency(item.balance)}`, 90, y);
+    });
+    doc.save(`student-fee-ledger-${new Date().toISOString().slice(0, 10)}.pdf`);
+  };
+
+  const exportStudentStatement = () => {
+    if (!selectedStudent) return;
+    const doc = new jsPDF();
+    const statementCharges = selectedCharges;
+    const statementPayments = selectedPayments;
+    const totalCharged = statementCharges.reduce((sum, item) => sum + item.amount, 0);
+    const totalPaid = statementPayments.reduce((sum, item) => sum + item.amount, 0);
+    doc.setFontSize(18); doc.text("ASTEM Smart School Manager", 14, 18);
+    doc.setFontSize(14); doc.text("Individual Student Fee Statement", 14, 29);
+    doc.setFontSize(10);
+    doc.text(`Student: ${selectedStudent.displayName}`, 14, 41);
+    doc.text(`Student ID: ${selectedStudent.studentId}`, 14, 49);
+    doc.text(`Department: ${selectedStudent.department || selectedStudent.departmentId || "-"}`, 14, 57);
+    doc.text(`Class: ${selectedStudent.className || selectedStudent.class || selectedStudent.classId || "-"}`, 14, 65);
+    doc.text(`Stream: ${selectedStudent.stream || selectedStudent.streamId || "-"}`, 14, 73);
+    doc.text("Fee Description", 14, 87); doc.text("Amount", 100, 87); doc.text("Term", 140, 87); doc.text("Due Date", 170, 87);
+    statementCharges.forEach((charge, index) => { const y = 95 + index * 8; doc.text(charge.description, 14, y); doc.text(currency(charge.amount), 100, y); doc.text(charge.term, 140, y); doc.text(charge.dueDate || "-", 170, y); });
+    const totalsY = 103 + statementCharges.length * 8;
+    doc.setFont("helvetica", "bold"); doc.text(`Total Charged: ${currency(totalCharged)}`, 14, totalsY); doc.text(`Total Paid: ${currency(totalPaid)}`, 14, totalsY + 8); doc.text(`Outstanding: ${currency(totalCharged - totalPaid)}`, 14, totalsY + 16);
+    doc.setFont("helvetica", "normal");
+    const paymentY = totalsY + 31; doc.text("Payment History", 14, paymentY); doc.text("Receipt", 14, paymentY + 8); doc.text("Method", 80, paymentY + 8); doc.text("Term", 135, paymentY + 8); doc.text("Amount", 170, paymentY + 8);
+    statementPayments.forEach((payment, index) => { const y = paymentY + 16 + index * 8; doc.text(payment.receiptNumber, 14, y); doc.text(payment.paymentMethod, 80, y); doc.text(payment.term, 135, y); doc.text(currency(payment.amount), 170, y); });
+    doc.save(`${selectedStudent.studentId}-fee-statement.pdf`);
+  };
+  const publishSelectedFees = async () => {
+    if (!selectedStudent || !user) return;
+    await publishStudentFees(selectedStudent.studentId, selectedStudent.displayName, user.uid, true);
+    setNotice(`${selectedStudent.displayName}'s fee statement is now available in the parent and student portals.`);
+  };
 
   const addCharge = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -168,24 +234,26 @@ export default function FinanceLedgerPage() {
       <div className="min-w-0"><p className="eyebrow">Finance operations</p><h1 className="mt-1 text-2xl font-black tracking-tight text-dark sm:text-3xl">Student fee ledger</h1><p className="mt-1 max-w-2xl text-sm text-slate-500">Track student charges, payments, balances, and receipts.</p></div>
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       {notice && <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{notice}</p>}
-      <div className="grid min-w-0 gap-3 sm:grid-cols-2 md:grid-cols-3 md:gap-4">
+      <div className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
         <Summary icon={<WalletCards size={18} />} label="Total Charged" value={currency(summaries.reduce((sum, item) => sum + item.charged, 0))} border="#2563EB" />
         <Summary icon={<Banknote size={18} />} label="Total Collected" value={currency(summaries.reduce((sum, item) => sum + item.paid, 0))} border="#10B981" />
         <Summary icon={<ReceiptText size={18} />} label="Outstanding" value={currency(summaries.reduce((sum, item) => sum + item.balance, 0))} border="#F59E0B" />
       </div>
       <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
         <div className="min-w-0 space-y-3">
-          <label className="relative block w-full max-w-md"><Search className="absolute left-3 top-3 text-slate-400" size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search student name or ID" className="input w-full min-w-0 pl-9" /></label>
-          <div className="w-full max-w-full overflow-x-auto overscroll-x-contain rounded-lg border bg-white"><table className="min-w-[560px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-3 py-3 sm:px-4">Student</th><th className="whitespace-nowrap px-3 py-3 sm:px-4">Charged</th><th className="whitespace-nowrap px-3 py-3 sm:px-4">Paid</th><th className="whitespace-nowrap px-3 py-3 sm:px-4">Balance</th></tr></thead><tbody className="divide-y">{!loading && filteredSummaries.map((item) => <tr key={item.studentId} onClick={() => setSelectedStudentId(item.studentId)} className={`cursor-pointer hover:bg-primary ${selectedStudentId === item.studentId ? "bg-primary" : ""}`}><td className="max-w-[220px] px-3 py-3 sm:px-4"><p className="break-words font-medium">{item.studentName}</p><p className="text-xs text-slate-500">{item.studentId}</p></td><td className="whitespace-nowrap px-3 py-3 sm:px-4">{currency(item.charged)}</td><td className="whitespace-nowrap px-3 py-3 text-green-700 sm:px-4">{currency(item.paid)}</td><td className="whitespace-nowrap px-3 py-3 font-medium text-red-700 sm:px-4">{currency(item.balance)}</td></tr>)}{loading && <tr><td colSpan={4} className="px-4 py-10 text-center text-slate-500">Loading ledgers...</td></tr>}{!loading && !filteredSummaries.length && <tr><td colSpan={4} className="px-4 py-10 text-center text-slate-500">No ledger records yet. Select a student to add the first charge.</td></tr>}</tbody></table></div>
+          <div className="flex flex-wrap items-center justify-between gap-3"><label className="relative block w-full max-w-md"><Search className="absolute left-3 top-3 text-slate-400" size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search student name or ID" className="input w-full min-w-0 pl-9" /></label><div className="flex flex-wrap gap-2"><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"><Printer size={16} /> Print group</button><button type="button" onClick={exportLedgerPdf} className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"><Download size={16} /> Export PDF</button></div></div>
+          <div className="grid min-w-0 gap-2 sm:grid-cols-3"><select value={filters.department} onChange={(event) => setFilters({ ...filters, department: event.target.value })} className="w-full min-w-0 rounded-md border bg-white px-3 py-2 text-sm"><option value="">All departments</option>{filterOptions.departments.map((option) => <option key={option}>{option}</option>)}</select><select value={filters.className} onChange={(event) => setFilters({ ...filters, className: event.target.value })} className="w-full min-w-0 rounded-md border bg-white px-3 py-2 text-sm"><option value="">All classes</option>{filterOptions.classes.map((option) => <option key={option}>{option}</option>)}</select><select value={filters.stream} onChange={(event) => setFilters({ ...filters, stream: event.target.value })} className="w-full min-w-0 rounded-md border bg-white px-3 py-2 text-sm"><option value="">All streams</option>{filterOptions.streams.map((option) => <option key={option}>{option}</option>)}</select></div>
+          <div className="w-full max-w-full overflow-x-auto overscroll-x-contain rounded-lg border bg-white"><table className="min-w-[560px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-3 py-3 sm:px-4">Student</th><th className="whitespace-nowrap px-3 py-3 sm:px-4">Charged</th><th className="whitespace-nowrap px-3 py-3 sm:px-4">Collected</th><th className="whitespace-nowrap px-3 py-3 sm:px-4">Outstanding</th></tr></thead><tbody className="divide-y">{!loading && displayedSummaries.map((item) => <tr key={item.studentId} onClick={() => setSelectedStudentId(item.studentId)} className={`cursor-pointer hover:bg-primary ${selectedStudentId === item.studentId ? "bg-primary" : ""}`}><td className="max-w-[220px] px-3 py-3 sm:px-4"><p className="break-words font-medium">{item.studentName}</p><p className="text-xs text-slate-500">{item.studentId}</p></td><td className="whitespace-nowrap px-3 py-3 sm:px-4">{currency(item.charged)}</td><td className="whitespace-nowrap px-3 py-3 text-green-700 sm:px-4">{currency(item.paid)}</td><td className="whitespace-nowrap px-3 py-3 font-medium text-red-700 sm:px-4">{currency(item.balance)}</td></tr>)}{loading && <tr><td colSpan={4} className="px-4 py-10 text-center text-slate-500">Loading ledgers...</td></tr>}{!loading && !filteredSummaries.length && <tr><td colSpan={4} className="px-4 py-10 text-center text-slate-500">No ledger records yet. Assign a fee structure to create student charges.</td></tr>}</tbody></table></div>
+          {!loading && filteredSummaries.length > 6 && <button type="button" onClick={() => setShowAllStudents((current) => !current)} className="inline-flex w-full items-center justify-center gap-2 rounded-md border bg-white px-3 py-2 text-sm font-semibold text-primary hover:bg-slate-50">{showAllStudents ? <><ChevronUp size={16} /> Show fewer students</> : <><ChevronDown size={16} /> Show all {filteredSummaries.length} students</>}</button>}
           <select value={selectedStudentId} onChange={(event) => setSelectedStudentId(event.target.value)} className="w-full min-w-0 rounded-md border bg-white px-3 py-2 text-sm"><option value="">Select a student to open or create a ledger</option>{students.map((student) => <option key={student.id} value={student.studentId}>{student.displayName} ({student.studentId})</option>)}</select>
         </div>
         <div className="min-w-0 space-y-4">
-          {selectedStudent ? <><div className="min-w-0 border bg-white p-4"><h2 className="break-words font-semibold">{selectedStudent.displayName}</h2><p className="break-words text-xs text-slate-500">{selectedStudent.studentId} | Balance: {currency(selectedSummary?.balance || 0)}</p></div><EntryForm title="Add Charge" onSubmit={addCharge} saving={saving}><input required placeholder="Description" value={chargeForm.description} onChange={(event) => setChargeForm({ ...chargeForm, description: event.target.value })} className="w-full min-w-0 rounded-md border px-3 py-2" /><MoneyInput value={chargeForm.amount} onChange={(amount) => setChargeForm({ ...chargeForm, amount })} /><TermFields year={chargeForm.academicYear} term={chargeForm.term} onYear={(academicYear) => setChargeForm({ ...chargeForm, academicYear })} onTerm={(term) => setChargeForm({ ...chargeForm, term })} /><input type="date" value={chargeForm.dueDate} onChange={(event) => setChargeForm({ ...chargeForm, dueDate: event.target.value })} className="w-full min-w-0 rounded-md border px-3 py-2" /></EntryForm><EntryForm title="Record Payment" onSubmit={addPayment} saving={saving}><MoneyInput value={paymentForm.amount} onChange={(amount) => setPaymentForm({ ...paymentForm, amount })} /><TermFields year={paymentForm.academicYear} term={paymentForm.term} onYear={(academicYear) => setPaymentForm({ ...paymentForm, academicYear })} onTerm={(term) => setPaymentForm({ ...paymentForm, term })} /><select value={paymentForm.paymentMethod} onChange={(event) => setPaymentForm({ ...paymentForm, paymentMethod: event.target.value as PaymentMethod })} className="w-full min-w-0 rounded-md border px-3 py-2"><option value="cash">Cash</option><option value="mobile-money">Mobile money</option><option value="bank-transfer">Bank transfer</option><option value="card">Card</option><option value="cheque">Cheque</option></select><input placeholder="Reference (optional)" value={paymentForm.reference} onChange={(event) => setPaymentForm({ ...paymentForm, reference: event.target.value })} className="w-full min-w-0 rounded-md border px-3 py-2" /></EntryForm></> : <p className="border bg-white p-6 text-center text-sm text-slate-500">Select a student to manage their ledger.</p>}
+          {selectedStudent ? <><div className="min-w-0 border bg-white p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="break-words font-semibold">{selectedStudent.displayName}</h2><p className="break-words text-xs text-slate-500">{selectedStudent.studentId} | Balance: {currency(selectedSummary?.balance || 0)}</p></div><div className="flex flex-wrap gap-2"><button type="button" onClick={() => void publishSelectedFees()} className="rounded-md bg-primary px-3 py-2 text-xs font-semibold text-white">Publish to portals</button><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Printer size={15} /> Print</button><button type="button" onClick={exportStudentStatement} className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Download size={15} /> Student PDF</button></div></div></div><EntryForm title="Add Charge" onSubmit={addCharge} saving={saving}><input required placeholder="Fee description (e.g. Tuition Fees)" value={chargeForm.description} onChange={(event) => setChargeForm({ ...chargeForm, description: event.target.value })} className="w-full min-w-0 rounded-md border px-3 py-2" /><MoneyInput value={chargeForm.amount} onChange={(amount) => setChargeForm({ ...chargeForm, amount })} /><TermFields year={chargeForm.academicYear} term={chargeForm.term} onYear={(academicYear) => setChargeForm({ ...chargeForm, academicYear })} onTerm={(term) => setChargeForm({ ...chargeForm, term })} /><input type="date" value={chargeForm.dueDate} onChange={(event) => setChargeForm({ ...chargeForm, dueDate: event.target.value })} className="w-full min-w-0 rounded-md border px-3 py-2" /></EntryForm><EntryForm title="Record Payment" onSubmit={addPayment} saving={saving}><MoneyInput value={paymentForm.amount} onChange={(amount) => setPaymentForm({ ...paymentForm, amount })} /><TermFields year={paymentForm.academicYear} term={paymentForm.term} onYear={(academicYear) => setPaymentForm({ ...paymentForm, academicYear })} onTerm={(term) => setPaymentForm({ ...paymentForm, term })} /><select value={paymentForm.paymentMethod} onChange={(event) => setPaymentForm({ ...paymentForm, paymentMethod: event.target.value as PaymentMethod })} className="w-full min-w-0 rounded-md border px-3 py-2"><option value="cash">Cash</option><option value="mobile-money">Mobile money</option><option value="bank-transfer">Bank transfer</option><option value="card">Card</option><option value="cheque">Cheque</option></select><input placeholder="Reference (optional)" value={paymentForm.reference} onChange={(event) => setPaymentForm({ ...paymentForm, reference: event.target.value })} className="w-full min-w-0 rounded-md border px-3 py-2" /></EntryForm></> : <p className="border bg-white p-6 text-center text-sm text-slate-500">Select a student to manage their ledger.</p>}
         </div>
       </div>
       <form onSubmit={assignBulkCharges} className="grid min-w-0 gap-3 border bg-white p-4 md:grid-cols-[minmax(0,1fr)_160px_130px_160px_auto]">
         <div className="min-w-0 md:col-span-5"><h2 className="flex items-start gap-2 font-semibold"><Users className="mt-0.5 shrink-0" size={17} /> <span>Assign Fee Structure to Matching Learners</span></h2><p className="mt-1 text-xs text-slate-500">Creates charges only for active learners whose department, class, and stream match the selected fee structure, then skips existing charges for the same period.</p></div>
-        <select required value={bulkForm.feeId} onChange={(event) => setBulkForm({ ...bulkForm, feeId: event.target.value })} className="w-full min-w-0 rounded-md border px-3 py-2 text-sm"><option value="">Select fee structure</option>{feeStructures.map((item) => <option key={item.id} value={item.feeId}>{item.name} | {item.departmentName || "All departments"} | {item.className || "All classes"} | {item.streamName || "All streams"} | {currency(item.amount)}</option>)}</select>
+        <select required value={bulkForm.feeId} onChange={(event) => setBulkForm({ ...bulkForm, feeId: event.target.value })} className="w-full min-w-0 rounded-md border px-3 py-2 text-sm"><option value="">Select fee structure (e.g. Tuition Fees)</option>{feeStructures.map((item) => <option key={item.id} value={item.feeId}>{item.name} | {item.departmentName || "All departments"} | {item.className || "All classes"} | {item.streamName || "All streams"} | {currency(item.amount)}</option>)}</select>
         <input required value={bulkForm.academicYear} onChange={(event) => setBulkForm({ ...bulkForm, academicYear: event.target.value })} className="w-full min-w-0 rounded-md border px-3 py-2 text-sm" />
         <select value={bulkForm.term} onChange={(event) => setBulkForm({ ...bulkForm, term: event.target.value })} className="w-full min-w-0 rounded-md border px-3 py-2 text-sm">{termOptions.map((item) => <option key={item}>{item}</option>)}</select>
         <input required type="date" value={bulkForm.dueDate} onChange={(event) => setBulkForm({ ...bulkForm, dueDate: event.target.value })} className="w-full min-w-0 rounded-md border px-3 py-2 text-sm" />

@@ -45,6 +45,7 @@ import TeacherDashboard from "./pages/Teacher/TeacherDashboard";
 import StudentDashboard from "./pages/Student/StudentDashboard";
 import ParentDashboard from "./pages/Parent/ParentDashboard";
 import StudentGradesPage from "./pages/Student/StudentGradesPage";
+import StudentFeesPage from "./pages/Student/StudentFeesPage";
 import StudentReportsPage from "./pages/Student/StudentReportsPage";
 import StudentAttendancePage from "./pages/Student/StudentAttendancePage";
 import AssignmentsListPage from "./pages/Student/AssignmentsListPage";
@@ -324,6 +325,7 @@ export default function App() {
               <Route path="student/materials" element={<LearningMaterialsPage />} />
               <Route path="student/submissions" element={<SubmissionsPage />} />
               <Route path="student/grades" element={<StudentGradesPage />} />
+              <Route path="student/fees" element={<StudentFeesPage />} />
               <Route path="student/reports" element={<StudentReportsPage />} />
               <Route path="student/attendance" element={<StudentAttendancePage />} />
               <Route path="student/library" element={<LibraryRecordsPage />} />
