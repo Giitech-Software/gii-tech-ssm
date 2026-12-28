@@ -1,6 +1,6 @@
 import { addDoc, collection, getDocs, query, serverTimestamp, Timestamp, where, writeBatch, doc } from "firebase/firestore";
 import { db } from "../firebaseConfig";
-import type { FeeStructure } from "./FeeService";
+import type { FeeStructure, PaymentTerm } from "./FeeService";
 import type { StudentDirectoryRecord } from "./DirectoryService";
 import { TENANT_ID } from "../config/tenant";
 
@@ -16,6 +16,8 @@ export interface StudentCharge {
   term: string;
   dueDate?: string;
   paymentWindow?: string;
+  paymentPercentage?: number;
+  paymentSchedule?: PaymentTerm[];
   departmentId?: string;
   classId?: string;
   streamId?: string;
@@ -178,6 +180,8 @@ export async function assignFeeStructureToStudents(
       term,
       dueDate,
       paymentWindow,
+      paymentPercentage: fee.paymentSchedule?.find((item) => item.window === paymentWindow)?.percentage || 0,
+      paymentSchedule: fee.paymentSchedule || [],
       createdBy: createdBy || "",
       createdAt: serverTimestamp(),
     });

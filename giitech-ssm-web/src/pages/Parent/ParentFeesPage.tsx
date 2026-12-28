@@ -48,6 +48,7 @@ export default function ParentFeesPage() {
   }, [user]);
 
   const summaries = useMemo(() => buildLedgerSummaries(charges, payments), [charges, payments]);
+  const scheduleNotices = charges.filter((item) => item.paymentPercentage).map((item) => `${item.studentName}: ${item.paymentWindow} requires ${item.paymentPercentage}% (${currency(item.amount * (item.paymentPercentage || 0) / 100)}).`);
 
   const startPayment = async (event: React.FormEvent) => { event.preventDefault(); setPaying(true); setError(""); setPaymentMessage(""); try { const result = await createMobileMoneyIntent({ amount: Number(paymentForm.amount), studentId: paymentForm.studentId, provider: paymentForm.provider, phone: paymentForm.phone.trim() }); setPaymentMessage(`${result.message} Reference: ${result.intentId}`); setPaymentForm(current => ({ ...current, amount: "", phone: "" })); } catch (paymentError) { setError(paymentError instanceof Error ? paymentError.message : "Unable to start Mobile Money payment."); } finally { setPaying(false); } };
 
@@ -69,6 +70,7 @@ export default function ParentFeesPage() {
       <div><p className="eyebrow">Family portal</p><h1 className="mt-1 text-3xl font-black tracking-tight text-dark">Fees and payments</h1><p className="mt-1 text-sm text-slate-500">View ward balances, charges, and payment receipts.</p></div>
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       {paymentMessage && <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{paymentMessage}</p>}
+      {scheduleNotices.length > 0 && <section className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><h2 className="font-bold">School fee payment schedule</h2>{scheduleNotices.map((notice) => <p key={notice} className="mt-1">{notice}</p>)}</section>}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
         <Summary tone="blue" icon={<WalletCards size={18} />} label="Total Charged" value={currency(summaries.reduce((sum, item) => sum + item.charged, 0))} />
         <Summary tone="emerald" icon={<Banknote size={18} />} label="Total Paid" value={currency(summaries.reduce((sum, item) => sum + item.paid, 0))} />

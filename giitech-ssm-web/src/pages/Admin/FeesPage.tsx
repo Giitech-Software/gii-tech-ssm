@@ -22,6 +22,12 @@ const FeesPage: React.FC = () => {
   const [selectedDepartment, setSelectedDepartment] = useState("");
   const [selectedClass, setSelectedClass] = useState("");
   const [selectedStream, setSelectedStream] = useState("none");
+  const [paymentSchedule, setPaymentSchedule] = useState([
+    { window: "First week of reopening", percentage: "10" },
+    { window: "First month", percentage: "15" },
+    { window: "After midterm", percentage: "50" },
+    { window: "Before exams begin", percentage: "100" },
+  ]);
 
   const [editFeeId, setEditFeeId] = useState<string | null>(null);
   const [editData, setEditData] = useState<any>({});
@@ -83,6 +89,8 @@ const FeesPage: React.FC = () => {
         throw new Error("Enter a fee name, amount, and department.");
       if (selectedStream !== "none" && !selectedClass)
         throw new Error("Select a class before selecting a stream.");
+      const schedule = paymentSchedule.map((item) => ({ ...item, percentage: Number(item.percentage) })).filter((item) => item.percentage > 0);
+      if (!schedule.length || schedule.some((item) => item.percentage > 100)) throw new Error("Enter valid payment percentages between 1 and 100.");
 
       const streamValue = selectedStream === "none" ? undefined : selectedStream;
 
@@ -93,6 +101,7 @@ const FeesPage: React.FC = () => {
         className: selectedClassRecord?.name || "",
         streamId: streamValue,
         streamName: selectedStreamRecord?.name || "",
+        paymentSchedule: schedule,
       });
       setSuccess("✅ Fee added successfully!");
       setName("");
@@ -100,6 +109,7 @@ const FeesPage: React.FC = () => {
       setSelectedDepartment("");
       setSelectedClass("");
       setSelectedStream("none");
+      setPaymentSchedule([{ window: "First week of reopening", percentage: "10" }, { window: "First month", percentage: "15" }, { window: "After midterm", percentage: "50" }, { window: "Before exams begin", percentage: "100" }]);
 
       const feeData = await fetchFees();
       setFees(feeData);
@@ -129,6 +139,7 @@ const FeesPage: React.FC = () => {
       departmentId: fee.departmentId || "",
       classId: fee.classId,
       streamId: fee.streamId || "none",
+        paymentSchedule: (fee.paymentSchedule || []).map((item: { window: string; percentage: number }) => ({ ...item, percentage: String(item.percentage) })),
     });
   };
 
@@ -225,6 +236,14 @@ const FeesPage: React.FC = () => {
               </option>
             ))}
           </select>
+        </div>
+
+        <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-3">
+          <p className="text-sm font-bold text-slate-800">Parent payment schedule</p>
+          <p className="mt-1 text-xs text-slate-600">Set the cumulative fee percentage expected by each payment milestone. Parents and students will see these notices in their portals.</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {paymentSchedule.map((item, index) => <label key={item.window} className="text-xs font-semibold text-slate-700">{item.window}<div className="mt-1 flex items-center gap-2"><input type="number" min="1" max="100" value={item.percentage} onChange={(event) => setPaymentSchedule((current) => current.map((term, termIndex) => termIndex === index ? { ...term, percentage: event.target.value } : term))} className="w-full rounded border bg-white px-3 py-2 text-sm" /><span>% due</span></div></label>)}
+          </div>
         </div>
 
         <button

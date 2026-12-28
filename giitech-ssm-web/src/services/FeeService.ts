@@ -24,7 +24,10 @@ export interface FeeStructure {
   streamId?: string | null;
   streamName?: string;
   tenantId?: string;
+  paymentSchedule?: PaymentTerm[];
 }
+
+export type PaymentTerm = { window: string; percentage: number; dueDate?: string };
 
 export interface FeeScope {
   departmentId?: string | null;
@@ -33,6 +36,7 @@ export interface FeeScope {
   className?: string;
   streamId?: string | null;
   streamName?: string;
+  paymentSchedule?: PaymentTerm[];
 }
 
 // 🔹 Fetch all fees
@@ -77,6 +81,7 @@ export const addFee = async (
     className: scope.className || "",
     streamId: scope.streamId || null,
     streamName: scope.streamName || "",
+    paymentSchedule: scope.paymentSchedule || [],
     createdAt: new Date(),
   };
   await addDoc(collection(db, "fees"), newFee);
