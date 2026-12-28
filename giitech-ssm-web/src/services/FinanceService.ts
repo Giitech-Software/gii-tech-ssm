@@ -15,6 +15,7 @@ export interface StudentCharge {
   academicYear: string;
   term: string;
   dueDate?: string;
+  paymentWindow?: string;
   departmentId?: string;
   classId?: string;
   streamId?: string;
@@ -84,9 +85,10 @@ const toMillis = (value?: Timestamp | string) =>
   value instanceof Timestamp ? value.toMillis() : new Date(value || 0).getTime();
 
 export async function fetchStudentCharges(): Promise<StudentCharge[]> {
-  const snapshot = await getDocs(query(collection(db, "studentCharges"), where("tenantId", "==", TENANT_ID)));
+  const snapshot = await getDocs(collection(db, "studentCharges"));
   return snapshot.docs
     .map((item) => ({ id: item.id, ...item.data() }) as StudentCharge)
+    .filter((item) => !item.tenantId || item.tenantId === TENANT_ID)
     .sort((left, right) => toMillis(right.createdAt) - toMillis(left.createdAt));
 }
 
@@ -101,17 +103,19 @@ export async function fetchStudentChargesByStudentIds(studentIds: string[]): Pro
   const chunks = chunkIds(studentIds);
   if (!chunks.length) return [];
   const snapshots = await Promise.all(
-    chunks.map((ids) => getDocs(query(collection(db, "studentCharges"), where("tenantId", "==", TENANT_ID), where("studentId", "in", ids))))
+    chunks.map((ids) => getDocs(query(collection(db, "studentCharges"), where("studentId", "in", ids))))
   );
   return snapshots
     .flatMap((snapshot) => snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as StudentCharge))
+    .filter((item) => !item.tenantId || item.tenantId === TENANT_ID)
     .sort((left, right) => toMillis(right.createdAt) - toMillis(left.createdAt));
 }
 
 export async function fetchFeePayments(): Promise<FeePayment[]> {
-  const snapshot = await getDocs(query(collection(db, "feePayments"), where("tenantId", "==", TENANT_ID)));
+  const snapshot = await getDocs(collection(db, "feePayments"));
   return snapshot.docs
     .map((item) => ({ id: item.id, ...item.data() }) as FeePayment)
+    .filter((item) => !item.tenantId || item.tenantId === TENANT_ID)
     .sort((left, right) => toMillis(right.createdAt) - toMillis(left.createdAt));
 }
 
@@ -119,10 +123,11 @@ export async function fetchFeePaymentsByStudentIds(studentIds: string[]): Promis
   const chunks = chunkIds(studentIds);
   if (!chunks.length) return [];
   const snapshots = await Promise.all(
-    chunks.map((ids) => getDocs(query(collection(db, "feePayments"), where("tenantId", "==", TENANT_ID), where("studentId", "in", ids))))
+    chunks.map((ids) => getDocs(query(collection(db, "feePayments"), where("studentId", "in", ids))))
   );
   return snapshots
     .flatMap((snapshot) => snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as FeePayment))
+    .filter((item) => !item.tenantId || item.tenantId === TENANT_ID)
     .sort((left, right) => toMillis(right.createdAt) - toMillis(left.createdAt));
 }
 
@@ -136,6 +141,7 @@ export async function assignFeeStructureToStudents(
   academicYear: string,
   term: string,
   dueDate: string,
+  paymentWindow = "Custom deadline",
   createdBy?: string
 ): Promise<BulkChargeResult> {
   const charges = await fetchStudentCharges();
@@ -171,6 +177,7 @@ export async function assignFeeStructureToStudents(
       academicYear,
       term,
       dueDate,
+      paymentWindow,
       createdBy: createdBy || "",
       createdAt: serverTimestamp(),
     });

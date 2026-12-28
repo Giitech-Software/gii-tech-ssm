@@ -347,6 +347,13 @@ service cloud.firestore {
       allow write: if isAdminStaff();
     }
 
+    match /studentFeePublications/{publicationId} {
+      allow read: if sameTenant(resource.data) && (isAdminStaff() || canReadStudentRecord(resource.data.studentId) || parentLinkedStudent(resource.data.studentId));
+      allow create: if isAdminStaff() && sameTenant(request.resource.data);
+      allow update: if isAdminStaff() && sameTenant(resource.data) && sameTenant(request.resource.data);
+      allow delete: if isAdminStaff() && sameTenant(resource.data);
+    }
+
     match /libraryBooks/{bookId} {
       allow read: if sameTenant(resource.data);
       allow create: if isAdminStaff() && sameTenant(request.resource.data);
