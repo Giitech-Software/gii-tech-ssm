@@ -98,7 +98,7 @@ async function commitBatches(writes: Array<(batch: WriteBatch) => void>) {
   }
 }
 
-export async function synchronizeWorkflowEscalations(): Promise<EscalationSyncResult> {
+export async function synchronizeWorkflowEscalations(tenantId?: string): Promise<EscalationSyncResult> {
   const db = getFirestore();
   const [
     studentSnapshot,
@@ -117,18 +117,21 @@ export async function synchronizeWorkflowEscalations(): Promise<EscalationSyncRe
     db.collection("submissions").get(),
     db.collection("notifications").where("managed", "==", true).get(),
   ]);
-  const students: StudentRecord[] = studentSnapshot.docs.map((item) => ({
+  const scopedDocs = (snapshot: FirebaseFirestore.QuerySnapshot) => tenantId
+    ? snapshot.docs.filter((item) => String(item.data().tenantId || "") === tenantId)
+    : snapshot.docs;
+  const students: StudentRecord[] = scopedDocs(studentSnapshot).map((item) => ({
     id: item.id,
     studentId: String(item.data().studentId || item.id),
     displayName: String(item.data().displayName || item.data().studentName || item.id),
     classId: item.data().classId,
     parentId: item.data().parentId,
   }));
-  const parents: ParentRecord[] = parentSnapshot.docs.map((item) => ({
+  const parents: ParentRecord[] = scopedDocs(parentSnapshot).map((item) => ({
     parentId: String(item.data().parentId || item.id),
     studentIds: item.data().studentIds || [],
   }));
-  const assignments: AssignmentRecord[] = assignmentSnapshot.docs.map((item) => ({
+  const assignments: AssignmentRecord[] = scopedDocs(assignmentSnapshot).map((item) => ({
     id: item.id,
     title: String(item.data().title || "Assignment"),
     classId: item.data().classId,
@@ -143,8 +146,8 @@ export async function synchronizeWorkflowEscalations(): Promise<EscalationSyncRe
     studentsByClass.set(student.classId, [...(studentsByClass.get(student.classId) || []), student]);
   });
   buildLedgers(
-    chargeSnapshot.docs.map((item) => item.data()),
-    paymentSnapshot.docs.map((item) => item.data()),
+    scopedDocs(chargeSnapshot).map((item) => item.data()),
+    scopedDocs(paymentSnapshot).map((item) => item.data()),
   )
     .filter((ledger) => ledger.studentId && ledger.balance > 0)
     .forEach((ledger) => {
@@ -179,7 +182,7 @@ export async function synchronizeWorkflowEscalations(): Promise<EscalationSyncRe
 
   const assignmentsById = new Map(assignments.map((assignment) => [assignment.id, assignment]));
   const pendingByTeacher = new Map<string, number>();
-  submissionSnapshot.docs.forEach((item) => {
+  scopedDocs(submissionSnapshot).forEach((item) => {
     const submission = item.data();
     if (String(submission.status || "").toLowerCase() === "graded") return;
     const teacherId = assignmentsById.get(submission.assignmentId)?.teacherId;
@@ -218,15 +221,18 @@ export async function synchronizeWorkflowEscalations(): Promise<EscalationSyncRe
     });
   });
 
-  const existing = new Map(notificationSnapshot.docs.map((item) => [item.id, item]));
+  const existing = new Map(scopedDocs(notificationSnapshot).map((item) => [item.id, item]));
   const writes: Array<(batch: WriteBatch) => void> = [];
   managed.forEach((notification) => {
-    const current = existing.get(notification.id);
+    const scopedId = tenantId ? `${sanitize(tenantId)}_${notification.id}` : notification.id;
+    const current = existing.get(scopedId);
     writes.push((batch) =>
       batch.set(
-        db.collection("notifications").doc(notification.id),
+        db.collection("notifications").doc(scopedId),
         {
           ...notification,
+          id: scopedId,
+          ...(tenantId ? { tenantId } : {}),
           managed: true,
           active: true,
           updatedAt: FieldValue.serverTimestamp(),

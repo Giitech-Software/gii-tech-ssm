@@ -114,6 +114,7 @@ export default function OperationalDashboard({
 
   const roleSlides = roleBannerIndexes[role || ""] || roleBannerIndexes.admin;
   const displayedBannerIndex = showStaticBanner ? 0 : roleSlides[activeBanner];
+  const emergencyAlerts = alerts.filter((item) => item.category === "alert");
 
   useEffect(() => {
     if (!metrics) return;
@@ -181,8 +182,11 @@ export default function OperationalDashboard({
 
   useEffect(() => {
     if (!user?.uid || !role) return;
-    void fetchNotificationsForUser({ userId: user.uid, role, unreadOnly: true })
-      .then((items) => setAlerts(items.filter((item) => item.category === "alert")))
+    // The dashboard is a communication surface as well as an operations view.
+    // Load active announcements even after they have been read so that a
+    // super-admin broadcast remains visible to the people it was sent to.
+    void fetchNotificationsForUser({ userId: user.uid, role })
+      .then((items) => { setAlerts(items); setAlertIndex(0); })
       .catch((loadError) => console.warn("Unable to load dashboard alerts", loadError));
   }, [role, user?.uid]);
 
@@ -212,7 +216,7 @@ export default function OperationalDashboard({
 
   return (
     <div className="relative space-y-6">
-      {alerts[alertIndex] && <DashboardAlert alert={alerts[alertIndex]} onDismiss={() => setAlertIndex((current) => current + 1)} />}
+      {emergencyAlerts[alertIndex] && <DashboardAlert alert={emergencyAlerts[alertIndex]} onDismiss={() => setAlertIndex((current) => current + 1)} />}
       <header className="dashboard-toolbar flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-5 sm:p-6">
         <div>
           <p className="dashboard-toolbar-brand text-xs font-bold uppercase tracking-[0.24em]">ASTEM-SSM</p>
@@ -264,6 +268,17 @@ export default function OperationalDashboard({
         </div>
       )}
       {syncMessage && <div className="rounded-lg border border-teal-200 bg-teal-50 px-4 py-3 text-sm font-medium text-teal-800">{syncMessage}</div>}
+
+      <section aria-label="Latest communications" className="rounded-2xl border-[3px] border-blue-600 bg-white shadow-sm">
+        <div className="flex items-center justify-between gap-3 border-b border-blue-100 px-4 py-3 sm:px-5">
+          <div><h2 className="text-base font-semibold text-slate-950">Latest communications</h2><p className="text-sm text-slate-500">Announcements and alerts sent to your audience.</p></div>
+          <Link to="/notifications" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:text-blue-900">View all <ArrowRight size={15} /></Link>
+        </div>
+        <div className="divide-y divide-blue-100">
+          {alerts.slice(0, 2).map((item) => <Link key={item.id} to={`/notifications?notification=${encodeURIComponent(item.id)}`} className="block px-4 py-3 transition hover:bg-blue-50 sm:px-5"><div className="flex items-start justify-between gap-3"><p className="font-semibold text-slate-950">{item.title}</p><span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold uppercase text-slate-600">{item.category}</span></div><p className="mt-1 line-clamp-2 text-sm text-slate-600">{item.message}</p></Link>)}
+          {!alerts.length && <p className="px-4 py-5 text-sm text-slate-500 sm:px-5">No active communications.</p>}
+        </div>
+      </section>
 
       <section aria-label="Key metrics">
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">

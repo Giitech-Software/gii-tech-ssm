@@ -450,7 +450,7 @@ service cloud.firestore {
     match /studentReports/{reportId} {
       allow read: if isAdminStaff() || isTeacher() ||
         (resource.data.published == true &&
-          (parentOwnsStudent(resource.data.studentId) || parentLinkedStudent(resource.data.studentId) ||
+          (isOwnStudent(resource.data.studentId) || parentOwnsStudent(resource.data.studentId) || parentLinkedStudent(resource.data.studentId) ||
             (isParent() && resource.data.parentEmail == request.auth.token.email)));
       allow create, update: if isAdminStaff() && request.resource.data.approvalStatus == "approved";
       allow delete: if isAdminStaff();

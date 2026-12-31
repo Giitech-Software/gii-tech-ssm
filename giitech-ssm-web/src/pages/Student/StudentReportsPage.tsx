@@ -68,7 +68,7 @@ export default function StudentReportsPage() {
       <header>
         <p className="eyebrow">Student portal</p>
         <h1 className="mt-1 flex items-center gap-2 text-3xl font-black tracking-tight text-dark"><FileText size={24} />My report cards</h1>
-        <p className="mt-2 text-sm text-slate-500">View the same released report card prepared by the school.</p>
+        <p className="mt-2 text-sm text-slate-500">View your report cards released by the school.</p>
       </header>
 
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}

@@ -2274,14 +2274,33 @@ main.mx-auto.max-w-6xl.space-y-6:has(h1.text-3xl.font-black.text-dark) > div.gri
 /* Notifications: remove the inherited surface shadow from this flat container. */
 .notifications-page .notifications-content-card {
   box-shadow: none !important;
+  overflow: visible !important;
 }
 
 .notifications-page .notifications-content-card > article {
+  box-sizing: border-box;
+  width: 100% !important;
+  margin: 0 !important;
+  min-width: 0;
+  overflow: hidden;
   border: 1px solid #dbe3ee !important;
   border-radius: 1rem;
   background: #ffffff;
   box-shadow: 0 10px 24px rgb(15 23 42 / 0.08);
   transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.notifications-page .notifications-content-card > article.notification-card {
+  margin-bottom: .75rem !important;
+}
+
+.notifications-page .notifications-content-card > article.notification-card:last-of-type {
+  margin-bottom: 0 !important;
+}
+
+.notifications-page .notifications-content-card > article > div {
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .space-y-5 > .space-y-3 > .announcement-card {

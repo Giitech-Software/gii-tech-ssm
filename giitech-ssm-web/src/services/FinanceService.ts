@@ -49,6 +49,10 @@ export interface StudentLedgerSummary {
   charged: number;
   paid: number;
   balance: number;
+  previousBalance: number;
+  currentPeriod: string;
+  currentPeriodCharged: number;
+  currentPeriodPaid: number;
 }
 
 export type NewStudentCharge = Omit<StudentCharge, "id" | "createdAt">;
@@ -213,6 +217,10 @@ export function buildLedgerSummaries(charges: StudentCharge[], payments: FeePaym
       charged: 0,
       paid: 0,
       balance: 0,
+      previousBalance: 0,
+      currentPeriod: "",
+      currentPeriodCharged: 0,
+      currentPeriodPaid: 0,
     };
     item.charged += Number(charge.amount) || 0;
     item.balance = item.charged - item.paid;
@@ -226,10 +234,27 @@ export function buildLedgerSummaries(charges: StudentCharge[], payments: FeePaym
       charged: 0,
       paid: 0,
       balance: 0,
+      previousBalance: 0,
+      currentPeriod: "",
+      currentPeriodCharged: 0,
+      currentPeriodPaid: 0,
     };
     item.paid += Number(payment.amount) || 0;
     item.balance = item.charged - item.paid;
     ledgers.set(payment.studentId, item);
+  });
+
+  ledgers.forEach((item) => {
+    const studentCharges = charges.filter((charge) => charge.studentId === item.studentId);
+    const studentPayments = payments.filter((payment) => payment.studentId === item.studentId);
+    const periods = [...new Set([...studentCharges.map((charge) => `${charge.academicYear}|${charge.term}`), ...studentPayments.map((payment) => `${payment.academicYear}|${payment.term}`)])].sort();
+    const currentPeriod = periods[periods.length - 1] || "";
+    const currentCharges = studentCharges.filter((charge) => `${charge.academicYear}|${charge.term}` === currentPeriod).reduce((sum, charge) => sum + Number(charge.amount || 0), 0);
+    const currentPayments = studentPayments.filter((payment) => `${payment.academicYear}|${payment.term}` === currentPeriod).reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+    item.currentPeriod = currentPeriod.replace("|", " - ");
+    item.currentPeriodCharged = currentCharges;
+    item.currentPeriodPaid = currentPayments;
+    item.previousBalance = item.balance - currentCharges + currentPayments;
   });
 
   return [...ledgers.values()].sort((left, right) => left.studentName.localeCompare(right.studentName));

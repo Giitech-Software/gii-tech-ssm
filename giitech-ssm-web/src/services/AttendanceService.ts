@@ -1,6 +1,7 @@
-import { collection, doc, getDocs, query, where, serverTimestamp, writeBatch } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, query, where, serverTimestamp, writeBatch } from "firebase/firestore";
 import { db } from "../firebaseConfig";
 import { TENANT_ID } from "../config/tenant";
+import { getAuth } from "firebase/auth";
 import { countTermOpenDays } from "./AttendancePeriodService";
 import type { AcademicTerm } from "./AcademicYearService";
 
@@ -154,6 +155,11 @@ export const markAttendanceForClass = async (
   date = new Date().toISOString().split("T")[0],
 ) => {
   try {
+    const currentUser = getAuth().currentUser;
+    if (!currentUser) throw new Error("You must be signed in to record attendance.");
+    const userSnapshot = await getDoc(doc(db, "users", currentUser.uid));
+    const authenticatedTenantId = String(userSnapshot.data()?.tenantId || TENANT_ID).trim();
+    if (!authenticatedTenantId) throw new Error("Your account is not assigned to a school tenant.");
     const attendanceCollection = collection(db, "attendance");
     const batch = writeBatch(db);
 
@@ -161,7 +167,7 @@ export const markAttendanceForClass = async (
       const timestamp = new Date().toISOString();
       const reference = doc(attendanceCollection, attendanceRecordId(record.studentId, date));
       batch.set(reference, {
-        tenantId: TENANT_ID,
+        tenantId: authenticatedTenantId,
         studentId: record.studentId,
         studentName: record.studentName,
         present: record.status === "Present" || record.status === "Late",

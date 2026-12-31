@@ -53,6 +53,7 @@ export default function RoleDashboard({ role }: RoleDashboardProps) {
   const [showStaticBanner, setShowStaticBanner] = useState(true);
   const [alertIndex, setAlertIndex] = useState(0);
   const banners = roleBanners[role];
+  const warmParentSlide = role === "parent" && !showStaticBanner && activeBanner === 4;
 
   useEffect(() => {
     const introTimer = window.setTimeout(() => setShowStaticBanner(false), 7000);
@@ -104,10 +105,10 @@ export default function RoleDashboard({ role }: RoleDashboardProps) {
           <div className="dashboard-carousel-glow" aria-hidden="true" />
           <div className="dashboard-carousel-grid" aria-hidden="true" />
           <div className="dashboard-carousel-content">
-            <div className="dashboard-carousel-icon text-yellow-300" aria-hidden="true">{showStaticBanner ? <GraduationCap /> : banners[activeBanner].icon}</div>
+            <div className={`dashboard-carousel-icon ${warmParentSlide ? "text-slate-950" : "text-yellow-300"}`} aria-hidden="true">{showStaticBanner ? <GraduationCap /> : banners[activeBanner].icon}</div>
             <div className="dashboard-carousel-copy">
               <p className="dashboard-carousel-eyebrow text-xs font-bold uppercase tracking-[0.2em]">{showStaticBanner ? "ASTEM-SSM • Welcome to your school workspace" : `ASTEM-SSM • ${roleBannerLabels[role]}`}</p>
-              <h1 className="dashboard-carousel-headline mt-2 text-2xl font-black leading-tight text-white sm:text-4xl">{showStaticBanner ? "Everything your school needs, in one clear view" : banners[activeBanner].text}</h1>
+              <h1 className={`dashboard-carousel-headline mt-2 text-2xl font-black leading-tight sm:text-4xl ${warmParentSlide ? "text-slate-950" : "text-white"}`}>{showStaticBanner ? "Everything your school needs, in one clear view" : banners[activeBanner].text}</h1>
             </div>
           </div>
         </div>
@@ -128,7 +129,7 @@ export default function RoleDashboard({ role }: RoleDashboardProps) {
         </div>
         <div>
           <div className="flex items-center justify-between gap-3">
-            <div><h2 className="text-base font-semibold text-slate-950">Notifications</h2><p className="mb-3 text-sm text-slate-500">Active workflow alerts and school notices.</p></div>
+            <div><h2 className="text-base font-semibold text-slate-950">Latest communications</h2><p className="mb-3 text-sm text-slate-500">Recent alerts and school notices for you.</p></div>
             <Link to="/notifications" title="Open notifications" className="text-slate-500 hover:text-slate-900"><Bell size={18} /></Link>
           </div>
           <div className="teacher-dashboard-notifications divide-y divide-blue-100 overflow-hidden rounded-xl border-[3px] border-blue-600 bg-white shadow-sm">

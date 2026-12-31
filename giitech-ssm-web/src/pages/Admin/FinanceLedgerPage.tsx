@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Banknote, ChevronDown, ChevronUp, Download, Plus, Printer, ReceiptText, Search, Users, WalletCards } from "lucide-react";
 import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
 import { useAuth } from "../../contexts/AuthContext";
 import { fetchStudentDirectory, type StudentDirectoryRecord } from "../../services/DirectoryService";
 import {
@@ -13,15 +14,20 @@ import {
   type FeePayment,
   type PaymentMethod,
   type StudentCharge,
+  type StudentLedgerSummary,
 } from "../../services/FinanceService";
 import { fetchFees, type FeeStructure } from "../../services/FeeService";
 import { fetchClasses } from "../../services/ClassService";
 import { fetchStreams } from "../../services/StreamService";
 import { getDepartments } from "../../services/departmentService";
 import { logActivity } from "../../utils/firestoreHelpers";
-import { publishStudentFees } from "../../services/StudentFeePublicationService";
+import { fetchPublishedStudentFees, publishStudentFees } from "../../services/StudentFeePublicationService";
 
 const currency = (value: number) => new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS" }).format(value || 0);
+const ledgerFingerprint = (studentId: string, charges: StudentCharge[], payments: FeePayment[]) => JSON.stringify({
+  charges: charges.filter((item) => item.studentId === studentId).map((item) => [item.id, item.description, item.amount, item.term, item.dueDate || ""]),
+  payments: payments.filter((item) => item.studentId === studentId).map((item) => [item.id, item.receiptNumber, item.amount, item.term, item.paymentMethod]),
+});
 const currentAcademicYear = () => {
   const today = new Date();
   const start = today.getMonth() >= 7 ? today.getFullYear() : today.getFullYear() - 1;
@@ -120,13 +126,13 @@ export default function FinanceLedgerPage() {
     });
   }, [academicLabels, charges, filters, paymentStatus, search, students, summaries]);
   const selectedStudent = students.find((student) => student.studentId === selectedStudentId);
-  const selectedSummary = summaries.find((item) => item.studentId === selectedStudentId);
+  const selectedSummary: StudentLedgerSummary | undefined = summaries.find((item) => item.studentId === selectedStudentId) || (selectedStudent ? { studentId: selectedStudent.studentId, studentName: selectedStudent.displayName, charged: 0, paid: 0, balance: 0, previousBalance: 0, currentPeriod: "", currentPeriodCharged: 0, currentPeriodPaid: 0 } : undefined);
   const selectedCharges = charges.filter((item) => item.studentId === selectedStudentId);
   const selectedPayments = payments.filter((item) => item.studentId === selectedStudentId);
   const displayedSummaries = showAllStudents ? filteredSummaries : filteredSummaries.slice(0, 6);
 
   const printLedgerReport = (rows = filteredSummaries, title = "Student Fee Ledger") => {
-    const printWindow = window.open("", "_blank");
+    const printWindow = window.open("", "_blank")!;
     if (!printWindow) return;
     const money = (value: number) => `GHS ${Number(value || 0).toFixed(2)}`;
     const charged = rows.reduce((sum, item) => sum + item.charged, 0);
@@ -135,8 +141,29 @@ export default function FinanceLedgerPage() {
     printWindow.document.close(); printWindow.focus(); printWindow.print();
   };
 
+  const buildReceiptDocument = (rows: typeof filteredSummaries) => {
+    const money = (value: number) => `GHS ${Number(value || 0).toFixed(2)}`;
+    const directoryById = new Map(students.map((student) => [student.studentId, student]));
+    const receipts = rows.map((item) => {
+      const student = directoryById.get(item.studentId);
+      const department = (student as (StudentDirectoryRecord & { departmentName?: string }) | undefined)?.departmentName || academicLabels.departments.get(String(student?.departmentId)) || student?.department || academicLabels.classDepartments.get(String(student?.classId)) || "-";
+      const className = student?.className || academicLabels.classes.get(String(student?.classId)) || student?.class || "-";
+      const studentCharges = charges.filter((charge) => charge.studentId === item.studentId);
+      const studentPayments = payments.filter((payment) => payment.studentId === item.studentId);
+      return `<section class="receipt"><h1>${tenantName || "School"}</h1><h2>Individual Student Fee Statement</h2><p class="date">Generated: ${new Date().toLocaleDateString("en-GH")}</p><div class="identity"><div>Student: <strong>${item.studentName}</strong></div><div>Student ID: <strong>${item.studentId}</strong></div><div>Department: <strong>${department}</strong></div><div>Class: <strong>${className}</strong></div></div><table><thead><tr><th>Fee Description</th><th>Amount</th><th>Term</th><th>Due Date</th></tr></thead><tbody>${studentCharges.map((charge) => `<tr><td>${charge.description}</td><td>${money(charge.amount)}</td><td>${charge.term}</td><td>${charge.dueDate || "-"}</td></tr>`).join("") || `<tr><td colspan="4">No charges recorded.</td></tr>`}</tbody></table><div class="totals"><p>Total Charged: <strong>${money(item.charged)}</strong></p><p>Total Paid: <strong>${money(item.paid)}</strong></p><p>Outstanding: <strong>${money(item.balance)}</strong></p></div><h3>Payment History</h3><table><thead><tr><th>Receipt</th><th>Method</th><th>Term</th><th>Amount</th></tr></thead><tbody>${studentPayments.map((payment) => `<tr><td>${payment.receiptNumber}</td><td>${payment.paymentMethod}</td><td>${payment.term}</td><td>${money(payment.amount)}</td></tr>`).join("") || `<tr><td colspan="4">No payments recorded.</td></tr>`}</tbody></table></section>`;
+    }).join("");
+    return `<html><head><title>${tenantName || "School"} - Student Fee Receipts</title><style>@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#111;margin:0;background:#fff}.receipt{width:794px;min-height:1123px;border:1px solid #555;padding:36px;margin:0 auto 20px;page-break-after:always;background:#fff}.receipt h1{font-size:19px;margin:0 0 12px;font-weight:700}.receipt h2{font-size:14px;margin:0 0 6px;font-weight:400}.date{font-size:10px;margin:0 0 18px}.identity{display:grid;grid-template-columns:1fr 1fr;gap:5px 24px;border-top:1px solid #888;border-bottom:1px solid #888;padding:10px 0;margin-bottom:18px;font-size:10px}.identity strong{font-weight:400}table{width:100%;border-collapse:collapse}th,td{border:1px solid #777;padding:6px;text-align:left;font-size:10px}th{font-weight:700;background:#f3f3f3}.totals{margin-top:18px;font-size:10px}.totals p{margin:5px 0}.totals strong{font-weight:700}h3{font-size:12px;border-bottom:1px solid #888;padding-bottom:5px;margin-top:22px}.receipt:after{content:'Keep this statement for your records.';display:block;margin-top:35px;border-top:1px solid #aaa;padding-top:8px;font-size:9px;color:#555}</style></head><body>${receipts}</body></html>`;
+  };
+
   const printBatchReceipts = (rows = filteredSummaries) => {
-    const printWindow = window.open("", "_blank");
+    const receiptPrintWindow = window.open("", "_blank");
+    if (!receiptPrintWindow) return;
+    receiptPrintWindow.document.write(buildReceiptDocument(rows));
+    receiptPrintWindow.document.close(); receiptPrintWindow.focus(); receiptPrintWindow.print();
+    return;
+    exportBatchReceiptsPdf(rows, `student-fee-statements-${new Date().toISOString().slice(0, 10)}.pdf`, false);
+    return;
+    const printWindow = window.open("", "_blank")!;
     if (!printWindow) return;
     const money = (value: number) => `GHS ${Number(value || 0).toFixed(2)}`;
     const directoryById = new Map(students.map((student) => [student.studentId, student]));
@@ -145,18 +172,37 @@ export default function FinanceLedgerPage() {
     printWindow.document.close(); printWindow.focus(); printWindow.print();
   };
 
-  const exportBatchReceiptsPdf = () => {
+  const exportBatchReceiptsPdf = async (rows: unknown = filteredSummaries, filename = `student-fee-statements-${new Date().toISOString().slice(0, 10)}.pdf`, openForPrint = false) => {
+    const receiptRows = Array.isArray(rows) ? rows : filteredSummaries;
+    const source = document.createElement("div");
+    source.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1";
+    source.innerHTML = buildReceiptDocument(receiptRows).replace(/^<html>[\s\S]*?<body>/, "").replace(/<\/body><\/html>$/, "");
+    document.body.appendChild(source);
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     const doc = new jsPDF();
-    const money = (value: number) => `GHS ${Number(value || 0).toFixed(2)}`;
-    filteredSummaries.forEach((item, index) => {
+    const pages = Array.from(source.querySelectorAll<HTMLElement>(".receipt"));
+    for (const [index, page] of pages.entries()) {
+      const canvas = await html2canvas(page, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+      if (index > 0) doc.addPage();
+      doc.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 210, 297);
+    }
+    source.remove();
+    /* receiptRows.forEach((item, index) => {
       if (index > 0) doc.addPage();
       const student = students.find((record) => record.studentId === item.studentId);
       const department = (student as (StudentDirectoryRecord & { departmentName?: string }) | undefined)?.departmentName || academicLabels.departments.get(String(student?.departmentId)) || student?.department || academicLabels.classDepartments.get(String(student?.classId)) || "-";
       const className = student?.className || academicLabels.classes.get(String(student?.classId)) || student?.class || "-";
       doc.setTextColor(15, 23, 42); doc.setFontSize(17); doc.text(tenantName || "School", 14, 18); doc.setFontSize(13); doc.text("Individual Student Fee Statement", 14, 28); doc.setFontSize(9); doc.text(`Generated: ${new Date().toLocaleDateString("en-GH")}`, 14, 36); doc.text(`Student: ${item.studentName}`, 18, 52); doc.text(`Student ID: ${item.studentId}`, 18, 61); doc.text(`Department: ${department}`, 18, 70); doc.text(`Class: ${className}`, 110, 70);
       const studentCharges = charges.filter((charge) => charge.studentId === item.studentId); const studentPayments = payments.filter((payment) => payment.studentId === item.studentId); doc.setFillColor(245, 245, 245); doc.rect(14, 78, 182, 9, "F"); doc.setTextColor(15, 23, 42); doc.text("Fee Description", 18, 84); doc.text("Amount", 105, 84); doc.text("Term", 145, 84); studentCharges.slice(0, 8).forEach((charge, chargeIndex) => { const y = 94 + chargeIndex * 7; doc.text(charge.description, 18, y); doc.text(money(charge.amount), 105, y); doc.text(charge.term, 145, y); }); const totalsY = 102 + Math.min(studentCharges.length, 8) * 7; doc.setFont("helvetica", "bold"); doc.text(`Total Charged: ${money(item.charged)}`, 18, totalsY); doc.text(`Total Paid: ${money(item.paid)}`, 18, totalsY + 8); doc.text(`Outstanding: ${money(item.balance)}`, 18, totalsY + 16); doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.text("Payment History", 18, totalsY + 31); studentPayments.slice(0, 6).forEach((payment, paymentIndex) => doc.text(`${payment.receiptNumber} | ${payment.paymentMethod} | ${money(payment.amount)}`, 18, totalsY + 39 + paymentIndex * 7)); doc.setFontSize(8); doc.setTextColor(100, 116, 139); doc.text(`Generated ${new Date().toLocaleDateString("en-GH")} | Keep this statement for your records.`, 18, 270);
-    });
-    doc.save(`student-fee-statements-${new Date().toISOString().slice(0, 10)}.pdf`);
+    }); */
+    if (openForPrint) {
+      const url = URL.createObjectURL(doc.output("blob"));
+      const printWindow = window.open(url, "_blank");
+      if (printWindow) printWindow.focus();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } else {
+      doc.save(filename);
+    }
   };
 
   const exportLedgerPdf = () => {
@@ -181,6 +227,10 @@ export default function FinanceLedgerPage() {
 
   const exportStudentStatement = () => {
     if (!selectedStudent) return;
+    if (selectedSummary) {
+      exportBatchReceiptsPdf([selectedSummary], `${selectedStudent.studentId}-fee-statement.pdf`);
+      return;
+    }
     const doc = new jsPDF();
     const money = (value: number) => `GHS ${Number(value || 0).toFixed(2)}`;
     const statementCharges = selectedCharges;
@@ -206,7 +256,11 @@ export default function FinanceLedgerPage() {
   };
   const printStudentStatement = () => {
     if (!selectedStudent) return;
-    const printWindow = window.open("", "_blank");
+    if (selectedSummary) {
+      printBatchReceipts([selectedSummary]);
+      return;
+    }
+    const printWindow = window.open("", "_blank")!;
     if (!printWindow) return;
     const money = (value: number) => `GHS ${Number(value || 0).toFixed(2)}`;
     const department = (selectedStudent as StudentDirectoryRecord & { departmentName?: string }).departmentName || academicLabels.departments.get(String(selectedStudent.departmentId)) || selectedStudent.department || academicLabels.classDepartments.get(String(selectedStudent.classId)) || "-";
@@ -219,8 +273,14 @@ export default function FinanceLedgerPage() {
     if (!selectedStudent || !user) return;
     setPublishing(true);
     try {
-      await publishStudentFees(selectedStudent.studentId, selectedStudent.displayName, user.uid, true);
-      setNotice(`${selectedStudent.displayName}'s fee statement is now available in the parent and student portals.`);
+      const fingerprint = ledgerFingerprint(selectedStudent.studentId, charges, payments);
+      const existing = (await fetchPublishedStudentFees([selectedStudent.studentId]))[0];
+      if (existing?.published && existing.ledgerFingerprint === fingerprint) {
+        setNotice(`${selectedStudent.displayName}'s fee statement is already published and up to date.`);
+        return;
+      }
+      await publishStudentFees(selectedStudent.studentId, selectedStudent.displayName, user.uid, true, fingerprint);
+      setNotice(existing?.published ? `${selectedStudent.displayName}'s published fee statement was updated.` : `${selectedStudent.displayName}'s fee statement is now available in the parent and student portals.`);
     } catch (publishError) {
       setError(publishError instanceof Error ? publishError.message : "Unable to publish this student's fee statement.");
     } finally {
@@ -233,8 +293,15 @@ export default function FinanceLedgerPage() {
     setError("");
     try {
       const directoryById = new Map(students.map((student) => [student.studentId, student]));
-      await Promise.all(filteredSummaries.map((summary) => publishStudentFees(summary.studentId, directoryById.get(summary.studentId)?.displayName || summary.studentName, user.uid, true)));
-      setNotice(`${filteredSummaries.length} student fee statement${filteredSummaries.length === 1 ? "" : "s"} published to the parent and student portals.`);
+      const existing = await fetchPublishedStudentFees(filteredSummaries.map((summary) => summary.studentId));
+      const existingById = new Map(existing.map((item) => [item.studentId, item]));
+      const changed = filteredSummaries.filter((summary) => existingById.get(summary.studentId)?.ledgerFingerprint !== ledgerFingerprint(summary.studentId, charges, payments));
+      if (!changed.length) {
+        setNotice(`All ${filteredSummaries.length} selected fee statements are already published and up to date.`);
+        return;
+      }
+      await Promise.all(changed.map((summary) => publishStudentFees(summary.studentId, directoryById.get(summary.studentId)?.displayName || summary.studentName, user.uid, true, ledgerFingerprint(summary.studentId, charges, payments))));
+      setNotice(`${changed.length} fee statement${changed.length === 1 ? " was" : "s were"} published or updated. ${filteredSummaries.length - changed.length} already up to date.`);
     } catch (publishError) {
       setError(publishError instanceof Error ? publishError.message : "Unable to publish the selected batch.");
     } finally {
@@ -347,7 +414,7 @@ export default function FinanceLedgerPage() {
           <div className="w-full max-w-full overflow-x-auto overscroll-x-contain rounded-lg border bg-white"><table className="min-w-[620px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-3 py-2 sm:px-3">Student</th><th className="whitespace-nowrap px-3 py-2 sm:px-3">Student ID</th><th className="whitespace-nowrap px-3 py-2 sm:px-3">Charged</th><th className="whitespace-nowrap px-3 py-2 sm:px-3">Collected</th><th className="whitespace-nowrap px-3 py-2 sm:px-3">Outstanding</th></tr></thead><tbody className="divide-y">{!loading && displayedSummaries.map((item) => <tr key={item.studentId} onClick={() => setSelectedStudentId(item.studentId)} className={`cursor-pointer border-l-4 transition-colors hover:bg-slate-50 ${selectedStudentId === item.studentId ? "border-primary bg-blue-50" : "border-transparent"}`}><td className="max-w-[220px] px-3 py-2 sm:px-3"><p className="truncate font-medium">{item.studentName}</p></td><td className="whitespace-nowrap px-3 py-2 text-xs text-slate-500 sm:px-3">{item.studentId}</td><td className="whitespace-nowrap px-3 py-2 sm:px-3">{currency(item.charged)}</td><td className="whitespace-nowrap px-3 py-2 text-green-700 sm:px-3">{currency(item.paid)}</td><td className="whitespace-nowrap px-3 py-2 font-medium text-red-700 sm:px-3">{currency(item.balance)}</td></tr>)}{loading && <tr><td colSpan={5} className="px-4 py-10 text-center text-slate-500">Loading ledgers...</td></tr>}{!loading && !filteredSummaries.length && <tr><td colSpan={4} className="px-4 py-10 text-center text-slate-500">No ledger records yet. Assign a fee structure to create student charges.</td></tr>}</tbody></table></div>
           {!loading && filteredSummaries.length > 6 && <button type="button" onClick={() => setShowAllStudents((current) => !current)} className="inline-flex w-full items-center justify-center gap-2 rounded-md border bg-white px-3 py-2 text-sm font-semibold text-primary hover:bg-slate-50">{showAllStudents ? <><ChevronUp size={16} /> Show fewer students</> : <><ChevronDown size={16} /> Show all {filteredSummaries.length} students</>}</button>}
           <select value={selectedStudentId} onChange={(event) => setSelectedStudentId(event.target.value)} className="w-full min-w-0 rounded-md border bg-white px-3 py-2 text-sm"><option value="">Select a student to open or create a ledger</option><option value="__GROUP__">Group / batch - all filtered students ({filteredSummaries.length})</option>{students.map((student) => <option key={student.id} value={student.studentId}>{student.displayName} ({student.studentId})</option>)}</select>
-          {selectedStudentId === "__GROUP__" && <div className="mt-3 flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm"><span>Group / batch selected: {filteredSummaries.length} student records</span><button type="button" onClick={() => printLedgerReport(filteredSummaries, "Student Fee Ledger - Group Batch")} className="rounded-md bg-primary px-3 py-2 font-semibold text-white">Print group report</button><button type="button" onClick={() => printBatchReceipts(filteredSummaries)} className="rounded-md border border-primary px-3 py-2 font-semibold text-primary">Print receipts</button><button type="button" onClick={exportBatchReceiptsPdf} className="rounded-md border border-primary px-3 py-2 font-semibold text-primary">Receipts PDF</button><button type="button" disabled={publishing || !filteredSummaries.length} onClick={() => void publishBatchFees()} className="rounded-md border border-primary px-3 py-2 font-semibold text-primary disabled:opacity-50">{publishing ? "Publishing..." : "Publish batch"}</button></div>}
+          {selectedStudentId === "__GROUP__" && <div className="mt-3 min-w-0 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm sm:p-4"><div className="mb-3 break-words font-medium text-slate-700">Group / batch selected: {filteredSummaries.length} student records</div><div className="grid min-w-0 grid-cols-2 gap-2 xl:flex xl:flex-nowrap"><button type="button" onClick={() => printLedgerReport(filteredSummaries, "Student Fee Ledger - Group Batch")} className="w-full rounded-md bg-primary px-2 py-2 text-xs font-semibold text-white sm:px-3 sm:text-sm xl:flex-1">Print group report</button><button type="button" onClick={() => printBatchReceipts(filteredSummaries)} className="w-full rounded-md border border-primary px-2 py-2 text-xs font-semibold text-primary sm:px-3 sm:text-sm xl:flex-1">Print receipts</button><button type="button" onClick={() => exportBatchReceiptsPdf()} className="w-full rounded-md border border-primary px-2 py-2 text-xs font-semibold text-primary sm:px-3 sm:text-sm xl:flex-1">Receipts PDF</button><button type="button" disabled={publishing || !filteredSummaries.length} onClick={() => void publishBatchFees()} className="w-full rounded-md border border-primary px-2 py-2 text-xs font-semibold text-primary disabled:opacity-50 sm:px-3 sm:text-sm xl:flex-1">{publishing ? "Publishing..." : "Publish batch"}</button></div></div>}
         </div>
         <div className="min-w-0 space-y-4">
           {selectedStudent ? <><div className="min-w-0 border bg-white p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="break-words font-semibold">{selectedStudent.displayName}</h2><p className="break-words text-xs text-slate-500">{selectedStudent.studentId} | Balance: {currency(selectedSummary?.balance || 0)}</p></div><div className="flex flex-wrap gap-2"><button type="button" disabled={publishing} onClick={() => void publishSelectedFees()} className="rounded-md bg-primary px-3 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">Publish to portals</button><button type="button" disabled={!selectedSummary || publishing} onClick={printStudentStatement} className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Printer size={15} /> Print</button><button type="button" onClick={exportStudentStatement} className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Download size={15} /> Student PDF</button></div></div></div><EntryForm title="Add Charge" onSubmit={addCharge} saving={saving}><input required placeholder="Fee description (e.g. Tuition Fees)" value={chargeForm.description} onChange={(event) => setChargeForm({ ...chargeForm, description: event.target.value })} className="w-full min-w-0 rounded-md border px-3 py-2" /><MoneyInput value={chargeForm.amount} onChange={(amount) => setChargeForm({ ...chargeForm, amount })} /><TermFields year={chargeForm.academicYear} term={chargeForm.term} onYear={(academicYear) => setChargeForm({ ...chargeForm, academicYear })} onTerm={(term) => setChargeForm({ ...chargeForm, term })} /><input type="date" value={chargeForm.dueDate} onChange={(event) => setChargeForm({ ...chargeForm, dueDate: event.target.value })} className="w-full min-w-0 rounded-md border px-3 py-2" /></EntryForm><EntryForm title="Record Payment" onSubmit={addPayment} saving={saving}><MoneyInput value={paymentForm.amount} onChange={(amount) => setPaymentForm({ ...paymentForm, amount })} /><TermFields year={paymentForm.academicYear} term={paymentForm.term} onYear={(academicYear) => setPaymentForm({ ...paymentForm, academicYear })} onTerm={(term) => setPaymentForm({ ...paymentForm, term })} /><select value={paymentForm.paymentMethod} onChange={(event) => setPaymentForm({ ...paymentForm, paymentMethod: event.target.value as PaymentMethod })} className="w-full min-w-0 rounded-md border px-3 py-2"><option value="cash">Cash</option><option value="mobile-money">Mobile money</option><option value="bank-transfer">Bank transfer</option><option value="card">Card</option><option value="cheque">Cheque</option></select><input placeholder="Reference (optional)" value={paymentForm.reference} onChange={(event) => setPaymentForm({ ...paymentForm, reference: event.target.value })} className="w-full min-w-0 rounded-md border px-3 py-2" /></EntryForm></> : <p className="border bg-white p-6 text-center text-sm text-slate-500">Select a student to manage their ledger.</p>}

@@ -37,7 +37,9 @@ export const syncWorkflowEscalations = onCall(
     if (!["admin", "superadmin"].includes(role)) {
       throw new HttpsError("permission-denied", "Administrator access is required.");
     }
-    const result = await synchronizeWorkflowEscalations();
+    const tenantId = role === "admin" ? String(user.data()?.tenantId || "").trim() : "";
+    if (role === "admin" && !tenantId) throw new HttpsError("failed-precondition", "Your administrator account is not assigned to a tenant.");
+    const result = await synchronizeWorkflowEscalations(tenantId || undefined);
     logger.info("Manual workflow escalation sync complete", { ...result, userId: request.auth.uid });
     return result;
   },
